@@ -1,0 +1,28 @@
+# secrets & customer data: never commit
+.env
+*.key
+*.db
+*.db-wal
+*.db-shm
+automations/data/
+automations/config/businesses.json
+
+# python / tooling
+__pycache__/
+*.pyc
+.pytest_cache/
+*.tmp
+node_modules/
+
+# reel engine build output (voice files are regenerated)
+reel-engine/reels/*/voice.wav
+reel-engine/reels/*/voice.mp3
+reel-engine/reels/*/stills/
+reel-engine/output/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# claude artifact preview build
+artifact-index.html

@@ -1,0 +1,23 @@
+{
+  "name": "Mastermosai er Pathsala",
+  "name_bn": "মাস্টারমশাইয়ের পাঠশালা",
+  "principal": "Akash Master",
+  "staff": [
+    { "name": "Akash Master", "badge": "PRINCIPAL", "role": "Head of the Pathsala", "note": "my father", "emoji": "🧑‍🏫" },
+    { "name": "Priti", "badge": "WARDEN", "role": "Discipline & rules", "note": "my mom", "emoji": "👩‍🏫" }
+  ],
+  "about": "A Bengali online school I built. Every classroom is a YouTube playlist, so students walk into a room and the lessons are waiting in order.",
+  "site": "",
+  "channel": "",
+  "rooms": [
+    { "subject": "Math", "bn": "গণিত", "emoji": "➗", "playlist": "" },
+    { "subject": "Physics", "bn": "পদার্থবিদ্যা", "emoji": "⚛️", "playlist": "" },
+    { "subject": "Computer", "bn": "কম্পিউটার", "emoji": "💻", "playlist": "" },
+    { "subject": "Chemistry", "bn": "রসায়ন", "emoji": "🧪", "playlist": "" },
+    { "subject": "Biology", "bn": "জীববিদ্যা", "emoji": "🧬", "playlist": "" },
+    { "subject": "English", "bn": "ইংরেজি", "emoji": "📖", "playlist": "" },
+    { "subject": "Bengali", "bn": "বাংলা", "emoji": "✍️", "playlist": "" },
+    { "subject": "History", "bn": "ইতিহাস", "emoji": "🏛️", "playlist": "" },
+    { "subject": "Geography", "bn": "ভূগোল", "emoji": "🌍", "playlist": "" }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "id": "salon",
+  "title": "Salon & bridal booking bot",
+  "summary": "Bridal packages → wedding date → trial slot → UPI advance → reminders → review → 30-day rebooking offer.",
+  "vars": {
+    "business": "Glow Studio",
+    "upi_id": "yoursalon@upi",
+    "review_url": "https://g.page/r/your-review-link"
+  },
+  "start": "welcome",
+  "keywords": { "hi": "welcome", "hello": "welcome", "bridal": "bridal", "book": "service" },
+  "states": {
+    "welcome": {
+      "say": ["Hi {name}! 💇 {business} mein swagat hai."],
+      "ask": {
+        "type": "buttons", "text": "Kya book karein?",
+        "options": [{ "id": "bridal", "title": "💍 Bridal package" }, { "id": "service", "title": "Salon service" }, { "id": "offers", "title": "🎁 Offers" }]
+      },
+      "next": { "by": "answer", "map": { "bridal": "bridal", "service": "service", "offers": "offers" } }
+    },
+    "bridal": {
+      "say": ["💍 Bridal packages:\n🌸 Classic · ₹15,000\n✨ Premium · ₹25,000\n👑 Royal · ₹40,000"],
+      "ask": {
+        "type": "list", "text": "Package chuniye", "button": "Packages",
+        "options": [
+          { "id": "classic", "title": "Classic", "desc": "₹15,000 · advance ₹3,000", "value": 15000, "advance": 3000 },
+          { "id": "premium", "title": "Premium", "desc": "₹25,000 · advance ₹5,000", "value": 25000, "advance": 5000 },
+          { "id": "royal", "title": "Royal", "desc": "₹40,000 · advance ₹8,000", "value": 40000, "advance": 8000 }
+        ]
+      },
+      "save": "package",
+      "next": "wedding_date"
+    },
+    "wedding_date": {
+      "ask": { "type": "text", "text": "Wedding date? (jaise 12 Dec) 🗓️" },
+      "save": "wedding_date",
+      "next": "trial_slot"
+    },
+    "trial_slot": {
+      "ask": {
+        "type": "list", "text": "Makeup trial ka slot?", "button": "Slots",
+        "options": [
+          { "id": "s1", "title": "Sat 4 PM", "when": "sat 16:00" },
+          { "id": "s2", "title": "Sun 11 AM", "when": "sun 11:00" },
+          { "id": "s3", "title": "Sun 4 PM", "when": "sun 16:00" }
+        ]
+      },
+      "save": "trial",
+      "then": [{ "upi": "pay_link", "amount": "{package.advance}", "note": "Advance {package}" }],
+      "next": "advance"
+    },
+    "advance": {
+      "say": ["Advance ₹{package.advance} · is link se pay karein 👇\n{pay_link}"],
+      "ask": { "type": "buttons", "text": "Payment ho gaya?", "options": [{ "id": "paid", "title": "✅ Paid" }] },
+      "next": "bridal_booked"
+    },
+    "bridal_booked": {
+      "do": [
+        { "new_id": "booking_id", "prefix": "GS" },
+        { "record": "bookings", "id": "booking_id", "fields": ["package", "wedding_date", "trial"] },
+        { "notify_owner": "💍 Bridal booking #{booking_id}: {name} ({phone})\n{package} · wedding {wedding_date}\nTrial: {trial}\n\nShaadi ke baad reply: done {booking_id}" },
+        { "schedule": "trial_reminder", "at": "{trial.when}", "offset": "-1d" }
+      ],
+      "say": ["✅ Booking confirm #{booking_id} 💍\nTrial: {trial}\nHar session se ek din pehle reminder aayega."]
+    },
+    "trial_reminder": { "say": ["⏰ Reminder: {trial} aapka makeup trial hai, {name}! 💄"] },
+    "service": {
+      "ask": {
+        "type": "list", "text": "Service chuniye", "button": "Services",
+        "options": [
+          { "id": "cut", "title": "Haircut", "desc": "₹500" },
+          { "id": "spa", "title": "Hair spa", "desc": "₹1,200" },
+          { "id": "facial", "title": "Facial", "desc": "₹1,500" },
+          { "id": "mani", "title": "Mani-Pedi", "desc": "₹900" }
+        ]
+      },
+      "save": "svc",
+      "next": "svc_slot"
+    },
+    "svc_slot": {
+      "ask": {
+        "type": "list", "text": "{svc} · slot?", "button": "Slots",
+        "options": [
+          { "id": "a", "title": "Aaj 6 PM", "when": "today 18:00" },
+          { "id": "b", "title": "Kal 11 AM", "when": "tomorrow 11:00" },
+          { "id": "c", "title": "Kal 5 PM", "when": "tomorrow 17:00" }
+        ]
+      },
+      "save": "slot",
+      "then": [
+        { "record": "appointments", "fields": ["svc", "slot"] },
+        { "notify_owner": "💇 New booking: {name} ({phone}) · {svc} · {slot}" },
+        { "schedule": "svc_reminder", "at": "{slot.when}", "offset": "-2h" },
+        { "schedule": "review_ask", "at": "{slot.when}", "offset": "3h" },
+        { "schedule": "rebook", "at": "{slot.when}", "offset": "30d" }
+      ],
+      "next": "svc_booked"
+    },
+    "svc_booked": { "say": ["✅ {svc} booked · {slot}\nMilte hain! ✨"] },
+    "svc_reminder": { "say": ["⏰ Reminder: {slot} · {svc} 💆"] },
+    "review_ask": {
+      "ask": {
+        "type": "buttons", "text": "Kaisa laga, {name}? ✨",
+        "options": [{ "id": "great", "title": "😍 Bahut accha" }, { "id": "ok", "title": "🙂 Theek" }, { "id": "bad", "title": "😕 Nahi" }]
+      },
+      "next": { "by": "answer", "map": { "great": "review", "ok": "thanks", "bad": "complaint" } }
+    },
+    "review": { "say": ["Shukriya! 💕 Ek Google review de dijiye 👇\n{review_url}"] },
+    "thanks": { "say": ["Shukriya feedback ke liye! 🙏"] },
+    "complaint": {
+      "say": ["Sorry {name} 😔 Hamari manager aapse baat karengi."],
+      "do": [{ "notify_owner": "⚠️ Unhappy customer: {name} ({phone}). Please call." }]
+    },
+    "rebook": {
+      "say": ["💆 {name}, 30 din ho gaye! Is hafte hair spa pe 20% off 🎁"],
+      "next": "service"
+    },
+    "offers": { "say": ["🎁 Offers:\n• Hair spa 20% off (Mon–Thu)\n• Bridal Premium: free pre-bridal session\n\nBook karne ke liye 'hi' likhiye 💇"] }
+  },
+  "owner_commands": {
+    "done": {
+      "table": "bookings",
+      "say": "Congratulations {name}! 💕 Aapki shaadi ki dher saari badhaiyan.",
+      "set": { "status": "done" },
+      "schedule": { "state": "review_ask", "after": "1d" }
+    }
+  },
+  "demo_script": ["hi", "💍 Bridal package", "Premium", "12 Dec", "Sun 11 AM", "✅ Paid"]
+}

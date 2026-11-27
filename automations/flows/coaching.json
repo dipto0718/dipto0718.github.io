@@ -1,0 +1,105 @@
+{
+  "id": "coaching",
+  "title": "Coaching admission & fee bot",
+  "summary": "Enquiry → batches + fees → free demo → reminder → admission → UPI fee → weekly report → monthly fee reminder → referral code.",
+  "vars": {
+    "business": "Bright Minds Classes",
+    "upi_id": "yourclasses@upi",
+    "fee": 2500,
+    "address": "Bright Minds Classes, Station Road"
+  },
+  "start": "welcome",
+  "keywords": { "hi": "welcome", "hello": "welcome", "demo": "demo_slot", "fees": "welcome" },
+  "states": {
+    "welcome": {
+      "say": ["Namaste 🙏 {business} mein swagat hai."],
+      "ask": {
+        "type": "buttons", "text": "Kis class ke liye?",
+        "options": [{ "id": "c9", "title": "Class 9" }, { "id": "c10", "title": "Class 10" }, { "id": "c12", "title": "Class 11–12" }]
+      },
+      "save": "cls",
+      "next": "subject"
+    },
+    "subject": {
+      "ask": {
+        "type": "buttons", "text": "Subject?",
+        "options": [{ "id": "maths", "title": "Maths" }, { "id": "sci", "title": "Science" }, { "id": "all", "title": "All subjects" }]
+      },
+      "save": "subject",
+      "next": "batches"
+    },
+    "batches": {
+      "say": ["📚 {cls} · {subject} batches:\n• Mon-Wed-Fri · 5 PM\n• Tue-Thu-Sat · 7 PM\nFees: ₹{fee}/month"],
+      "ask": {
+        "type": "buttons", "text": "Free demo class book karein?",
+        "options": [{ "id": "yes", "title": "Haan, demo" }, { "id": "no", "title": "Abhi nahi" }]
+      },
+      "next": { "by": "answer", "map": { "yes": "demo_slot", "no": "later" } }
+    },
+    "demo_slot": {
+      "ask": {
+        "type": "buttons", "text": "Demo kab?",
+        "options": [{ "id": "sat", "title": "Sat 11 AM", "when": "sat 11:00" }, { "id": "sun", "title": "Sun 11 AM", "when": "sun 11:00" }]
+      },
+      "save": "demo",
+      "then": [
+        { "record": "demos", "fields": ["cls", "subject", "demo"] },
+        { "notify_owner": "🎯 Demo booked: {phone} · {cls} {subject} · {demo}" },
+        { "schedule": "demo_reminder", "at": "{demo.when}", "offset": "-3h" },
+        { "schedule": "demo_followup", "at": "{demo.when}", "offset": "3h" }
+      ],
+      "next": "demo_booked"
+    },
+    "demo_booked": { "say": ["✅ Demo booked: {demo}\n📍 {address}"] },
+    "demo_reminder": { "say": ["⏰ Aaj {demo} demo class hai. Notebook le aana 📒"] },
+    "demo_followup": {
+      "ask": {
+        "type": "buttons", "text": "Demo kaisa laga? Admission lein?",
+        "options": [{ "id": "yes", "title": "Haan, admission" }, { "id": "no", "title": "Sochte hain" }]
+      },
+      "next": { "by": "answer", "map": { "yes": "adm_name", "no": "later" } }
+    },
+    "adm_name": {
+      "ask": { "type": "text", "text": "Student ka poora naam?" },
+      "save": "student",
+      "next": "adm_pay"
+    },
+    "adm_pay": {
+      "do": [
+        { "new_id": "student_id", "prefix": "BM" },
+        { "upi": "pay_link", "amount": "{fee}", "note": "Fee {student}" }
+      ],
+      "say": ["🧾 Admission: {student} · {cls} · {subject}\nFirst month fee: ₹{fee}\n{pay_link}"],
+      "ask": { "type": "buttons", "text": "Payment ho gaya?", "options": [{ "id": "paid", "title": "✅ Paid" }] },
+      "next": "admitted"
+    },
+    "admitted": {
+      "do": [
+        { "record": "students", "id": "student_id", "fields": ["student", "cls", "subject"] },
+        { "notify_owner": "🎉 New admission #{student_id}: {student} ({cls} {subject}) · parent {phone}\n\nWeekly report bhejne ke liye: report {student_id} <marks/attendance>" },
+        { "schedule": "fee_due", "at": "monthday:5 10:00" }
+      ],
+      "say": ["🎉 Welcome to {business}! Student ID: {student_id}\nHar Sunday report yahin aayega 📊\n\n👫 Refer a friend: dono ko ₹500 off · code {student_id}"]
+    },
+    "fee_due": {
+      "do": [{ "upi": "pay_link", "amount": "{fee}", "note": "Fee {student}" }],
+      "say": ["💳 Fee reminder: {student} · ₹{fee}\n{pay_link}"],
+      "ask": { "type": "buttons", "text": "Payment ho gaya?", "options": [{ "id": "paid", "title": "✅ Paid" }] },
+      "then": [{ "schedule": "fee_due", "at": "monthday:5 10:00" }],
+      "next": "fee_paid"
+    },
+    "fee_paid": {
+      "do": [{ "notify_owner": "💳 Fee paid: {student} (#{student_id}) · ₹{fee}" }],
+      "say": ["🧾 ₹{fee} received. Thank you! 🙏"]
+    },
+    "later": {
+      "do": [{ "schedule": "nudge", "after": "3d" }],
+      "say": ["Koi baat nahi 🙂 Kabhi bhi 'hi' likhiye."]
+    },
+    "nudge": { "say": ["Hi 👋 {business} ke is batch mein sirf 2 seats bachi hain."], "next": "demo_slot" }
+  },
+  "owner_commands": {
+    "report": { "table": "students", "say": "📊 Weekly report · {student}\n{args}" }
+  },
+  "demo_script": ["hi", "Class 10", "Maths", "Haan, demo", "Sat 11 AM"]
+}

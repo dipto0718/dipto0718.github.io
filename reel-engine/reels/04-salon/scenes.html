@@ -1,0 +1,181 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Aflame-d-Blue: Salon</title>
+<link rel="stylesheet" href="../../engine/base.css">
+<script>window.REEL = { tag: "💇 GLOW STUDIO", ctaScene: { line1: "Aapke salon ke liye", who: "Salon owner", color: "#ec4899" } };</script>
+<style>
+:root{--pink:#ec4899}
+.inbox{top:560px;padding:20px 30px}
+.dmrow{display:flex;align-items:center;gap:18px;padding:13px 0;border-bottom:2px solid #eef1f6}
+.dmrow:last-child{border:none}
+.dmrow .av{width:60px;height:60px;font-size:26px}
+.dmrow .msg{font-size:29px;color:#333}
+.dmrow .st{margin-left:auto;font-size:24px;font-weight:700;padding:6px 16px;border-radius:30px;background:#f0f2f6;color:#66708a}
+.dmrow .st.gone{background:#ffe4e6;color:#e11d48}
+.speed{position:absolute;left:100px;width:880px;border-radius:30px;padding:28px 32px;display:flex;align-items:center;gap:24px}
+.speed .ic{font-size:70px}
+.speed .t1{font-size:38px}
+#s-slow{top:580px;background:#fff;box-shadow:0 22px 60px rgba(20,40,110,.12)}
+#s-fast{top:800px;background:var(--blue);color:#fff;box-shadow:0 22px 60px rgba(47,107,255,.35)}
+#s-fast .t2{color:#dbe7ff}
+#s-moon{position:absolute;left:880px;top:330px;font-size:100px}
+#s-igchat{top:620px}
+.pk{display:flex;justify-content:space-between;align-items:center;background:#fff;border:3px solid #f3d3e4;border-radius:20px;padding:14px 22px;margin-top:12px;font-size:30px;font-weight:700}
+.pk b{color:var(--pink)}
+#s-chat4{top:520px}
+.sched{background:#f0f2f6;border-radius:22px;padding:14px 24px;margin-top:16px}
+.sched .r{display:flex;justify-content:space-between;font-size:28px;padding:7px 0}
+.sched .r b{font-family:'JetBrains Mono',Consolas,monospace;font-size:25px;color:var(--blue)}
+#s-check{top:740px;padding:24px 34px}
+.photos{display:flex;gap:16px;justify-content:center;margin-top:24px}
+.photos div{width:150px;height:150px;border-radius:22px;display:grid;place-items:center;font-size:76px}
+.months{position:absolute;left:100px;width:880px;top:580px;display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.mo{background:#fff;border-radius:24px;padding:18px 0;text-align:center;box-shadow:0 12px 30px rgba(20,40,110,.1)}
+.mo .m{font-family:'JetBrains Mono',Consolas,monospace;font-weight:700;font-size:22px;color:#66708a}
+.mo .e{font-size:52px;margin-top:8px}
+.ltv{top:580px;text-align:center;padding:40px 30px}
+.ltv .rows{display:flex;justify-content:space-around;margin-top:20px;font-size:28px;color:#66708a}
+.ltv .rows b{display:block;font-size:44px;color:var(--ink);margin-top:6px}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1 hook -->
+<section class="scene dark" data-start="s1" data-tr="💇 GLOW STUDIO">
+  <div class="grid"></div>
+  <div class="head a" data-in="@0" data-fx="fade"><div class="h1">Wedding season,</div><div class="h2">DMs ki baarish.</div></div>
+  <div class="card inbox a" data-in="m_dms-0.2" data-fx="up">
+    <div class="t2" style="margin:0 0 4px;font-weight:700;letter-spacing:1px">INSTAGRAM DMs · 38 UNREAD</div>
+    <div class="dmrow"><div class="av" style="background:#f472b6">A</div><span class="msg">Bridal package price?</span><span class="st" id="sd0">Seen</span></div>
+    <div class="dmrow"><div class="av" style="background:#a78bfa">K</div><span class="msg">Rate kya hai?</span><span class="st" id="sd1">Seen</span></div>
+    <div class="dmrow"><div class="av" style="background:#60a5fa">S</div><span class="msg">Price pls 🙏</span><span class="st" id="sd2">Seen</span></div>
+    <div class="dmrow"><div class="av" style="background:#34d399">M</div><span class="msg">Kitna lagega?</span><span class="st" id="sd3">Seen</span></div>
+  </div>
+  <div class="stamp a" style="left:200px;top:1060px;background:#e11d48;color:#fff" data-in="m_price-0.05" data-fx="stamp" data-rot="-6">PRICE PUCHHA, GAYAB</div>
+</section>
+
+<!-- 2 reply speed -->
+<section class="scene light" data-start="s2" data-tr="💇 GLOW STUDIO">
+  <div class="grid"></div>
+  <div class="head a" data-in="@0" data-fx="up"><div class="h1">Price nahi,</div><div class="h2">reply ki speed.</div></div>
+  <div id="s-slow" class="speed a" data-in="m_reply-0.1" data-fx="left"><span class="ic emoji">🐢</span><div><div class="t1">Reply 6 ghante baad</div><div class="t2">Customer dusre salon chali gayi</div></div></div>
+  <div id="s-fast" class="speed a" data-in="m_speed-0.05" data-fx="right"><span class="ic emoji">⚡</span><div><div class="t1">Reply 2 second mein</div><div class="t2">Booking + advance</div></div></div>
+</section>
+
+<!-- 3 10 PM enquiry -->
+<section class="scene dark" data-start="s3" data-tr="10:00 PM">
+  <div class="grid"></div>
+  <div class="head a" data-in="@0" data-fx="up"><div class="h1">Raat 10 baje.</div><div class="h2">Bridal enquiry.</div></div>
+  <div id="s-moon" class="a emoji" data-in="@0.2" data-fx="pop" data-bob="1">🌙</div>
+  <div class="chiprow a" style="top:530px" data-in="m_priya-0.1" data-fx="left"><div class="av" style="width:64px;height:64px;background:var(--pink);font-size:30px">P</div>Priya <span class="emoji">💍</span></div>
+  <div id="s-igchat" class="card a" data-in="m_insta-0.1" data-fx="up">
+    <div class="wa-head"><div class="av" style="background:linear-gradient(135deg,#f59e0b,#ec4899,#8b5cf6);font-size:28px">GS</div><div><div class="t1" style="font-size:32px">glow.studio</div><div class="t2" style="font-size:24px">Instagram DM</div></div></div>
+    <div class="bubble out a" data-in="m_dm-0.1" data-fx="up" style="background:#e9e3ff">Bridal package kitne ka hai? <span class="emoji">💍</span></div>
+    <div class="bubble in a" data-in="m_2sec-0.05" data-fx="up">Hi Priya! <span class="emoji">💕</span> Yeh rahe hamare bridal packages:</div>
+    <div class="a" data-in="m_teen-0.1" data-fx="up">
+      <div class="pk"><span><span class="emoji">🌸</span> Classic</span><b>₹15,000</b></div>
+      <div class="pk"><span><span class="emoji">✨</span> Premium</span><b>₹25,000</b></div>
+      <div class="pk"><span><span class="emoji">👑</span> Royal</span><b>₹40,000</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 date -> sessions -> advance -->
+<section class="scene light" data-start="s4" data-tr="BOOKING">
+  <div class="grid"></div>
+  <div class="head a" data-in="@0" data-fx="up"><div class="h1">Date se</div><div class="h2">advance tak.</div></div>
+  <div id="s-chat4" class="card a" data-in="@0.1" data-fx="up">
+    <div class="wa-head"><div class="av" style="background:var(--pink);font-size:28px">GS</div><div><div class="t1" style="font-size:33px">Glow Studio · Bot</div><div class="t2" style="color:var(--wa)">online</div></div></div>
+    <div class="bubble in a" data-in="m_date-0.25" data-fx="up">Wedding date kab hai? <span class="emoji">🗓️</span></div>
+    <div class="bubble out a" data-in="m_date+0.3" data-fx="up">12 December <span class="emoji">💍</span></div>
+    <div class="sched a" data-in="m_trial-0.1" data-fx="up">
+      <div class="r a" data-in="m_trial" data-fx="left"><span>Makeup trial</span><b>20 NOV · 4 PM</b></div>
+      <div class="r a" data-in="m_book-0.4" data-fx="left"><span>Pre-bridal 1</span><b>28 NOV · 3 PM</b></div>
+      <div class="r a" data-in="m_book-0.2" data-fx="left"><span>Pre-bridal 2</span><b>05 DEC · 3 PM</b></div>
+      <div class="r a" data-in="m_book" data-fx="left"><span>Pre-bridal 3</span><b>10 DEC · 3 PM</b></div>
+    </div>
+    <div class="payrow a" data-in="m_upi-0.15" data-fx="up"><div><div class="t1" style="font-size:31px">Advance ₹5,000</div><div class="t2" style="font-size:24px">Premium package</div></div><div class="paybtn" id="s-pay">Pay via UPI</div></div>
+  </div>
+</section>
+
+<!-- 5 reminders + checklist -->
+<section class="scene blue" data-start="s5" data-tr="PRE-BRIDAL">
+  <div class="grid"></div>
+  <div class="head a" data-in="@0" data-fx="up"><div class="h1">Reminder +</div><div class="h2">checklist.</div></div>
+  <div class="note a" style="top:560px" data-in="m_rem-0.4" data-fx="up"><div class="ic emoji" style="background:#fdf2f8">🔔</div><div><div class="t1" style="font-size:32px">Kal 3 PM · Pre-bridal session 2</div><div class="t2">Glow Studio · reminder</div></div></div>
+  <div id="s-check" class="card a" data-in="m_shaadi-0.15" data-fx="up">
+    <div class="t2" style="margin:0 0 6px;font-weight:700;letter-spacing:1px">KAL KI CHECKLIST · PRIYA <span class="emoji">💍</span></div>
+    <div class="ci" id="sc0"><span class="bx">✓</span>Makeup team arrival · 4:30 AM</div>
+    <div class="ci" id="sc1"><span class="bx">✓</span>Lehenga + dupatta ready</div>
+    <div class="ci" id="sc2"><span class="bx">✓</span>Jewellery + hair accessories</div>
+    <div class="ci" id="sc3"><span class="bx">✓</span>Raat ko skincare, jaldi sona <span class="emoji">😴</span></div>
+  </div>
+</section>
+
+<!-- 6 after wedding -->
+<section class="scene dark" data-start="s6" data-tr="AFTER WEDDING">
+  <div class="grid"></div>
+  <div class="head a" data-in="@0" data-fx="up"><div class="h1">Thank you +</div><div class="h2">5★ review.</div></div>
+  <div class="card a" style="top:560px;text-align:center;padding:34px 30px" data-in="m_thank-0.1" data-fx="up">
+    <div class="t2" style="margin:0;font-size:30px;color:#333">Congratulations Priya! <span class="emoji">💕</span> Aapka din kaisa raha?</div>
+    <div class="stars a" data-in="m_review-0.1" data-fx="up"><span class="star" id="ss0">★</span><span class="star" id="ss1">★</span><span class="star" id="ss2">★</span><span class="star" id="ss3">★</span><span class="star" id="ss4">★</span></div>
+    <div class="photos a" data-in="m_photos-0.1" data-fx="up">
+      <div class="emoji" style="background:#fdf2f8">👰</div><div class="emoji" style="background:#eef2ff">💍</div><div class="emoji" style="background:#fff7ed">✨</div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 every month -->
+<section class="scene light" data-start="s7" data-tr="EVERY MONTH">
+  <div class="grid"></div>
+  <div class="head a" data-in="@0" data-fx="up"><div class="h1">Har mahine,</div><div class="h2">wapas.</div></div>
+  <div class="months">
+    <div class="mo a" data-in="m_mahine-0.3" data-fx="pop"><div class="m">JAN</div><div class="e emoji">💆</div></div>
+    <div class="mo a" data-in="m_mahine-0.15" data-fx="pop"><div class="m">FEB</div><div class="e emoji">✨</div></div>
+    <div class="mo a" data-in="m_mahine" data-fx="pop"><div class="m">MAR</div><div class="e emoji">💅</div></div>
+    <div class="mo a" data-in="m_mahine+0.15" data-fx="pop"><div class="m">APR</div><div class="e emoji">💆</div></div>
+    <div class="mo a" data-in="m_mahine+0.3" data-fx="pop"><div class="m">MAY</div><div class="e emoji">✨</div></div>
+    <div class="mo a" data-in="m_mahine+0.45" data-fx="pop"><div class="m">JUN</div><div class="e emoji">💇</div></div>
+  </div>
+  <div class="note a" style="top:800px" data-in="m_hair-0.1" data-fx="up"><div class="ic emoji" style="background:#fdf2f8">💆</div><div><div class="t1" style="font-size:32px">Hair spa due · Priya</div><div class="t2">Is hafte 20% off <span class="emoji">🎁</span></div></div></div>
+  <div class="note a" style="top:970px" data-in="m_facial-0.1" data-fx="up"><div class="ic emoji" style="background:#eef2ff">✨</div><div><div class="t1" style="font-size:32px">Facial reminder</div><div class="t2">Slot book karein? · 1 tap</div></div></div>
+</section>
+
+<!-- 8 growth -->
+<section class="scene blue" data-start="s8" data-tr="GROWTH">
+  <div class="grid"></div>
+  <div class="head a" data-in="@0" data-fx="up"><div class="h1">Ek bride =</div><div class="h2">saal bhar ki customer.</div></div>
+  <div class="card ltv a" data-in="@0.1" data-fx="pop">
+    <div class="t2" style="margin:0;font-weight:700;letter-spacing:1px">PRIYA · 1 SAAL KA BUSINESS</div>
+    <div class="big-num" id="s-ltv" style="margin-top:10px;color:var(--blue)">₹25,000</div>
+    <div class="rows"><div>Bridal<b>₹25,000</b></div><div>12 visits<b id="s-visits">₹0</b></div></div>
+  </div>
+</section>
+
+</div>
+<script src="../../engine/engine.js"></script>
+<script>
+["salon", "priya", "bridal", "wedding", "dms", "speed", "advance", "checklist", "hair", "spa", "facial", "bride", "saal"].forEach(k => ENGINE.keys.add(k));
+const U = ENGINE.util;
+const inr = v => "₹" + Math.round(v).toLocaleString("en-IN");
+ENGINE.custom(t => {
+  [0, 2, 3].forEach((i, k) => {
+    const gone = t >= M.m_aadhe + k * 0.15;
+    $("sd" + i).classList.toggle("gone", gone);
+    $("sd" + i).textContent = gone ? "Gayab 😶" : "Seen";
+  });
+  const paid = t >= M.m_gaya - 0.1;
+  $("s-pay").classList.toggle("paid", paid);
+  $("s-pay").textContent = paid ? "✓ Paid" : "Pay via UPI";
+  U.pulse("s-pay", M.m_gaya - 0.1, t, 0.15);
+  for (let i = 0; i < 4; i++) U.on("sc" + i, "on", M.m_check - 0.2 + i * 0.22, t);
+  U.stars("ss", M.m_paanch, 0.13, t);
+  U.count("s-visits", 0, 23000, M.m_saal - 0.2, 1.0, t, inr);
+  U.count("s-ltv", 25000, 48000, M.m_saal - 0.2, 1.0, t, inr);
+});
+</script>
+</body>
+</html>

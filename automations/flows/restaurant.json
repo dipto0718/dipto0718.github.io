@@ -1,0 +1,114 @@
+{
+  "id": "restaurant",
+  "title": "Restaurant WhatsApp ordering bot",
+  "summary": "Menu → cart → address → UPI link → kitchen alert → live status → feedback → review → weekend offer.",
+  "vars": {
+    "business": "Biryani House",
+    "upi_id": "yourshop@upi",
+    "review_url": "https://g.page/r/your-review-link"
+  },
+  "start": "welcome",
+  "keywords": { "hi": "welcome", "hello": "welcome", "menu": "welcome", "order": "welcome" },
+  "states": {
+    "welcome": {
+      "say": ["Namaste {name}! 🙏 {business} mein swagat hai 🍛"],
+      "ask": {
+        "type": "list", "text": "Aaj kya khayenge?", "button": "Menu",
+        "options": [
+          { "id": "chicken", "title": "Chicken Biryani", "desc": "₹240 · plate", "value": 240 },
+          { "id": "mutton", "title": "Mutton Biryani", "desc": "₹320 · plate", "value": 320 },
+          { "id": "egg", "title": "Egg Biryani", "desc": "₹180 · plate", "value": 180 },
+          { "id": "veg", "title": "Veg Biryani", "desc": "₹160 · plate", "value": 160 }
+        ]
+      },
+      "save": "item",
+      "next": "qty"
+    },
+    "qty": {
+      "ask": {
+        "type": "buttons", "text": "{item} · kitni plate?",
+        "options": [
+          { "id": "q1", "title": "1 plate", "value": 1 },
+          { "id": "q2", "title": "2 plate", "value": 2 },
+          { "id": "q3", "title": "3 plate", "value": 3 }
+        ]
+      },
+      "save": "qty",
+      "then": [{ "calc": "total", "mul": ["item.value", "qty.value"] }],
+      "next": "address"
+    },
+    "address": {
+      "ask": { "type": "text", "text": "Delivery address bhejiye 📍" },
+      "save": "address",
+      "next": "confirm"
+    },
+    "confirm": {
+      "do": [
+        { "new_id": "order_id", "prefix": "BH" },
+        { "upi": "pay_link", "amount": "{total}", "note": "Order {order_id}" }
+      ],
+      "say": ["🧾 Order #{order_id}\n{qty} × {item}\nTotal: ₹{total}\n📍 {address}"],
+      "ask": {
+        "type": "buttons", "text": "Payment kaise karenge?",
+        "options": [
+          { "id": "upi", "title": "UPI se pay" },
+          { "id": "cod", "title": "Cash on delivery" }
+        ]
+      },
+      "save": "pay_mode",
+      "next": { "by": "answer", "map": { "upi": "pay_upi", "cod": "placed" } }
+    },
+    "pay_upi": {
+      "say": ["Is link se ₹{total} pay karein 👇\n{pay_link}"],
+      "ask": { "type": "buttons", "text": "Payment ho gaya?", "options": [{ "id": "paid", "title": "✅ Paid" }] },
+      "next": "placed"
+    },
+    "placed": {
+      "do": [
+        { "record": "orders", "id": "order_id", "fields": ["item", "qty", "total", "address", "pay_mode"] },
+        { "notify_owner": "🍛 New order #{order_id}\n{qty} × {item} · ₹{total}\n📍 {address}\n💳 {pay_mode}\n\nReply: ready {order_id} · out {order_id} · delivered {order_id}" }
+      ],
+      "say": ["🎉 Order confirm! #{order_id}\nKitchen ko bhej diya. Live updates yahin milenge 🛵"]
+    },
+    "feedback": {
+      "ask": {
+        "type": "buttons", "text": "Khaana kaisa laga, {name}? 😋",
+        "options": [
+          { "id": "great", "title": "😍 Mast" },
+          { "id": "ok", "title": "🙂 Theek" },
+          { "id": "bad", "title": "😕 Accha nahi" }
+        ]
+      },
+      "save": "rating",
+      "next": { "by": "answer", "map": { "great": "review", "ok": "thanks", "bad": "complaint" } }
+    },
+    "review": {
+      "say": ["Shukriya! 💙 Ek Google review de denge? 👇\n{review_url}"],
+      "do": [{ "schedule": "weekend_offer", "after": "6d" }]
+    },
+    "thanks": {
+      "say": ["Shukriya feedback ke liye! 🙏"],
+      "do": [{ "schedule": "weekend_offer", "after": "6d" }]
+    },
+    "complaint": {
+      "say": ["Sorry {name} 😔 Owner aapse turant baat karenge."],
+      "do": [{ "notify_owner": "⚠️ Bad feedback: {name} ({phone}) · order #{order_id}. Please call." }]
+    },
+    "weekend_offer": {
+      "say": ["🍛 WEEKEND SPECIAL, {name}!\nAaj raat biryani pe 10% OFF · code FRIDAY10"],
+      "ask": {
+        "type": "buttons", "text": "Order karein?",
+        "options": [{ "id": "yes", "title": "Haan, menu bhejo" }, { "id": "no", "title": "Abhi nahi" }]
+      },
+      "next": { "by": "answer", "map": { "yes": "welcome", "no": "bye" } }
+    },
+    "bye": { "say": ["Theek hai! Jab mann ho 'menu' likhiye 🙂"] }
+  },
+  "owner_commands": {
+    "ready": { "table": "orders", "say": "👨‍🍳 Order #{id} ready hai! Packing ho raha hai.", "set": { "status": "ready" } },
+    "out": { "table": "orders", "say": "🛵 Order #{id} out for delivery · 20 min mein pahunch jayega.", "set": { "status": "out" } },
+    "delivered": { "table": "orders", "say": "✅ Order #{id} delivered. Enjoy! 😋", "set": { "status": "delivered" },
+                   "schedule": { "state": "feedback", "after": "1h" } }
+  },
+  "demo_script": ["hi", "Chicken Biryani", "2 plate", "Flat 4B, Salt Lake, Kolkata", "UPI se pay", "✅ Paid"]
+}

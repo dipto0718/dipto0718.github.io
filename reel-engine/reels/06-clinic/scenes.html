@@ -1,0 +1,174 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Aflame-d-Blue: Clinic</title>
+<link rel="stylesheet" href="../../engine/base.css">
+<script>window.REEL = { tag: "🩺 CITYCARE DIAGNOSTICS", ctaScene: { line1: "Aapke clinic ke liye", who: "Clinic / diagnostic centre", color: "#0ea5a4" } };</script>
+<style>
+:root{--teal:#0ea5a4}
+.calls{top:560px;padding:20px 30px}
+.calls .logrow{color:#e11d48;font-weight:600}
+#k-count{position:absolute;right:40px;top:-26px;background:#e11d48;color:#fff;font-weight:900;font-size:32px;padding:10px 22px;border-radius:40px}
+#k-note{top:560px}
+#k-calling{top:740px;text-align:center;padding:36px 30px}
+#k-calling .num{font-weight:800;font-size:44px;margin-top:8px}
+#k-status{display:inline-block;margin-top:18px;font-weight:800;font-size:32px;padding:12px 26px;border-radius:40px;background:#e8f0ff;color:var(--blue)}
+#k-status.busy{background:#ffe4e6;color:#e11d48}
+#k-chat4{top:520px}
+.okrow{display:flex;align-items:center;gap:16px;background:var(--ink);color:#fff;border-radius:22px;padding:18px 22px;margin-top:18px;font-size:28px;font-weight:600}
+.map{top:740px;padding:0;overflow:hidden}
+.map .m{height:230px;position:relative;background:
+  linear-gradient(90deg,transparent 30%,#fff 30%,#fff 34%,transparent 34%),
+  linear-gradient(0deg,transparent 55%,#fff 55%,#fff 60%,transparent 60%),
+  linear-gradient(25deg,transparent 70%,#f7f1d9 70%,#f7f1d9 75%,transparent 75%),#dde9e2}
+.map .home{position:absolute;left:78%;top:30%;font-size:70px}
+#k-tech{position:absolute;font-size:56px;top:44%}
+.map .cap{display:flex;align-items:center;justify-content:space-between;padding:20px 26px;font-size:29px;font-weight:700}
+#k-eta{color:var(--blue);font-family:'JetBrains Mono',Consolas,monospace;font-size:26px}
+#k-chat6{top:540px}
+.doc{display:flex;align-items:center;gap:20px;background:#f0f2f6;width:84%;padding:18px;border-radius:24px;border-top-left-radius:8px;margin-top:18px}
+.pdf{width:80px;height:96px;border-radius:12px;background:#ef4444;color:#fff;font-weight:900;font-size:24px;display:grid;place-items:center;flex:none}
+.fwd{display:flex;align-items:center;gap:16px;border:3px solid #e1e7f2;border-radius:22px;padding:16px 20px;margin-top:18px;font-size:29px}
+.fwd .av{width:56px;height:56px;font-size:24px}
+#k-fwdok{margin-left:auto;font-weight:800;color:var(--wa)}
+#k-chat7{top:560px}
+.qs{position:absolute;left:100px;width:880px;top:600px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.q{background:rgba(255,255,255,.14);border-radius:28px;padding:26px 0;text-align:center;color:#fff}
+.q .l{font-family:'JetBrains Mono',Consolas,monospace;font-weight:700;font-size:26px;opacity:.85}
+.q .ic{width:96px;height:96px;border-radius:50%;margin:16px auto 0;display:grid;place-items:center;font-size:48px;font-weight:900;background:rgba(255,255,255,.18);color:rgba(255,255,255,.5)}
+.q.on .ic{background:#fff;color:var(--blue2)}
+.q p{font-size:24px;margin-top:12px;font-weight:600;opacity:.9}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1 hook -->
+<section class="scene dark" data-start="s1" data-tr="🩺 CITYCARE DIAGNOSTICS">
+  <div class="grid"></div>
+  <div class="head a" data-in="@0" data-fx="fade"><div class="h1">Reception busy,</div><div class="h2">patients missed.</div></div>
+  <div class="card calls a" data-in="m_recep-0.1" data-fx="up">
+    <div id="k-count">0 missed</div>
+    <div class="t2" style="margin:0 0 4px;font-weight:700;letter-spacing:1px">RECEPTION · CALL LOG · AAJ</div>
+    <div class="logrow a" data-in="m_busy-0.1" data-fx="left"><span class="emoji">📞</span> Missed call<span class="tm">9:12 AM</span></div>
+    <div class="logrow a" data-in="m_busy+0.15" data-fx="left"><span class="emoji">📞</span> Missed call<span class="tm">9:15 AM</span></div>
+    <div class="logrow a" data-in="m_busy+0.4" data-fx="left"><span class="emoji">📞</span> Missed call<span class="tm">9:20 AM</span></div>
+    <div class="logrow a" data-in="m_missed-0.1" data-fx="left"><span class="emoji">📞</span> Missed call<span class="tm">9:31 AM</span></div>
+  </div>
+  <div class="stamp a" style="left:200px;top:1060px;background:#e11d48;color:#fff" data-in="m_patients-0.05" data-fx="stamp" data-rot="-6">MISSED = LOST</div>
+</section>
+
+<!-- 2 promise -->
+<section class="scene light" data-start="s2" data-tr="🩺 CITYCARE DIAGNOSTICS">
+  <div class="grid"></div>
+  <div class="head a" data-in="@0" data-fx="up"><div class="h1">Reception busy,</div><div class="h2">business nahi.</div></div>
+  <div class="icon-big a emoji" style="top:560px;font-size:170px" data-in="@0.15" data-fx="pop" data-bob="1">🏥</div>
+  <div class="nodes">
+    <div class="node a" data-in="m_biz-0.1" data-fx="pop"><div class="ic emoji">📲</div><p>Missed call</p></div>
+    <div class="node a" data-in="m_nahi2-0.1" data-fx="pop"><div class="ic emoji">🏠</div><p>Home visit</p></div>
+    <div class="node a" data-in="m_dekho-0.1" data-fx="pop"><div class="ic emoji">📄</div><p>Report</p></div>
+    <div class="node a" data-in="m_dekho+0.3" data-fx="pop"><div class="ic emoji">🔁</div><p>Reminder</p></div>
+  </div>
+</section>
+
+<!-- 3 uncle calls, line busy -->
+<section class="scene dark" data-start="s3" data-tr="8:30 PM">
+  <div class="grid"></div>
+  <div class="head a" data-in="@0" data-fx="up"><div class="h1">Banerjee uncle.</div><div class="h2">Sugar test due.</div></div>
+  <div id="k-note" class="note a" data-in="m_sugar-0.2" data-fx="up"><div class="av" style="width:86px;height:86px;background:var(--teal);font-size:36px">B</div><div><div class="t1" style="font-size:33px">Mr. Banerjee · 62</div><div class="t2">Har 3 mahine sugar test <span class="emoji">🩸</span></div></div></div>
+  <div id="k-calling" class="card a" data-in="m_call-0.15" data-fx="up">
+    <div class="t2" style="margin:0;font-weight:600"><span class="emoji">📞</span> Calling…</div>
+    <div class="num">CityCare Diagnostics</div>
+    <div id="k-status">Ringing…</div>
+  </div>
+</section>
+
+<!-- 4 missed call -> WhatsApp -> booking -->
+<section class="scene light" data-start="s4" data-tr="8:31 PM">
+  <div class="grid"></div>
+  <div class="head a" data-in="@0" data-fx="up"><div class="h1">Missed call pe</div><div class="h2">turant WhatsApp.</div></div>
+  <div id="k-chat4" class="card a" data-in="@0.05" data-fx="up">
+    <div class="wa-head"><div class="av" style="background:var(--teal);font-size:30px">CC</div><div><div class="t1" style="font-size:33px">CityCare · Bot</div><div class="t2" style="color:var(--wa)">online</div></div></div>
+    <div class="bubble in a" data-in="m_wa-0.15" data-fx="up">Namaste! <span class="emoji">🙏</span> Aapka call miss ho gaya. Home sample collection book karein?</div>
+    <div class="a" data-in="m_home+0.3" data-fx="up"><span class="chip sm" id="k-yes">Haan, book karo</span><span class="chip sm">Call back</span></div>
+    <div class="a" data-in="m_uncle-0.1" data-fx="up"><span class="chip sm" id="k-7">Kal 7 AM</span><span class="chip sm">Kal 8 AM</span><span class="chip sm">Kal 9 AM</span></div>
+    <div class="okrow a" data-in="m_chuna-0.05" data-fx="pop"><span class="emoji">✅</span> Kal 7:00 AM · Home collection · Sugar test</div>
+  </div>
+</section>
+
+<!-- 5 reminder + live location -->
+<section class="scene blue" data-start="s5" data-tr="NIGHT → 6:50 AM">
+  <div class="grid"></div>
+  <div class="head a" data-in="@0" data-fx="up"><div class="h1">Reminder +</div><div class="h2">live location.</div></div>
+  <div class="note a" style="top:560px" data-in="m_rem-0.2" data-fx="up"><div class="ic emoji" style="background:#e8f0ff">🌙</div><div><div class="t1" style="font-size:32px">Kal subah khaali pet rahiye</div><div class="t2">Sample collection · 7:00 AM</div></div></div>
+  <div class="card map a" data-in="m_subah-0.15" data-fx="up">
+    <div class="m"><span class="home emoji">🏠</span><span id="k-tech" class="emoji">🛵</span></div>
+    <div class="cap"><span>Technician Rahul · on the way</span><span id="k-eta">8 min</span></div>
+  </div>
+  <div class="pill a" style="top:1105px;background:#fff;color:var(--ink)" data-in="m_locend+0.2" data-fx="pop" data-cx="1"><span class="emoji">✅</span> Sample collected · 7:02 AM</div>
+</section>
+
+<!-- 6 report on WhatsApp -->
+<section class="scene dark" data-start="s6" data-tr="SAME EVENING">
+  <div class="grid"></div>
+  <div class="head a" data-in="@0" data-fx="up"><div class="h1">Report,</div><div class="h2">seedha WhatsApp pe.</div></div>
+  <div id="k-chat6" class="card a" data-in="m_report-0.2" data-fx="up">
+    <div class="wa-head"><div class="av" style="width:64px;height:64px;background:var(--teal);font-size:26px">CC</div><div class="t1" style="font-size:31px">CityCare Diagnostics</div></div>
+    <div class="doc a" data-in="m_report-0.05" data-fx="up"><div class="pdf">PDF</div><div><div class="t1" style="font-size:30px">Report_Banerjee.pdf</div><div class="t2" style="font-size:24px">Sugar test · ready <span class="emoji">✅</span></div></div></div>
+    <div class="fwd a" data-in="m_ek-0.05" data-fx="up"><span style="font-weight:700">Forward to</span><div class="av" style="background:#6366f1">DS</div><span>Dr. Sen</span><span id="k-fwdok"></span></div>
+  </div>
+</section>
+
+<!-- 7 three months later -->
+<section class="scene light" data-start="s7" data-tr="3 MAHINE BAAD">
+  <div class="grid"></div>
+  <div class="head a" data-in="@0" data-fx="up"><div class="h1">3 mahine baad.</div><div class="h2">Phir se.</div></div>
+  <div id="k-chat7" class="card a" data-in="m_auto-0.2" data-fx="up">
+    <div class="row" style="gap:14px"><div class="av" style="width:52px;height:52px;background:var(--teal);font-size:22px">CC</div><div class="t2" style="margin:0;font-weight:600;color:#333">CityCare · auto reminder</div></div>
+    <div class="bubble in" style="font-size:31px">Namaste uncle <span class="emoji">🙏</span> Agla sugar test due hai. Kal subah home collection?</div>
+    <div><span class="chip on sm">Haan, kal 7 AM</span></div>
+  </div>
+  <div class="pill a" style="top:1000px;background:var(--ink);color:#fff" data-in="m_phir-0.1" data-fx="pop" data-cx="1"><span class="emoji">✅</span> Uncle phir se aaye · Test #2</div>
+</section>
+
+<!-- 8 growth -->
+<section class="scene blue" data-start="s8" data-tr="GROWTH">
+  <div class="grid"></div>
+  <div class="head a" data-in="@0" data-fx="up"><div class="h1">Ek patient =</div><div class="h2">saal mein 4 baar.</div></div>
+  <div class="qs">
+    <div class="q" id="kq0"><div class="l">JAN</div><div class="ic">✓</div><p>Test #1</p></div>
+    <div class="q" id="kq1"><div class="l">APR</div><div class="ic">✓</div><p>Test #2</p></div>
+    <div class="q" id="kq2"><div class="l">JUL</div><div class="ic">✓</div><p>Test #3</p></div>
+    <div class="q" id="kq3"><div class="l">OCT</div><div class="ic">✓</div><p>Test #4</p></div>
+  </div>
+  <div class="pill a" style="top:960px;background:#fff;color:var(--ink)" data-in="m_yahi-0.05" data-fx="pop" data-cx="1"><span class="emoji">📈</span> Yahi hai asli growth</div>
+</section>
+
+</div>
+<script src="../../engine/engine.js"></script>
+<script>
+["diagnostic", "clinic", "reception", "busy", "missed", "patients", "business", "sugar", "home", "sample", "collection",
+ "live", "report", "pdf", "doctor", "forward.", "phir", "growth.", "uncle"].forEach(k => ENGINE.keys.add(k.replace(".", "")));
+const U = ENGINE.util;
+ENGINE.custom(t => {
+  U.count("k-count", 0, 23, M.m_busy - 0.2, 1.6, t, v => Math.round(v) + " missed");
+  const busy = t >= M.m_busy2 - 0.1;
+  $("k-status").classList.toggle("busy", busy);
+  $("k-status").textContent = busy ? "📵 Line busy" : "Ringing…";
+  U.pulse("k-status", M.m_busy2 - 0.1, t, 0.15);
+  U.on("k-yes", "on", M.m_home + 0.8, t);
+  U.on("k-7", "on", M.m_7, t); U.pulse("k-7", M.m_7, t);
+  const p = eOut(clamp((t - M.m_subah) / 2.2));
+  $("k-tech").style.left = (8 + 58 * p) + "%";
+  $("k-eta").textContent = p >= 1 ? "Arrived ✓" : Math.max(1, Math.round(8 * (1 - p))) + " min";
+  $("k-fwdok").textContent = t >= M.m_fwd ? "✓ Sent" : "";
+  for (let i = 0; i < 4; i++) {
+    const on = t >= M.m_saal + i * 0.25;
+    $("kq" + i).classList.toggle("on", on);
+    U.pulse("kq" + i, M.m_saal + i * 0.25, t, 0.1);
+  }
+});
+</script>
+</body>
+</html>

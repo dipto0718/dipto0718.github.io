@@ -1,0 +1,163 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Aflame-d-Blue: Coaching</title>
+<link rel="stylesheet" href="../../engine/base.css">
+<script>window.REEL = { tag: "📚 BRIGHT MINDS", ctaScene: { line1: "Aapke coaching ke liye", who: "Coaching / tuition owner" } };</script>
+<style>
+.inbox{top:560px;padding:20px 30px}
+#c-unread{position:absolute;right:40px;top:-26px;background:#e11d48;color:#fff;font-weight:900;font-size:34px;padding:10px 22px;border-radius:40px}
+#c-moon{position:absolute;left:880px;top:330px;font-size:100px}
+#c-wa3{top:640px}
+#c-chat4{top:520px}
+.bt{background:#f0f2f6;border-radius:22px;padding:14px 24px;margin-top:14px}
+.bt .r{display:flex;justify-content:space-between;font-size:29px;padding:7px 0}
+.bt .r b{color:var(--blue)}
+#c-form{top:560px}
+.field{display:flex;justify-content:space-between;font-size:30px;padding:12px 0;border-bottom:2px solid #eef1f6}
+.field b{color:var(--ink)}
+#c-report{top:540px}
+.rep{display:flex;align-items:center;gap:18px;padding:14px 0;border-bottom:2px solid #eef1f6;font-size:31px}
+.rep:last-child{border:none}
+.rep b{margin-left:auto;font-size:34px}
+.up{color:#16a34a}
+.tree{position:absolute;left:100px;width:880px;top:560px;height:520px}
+.person{position:absolute;text-align:center;width:280px}
+.person .av{width:130px;height:130px;font-size:56px;margin:0 auto;box-shadow:0 16px 40px rgba(0,0,0,.25)}
+.person p{font-weight:800;font-size:30px;margin-top:12px}
+.person small{display:block;font-weight:600;font-size:24px;opacity:.85}
+.tree svg{position:absolute;inset:0;width:100%;height:100%}
+.tree path{fill:none;stroke:rgba(255,255,255,.8);stroke-width:5;stroke-dasharray:12 10}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1 hook -->
+<section class="scene dark" data-start="s1" data-tr="📚 BRIGHT MINDS">
+  <div class="grid"></div>
+  <div class="head a" data-in="@0" data-fx="fade"><div class="h1 sm">Admission season,</div><div class="h2">aadha din WhatsApp pe.</div></div>
+  <div class="card inbox a" data-in="m_adm-0.1" data-fx="up">
+    <div id="c-unread">0 unread</div>
+    <div class="logrow a" data-in="m_enq-0.1" data-fx="left"><span class="emoji">💬</span> Fees kitni hai?<span class="tm">9:41 PM</span></div>
+    <div class="logrow a" data-in="m_enq+0.15" data-fx="left"><span class="emoji">💬</span> Batch timing kya hai?<span class="tm">9:44 PM</span></div>
+    <div class="logrow a" data-in="m_enq+0.4" data-fx="left"><span class="emoji">💬</span> Demo class hoti hai?<span class="tm">9:52 PM</span></div>
+    <div class="logrow a" data-in="m_fees-0.05" data-fx="left"><span class="emoji">💸</span> <span style="color:#e11d48;font-weight:700">23 students ki fees pending</span></div>
+  </div>
+  <div class="stamp a" style="left:240px;top:1060px;background:#e11d48;color:#fff" data-in="m_aadha" data-fx="stamp" data-rot="-6">PADHANA KAB?</div>
+</section>
+
+<!-- 2 promise -->
+<section class="scene light" data-start="s2" data-tr="📚 BRIGHT MINDS">
+  <div class="grid"></div>
+  <div class="head a" data-in="@0" data-fx="up"><div class="h1">Padhana aapka,</div><div class="h2">baaki automation.</div></div>
+  <div class="icon-big a emoji" style="top:560px;font-size:170px" data-in="@0.15" data-fx="pop" data-bob="1">👩‍🏫</div>
+  <div class="nodes">
+    <div class="node a" data-in="m_baaki-0.1" data-fx="pop"><div class="ic emoji">💬</div><p>Enquiry</p></div>
+    <div class="node a" data-in="m_baaki+0.3" data-fx="pop"><div class="ic emoji">🎯</div><p>Demo</p></div>
+    <div class="node a" data-in="m_ka" data-fx="pop"><div class="ic emoji">💳</div><p>Fees</p></div>
+    <div class="node a" data-in="m_dekho" data-fx="pop"><div class="ic emoji">📊</div><p>Reports</p></div>
+  </div>
+</section>
+
+<!-- 3 10 PM message -->
+<section class="scene dark" data-start="s3" data-tr="10:00 PM">
+  <div class="grid"></div>
+  <div class="head a" data-in="@0" data-fx="up"><div class="h1">Raat 10 baje.</div><div class="h2">Mummy ka message.</div></div>
+  <div id="c-moon" class="a emoji" data-in="@0.2" data-fx="pop" data-bob="1">🌙</div>
+  <div class="chiprow a" style="top:530px" data-in="m_aarav-0.1" data-fx="left"><div class="av" style="width:64px;height:64px;background:#ec4899;font-size:30px">M</div>Aarav ki Mummy</div>
+  <div id="c-wa3" class="card a" data-in="m_wa-0.1" data-fx="up">
+    <div class="row" style="gap:14px"><div class="av" style="width:52px;height:52px;background:var(--wa);font-size:26px">✓</div><div class="t2" style="margin:0;font-weight:600;color:#333">WhatsApp · Bright Minds Classes</div></div>
+    <div class="bubble out a" data-in="m_class-0.1" data-fx="up">Class 10 maths ki tuition hai? <span class="emoji">📚</span><span class="meta">10:02 PM ✓✓</span></div>
+  </div>
+</section>
+
+<!-- 4 instant reply + demo -->
+<section class="scene light" data-start="s4" data-tr="10:02 PM">
+  <div class="grid"></div>
+  <div class="head a" data-in="@0" data-fx="up"><div class="h1">Turant reply,</div><div class="h2">demo booked.</div></div>
+  <div id="c-chat4" class="card a" data-in="@0.05" data-fx="up">
+    <div class="wa-head"><div class="av" style="background:var(--blue);font-size:28px">BM</div><div><div class="t1" style="font-size:33px">Bright Minds · Bot</div><div class="t2" style="color:var(--wa)">online</div></div></div>
+    <div class="bubble in a" data-in="m_batch-0.15" data-fx="up">Haan ji! <span class="emoji">🙏</span> Class 10 Maths batches:</div>
+    <div class="bt a" data-in="m_batch+0.15" data-fx="up">
+      <div class="r"><span>Mon · Wed · Fri</span><b>5:00 PM</b></div>
+      <div class="r"><span>Tue · Thu · Sat</span><b>7:00 PM</b></div>
+      <div class="r a" data-in="m_fee1-0.05" data-fx="fade"><span>Fees</span><b>₹2,500 / month</b></div>
+    </div>
+    <div class="a" data-in="m_demo-0.1" data-fx="up"><span class="chip sm">Free demo · Sat 11 AM</span><span class="chip sm">Sun 11 AM</span></div>
+    <div class="payrow a" data-in="m_book-0.1" data-fx="up" style="background:var(--ink);color:#fff"><div><div class="t1" style="font-size:30px"><span class="emoji">✅</span> Demo booked</div><div class="t2" style="font-size:24px;color:#a9c4ff">Saturday · 11:00 AM · Aarav</div></div></div>
+  </div>
+</section>
+
+<!-- 5 admission -->
+<section class="scene blue" data-start="s5" data-tr="AFTER DEMO">
+  <div class="grid"></div>
+  <div class="head a" data-in="@0" data-fx="up"><div class="h1">Demo ke baad,</div><div class="h2">admission.</div></div>
+  <div id="c-form" class="card a" data-in="m_form-0.15" data-fx="up">
+    <div class="t2" style="margin:0 0 6px;font-weight:700;letter-spacing:1px">ADMISSION FORM · BRIGHT MINDS</div>
+    <div class="field"><span>Student</span><b id="c-f1"></b></div>
+    <div class="field"><span>Class</span><b id="c-f2"></b></div>
+    <div class="field" style="border:none"><span>Subject</span><b id="c-f3"></b></div>
+    <div class="payrow a" data-in="m_feelink-0.1" data-fx="up"><div><div class="t1" style="font-size:31px">First month fee</div><div class="t2" style="font-size:24px">₹2,500 · UPI</div></div><div class="paybtn" id="c-pay">Pay ₹2,500</div></div>
+  </div>
+  <div class="pill a" style="top:1110px;background:#fff;color:var(--ink)" data-in="m_join" data-fx="pop" data-cx="1"><span class="emoji">🎉</span> Welcome to Bright Minds, Aarav!</div>
+</section>
+
+<!-- 6 weekly report -->
+<section class="scene light" data-start="s6" data-tr="EVERY SUNDAY">
+  <div class="grid"></div>
+  <div class="head a" data-in="@0" data-fx="up"><div class="h1">Har Sunday,</div><div class="h2">report card.</div></div>
+  <div id="c-report" class="card a" data-in="m_test-0.25" data-fx="up">
+    <div class="wa-head"><div class="av" style="width:64px;height:64px;background:var(--blue);font-size:26px">BM</div><div><div class="t1" style="font-size:31px">Weekly report · Aarav</div><div class="t2" style="font-size:24px">Bright Minds → Mummy</div></div></div>
+    <div class="rep a" data-in="m_test" data-fx="left"><span class="emoji">📝</span> Maths test<b>18/25 <span class="up">↑</span></b></div>
+    <div class="rep a" data-in="m_att-0.05" data-fx="left"><span class="emoji">✅</span> Attendance<b>6/6</b></div>
+    <div class="rep a" data-in="m_att+0.4" data-fx="left"><span class="emoji">📚</span> Homework<b>5/6</b></div>
+    <div class="rep a" data-in="m_pe-0.1" data-fx="left" style="font-size:28px;color:#66708a"><span class="emoji">💬</span> "Algebra mein improvement hai!"</div>
+  </div>
+</section>
+
+<!-- 7 fee reminder -->
+<section class="scene dark" data-start="s7" data-tr="5 TAREEKH">
+  <div class="grid"></div>
+  <div class="head a" data-in="@0" data-fx="up"><div class="h1">5 tareekh,</div><div class="h2">fee reminder.</div></div>
+  <div class="note a" style="top:580px" data-in="m_fee2-0.15" data-fx="up"><div class="ic emoji" style="background:#e8f0ff">💳</div><div style="flex:1"><div class="t1" style="font-size:32px">Fee due · Aarav · December</div><div class="t2">₹2,500 · Bright Minds</div></div><div class="paybtn" id="c-pay2">Pay now</div></div>
+  <div class="a emoji" style="position:absolute;left:800px;top:640px;font-size:96px;z-index:5" data-in="m_pay-0.2" data-out="m_click+0.4" data-fx="tap">👆</div>
+  <div class="note a" style="top:760px" data-in="m_click-0.05" data-fx="up"><div class="ic emoji" style="background:#dcfce7">🧾</div><div><div class="t1" style="font-size:32px">Paid · receipt sent</div><div class="t2">Koi phone call nahi, koi yaad dilana nahi</div></div></div>
+</section>
+
+<!-- 8 referrals -->
+<section class="scene blue" data-start="s8" data-tr="GROWTH">
+  <div class="grid"></div>
+  <div class="head a" data-in="@0" data-fx="up"><div class="h1">Khush parents =</div><div class="h2">naye admission.</div></div>
+  <div class="tree">
+    <svg viewBox="0 0 880 520"><path class="a" data-in="m_refer-0.1" data-fx="fade" d="M440 205 C440 280 180 260 180 335"/><path class="a" data-in="m_refer+0.1" data-fx="fade" d="M440 205 C440 280 700 260 700 335"/></svg>
+    <div class="person a" style="left:300px;top:0" data-in="@0.1" data-fx="pop"><div class="av" style="background:#ec4899">M</div><p>Aarav ki Mummy</p></div>
+    <div class="person a" style="left:40px;top:340px" data-in="m_refer" data-fx="pop"><div class="av" style="background:#f59e0b">R</div><p>Riya</p><small>+1 admission</small></div>
+    <div class="person a" style="left:560px;top:340px" data-in="m_refer+0.2" data-fx="pop"><div class="av" style="background:#10b981">K</div><p>Kabir</p><small>+1 admission</small></div>
+  </div>
+</section>
+
+</div>
+<script src="../../engine/engine.js"></script>
+<script>
+["coaching", "admission", "enquiries", "fees", "aarav", "mummy", "demo", "batch", "test", "marks", "attendance", "refer",
+ "bharosa", "parents", "padhana", "fee"].forEach(k => ENGINE.keys.add(k));
+const U = ENGINE.util;
+ENGINE.custom(t => {
+  U.count("c-unread", 0, 47, M.m_enq - 0.2, 1.4, t, v => Math.round(v) + " unread");
+  U.type("c-f1", "Aarav Sharma", M.m_form, 0.5, t);
+  U.type("c-f2", "10", M.m_form + 0.45, 0.2, t);
+  U.type("c-f3", "Maths", M.m_form + 0.6, 0.3, t);
+  const paid = t >= M.m_join - 0.15;
+  $("c-pay").classList.toggle("paid", paid);
+  $("c-pay").textContent = paid ? "✓ Paid" : "Pay ₹2,500";
+  U.pulse("c-pay", M.m_join - 0.15, t, 0.15);
+  const paid2 = t >= M.m_click - 0.1;
+  $("c-pay2").classList.toggle("paid", paid2);
+  $("c-pay2").textContent = paid2 ? "✓ Paid" : "Pay now";
+  U.pulse("c-pay2", M.m_pay + 0.1, t, -0.12, 0.25);
+});
+</script>
+</body>
+</html>

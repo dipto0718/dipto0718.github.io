@@ -1,0 +1,101 @@
+{
+  "id": "clinic",
+  "title": "Clinic / diagnostic centre bot",
+  "summary": "Missed call → instant WhatsApp → test + home-collection slot → night-before fasting reminder → technician updates → report PDF → repeat test reminder after 3 months.",
+  "vars": {
+    "business": "CityCare Diagnostics"
+  },
+  "start": "welcome",
+  "entries": { "missed_call": "mc_start" },
+  "keywords": { "hi": "welcome", "hello": "welcome", "book": "test", "report": "report_status" },
+  "states": {
+    "welcome": {
+      "say": ["Namaste 🙏 {business} mein swagat hai."],
+      "ask": {
+        "type": "buttons", "text": "Kya madad karein?",
+        "options": [{ "id": "home", "title": "🏠 Home collection" }, { "id": "visit", "title": "Centre visit" }, { "id": "report", "title": "📄 Report status" }]
+      },
+      "save": "mode",
+      "next": { "by": "answer", "map": { "home": "test", "visit": "test", "report": "report_status" } }
+    },
+    "mc_start": {
+      "say": ["Namaste 🙏 Aapka call miss ho gaya, sorry! {business} se bol rahe hain."],
+      "ask": {
+        "type": "buttons", "text": "Home sample collection book karein?",
+        "options": [{ "id": "yes", "title": "Haan, book karo" }, { "id": "cb", "title": "Call back" }]
+      },
+      "next": { "by": "answer", "map": { "yes": "test", "cb": "callback" } }
+    },
+    "test": {
+      "ask": {
+        "type": "list", "text": "Kaunsa test?", "button": "Tests",
+        "options": [
+          { "id": "sugar", "title": "Sugar (F + HbA1c)", "desc": "₹600 · fasting", "value": 600,
+            "note": "Raat 10 baje ke baad sirf paani piyen 💧" },
+          { "id": "thyroid", "title": "Thyroid profile", "desc": "₹500", "value": 500, "note": "" },
+          { "id": "cbc", "title": "CBC", "desc": "₹350", "value": 350, "note": "" },
+          { "id": "full", "title": "Full body checkup", "desc": "₹1,999 · fasting", "value": 1999,
+            "note": "Raat 10 baje ke baad sirf paani piyen 💧" }
+        ]
+      },
+      "save": "test",
+      "next": "slot"
+    },
+    "slot": {
+      "ask": {
+        "type": "list", "text": "{test} · collection slot?", "button": "Slots",
+        "options": [
+          { "id": "h7", "title": "Kal 7 AM", "when": "tomorrow 07:00" },
+          { "id": "h8", "title": "Kal 8 AM", "when": "tomorrow 08:00" },
+          { "id": "h9", "title": "Kal 9 AM", "when": "tomorrow 09:00" },
+          { "id": "h10", "title": "Kal 10 AM", "when": "tomorrow 10:00" }
+        ]
+      },
+      "save": "slot",
+      "next": "address"
+    },
+    "address": {
+      "ask": { "type": "text", "text": "Ghar ka address bhejiye 📍" },
+      "save": "address",
+      "next": "booked"
+    },
+    "booked": {
+      "do": [
+        { "new_id": "booking_id", "prefix": "CC" },
+        { "record": "bookings", "id": "booking_id", "fields": ["test", "slot", "address"] },
+        { "notify_owner": "🏠 Home collection #{booking_id}\n{name} ({phone})\n{test} · {slot}\n📍 {address}\n\nReply: onway {booking_id} · collected {booking_id} · report {booking_id} <pdf link>" },
+        { "schedule": "night_reminder", "at": "{slot.when}", "offset": "-10h" },
+        { "schedule": "repeat_due", "at": "{slot.when}", "offset": "90d" }
+      ],
+      "say": ["✅ Booked #{booking_id}\n{test} · {slot}\n💰 ₹{test.value} · home collection free"]
+    },
+    "night_reminder": { "say": ["🌙 Reminder: {slot} sample collection.\n{test.note}"] },
+    "callback": {
+      "do": [{ "notify_owner": "📞 Callback request: {phone}" }],
+      "say": ["👍 Hamari team 15 minute mein call karegi."]
+    },
+    "report_status": {
+      "ask": { "type": "text", "text": "Booking ID bhejiye (jaise CC101)" },
+      "save": "query",
+      "then": [{ "notify_owner": "📄 Report status query: {query} · {phone}" }],
+      "next": "rs_ok"
+    },
+    "rs_ok": { "say": ["👍 Check karke turant batate hain."] },
+    "repeat_due": {
+      "say": ["Namaste {name} 🙏 3 mahine ho gaye. Agla {test} due hai."],
+      "ask": {
+        "type": "buttons", "text": "Home collection book karein?",
+        "options": [{ "id": "yes", "title": "Haan, book karo" }, { "id": "no", "title": "Baad mein" }]
+      },
+      "next": { "by": "answer", "map": { "yes": "slot", "no": "bye" } }
+    },
+    "bye": { "say": ["Theek hai 🙂 Kabhi bhi 'book' likhiye."] }
+  },
+  "owner_commands": {
+    "onway": { "table": "bookings", "say": "🛵 Technician raste mein hai · #{id} · ~15 min" },
+    "collected": { "table": "bookings", "say": "✅ Sample collected · #{id}. Report shaam tak WhatsApp pe aayega.", "set": { "status": "collected" } },
+    "report": { "table": "bookings", "say": "📄 Aapki report ready hai · #{id} 👇", "doc_from_args": true,
+                "filename": "Report_{id}.pdf", "set": { "status": "reported" } }
+  },
+  "demo_script": ["hi", "🏠 Home collection", "Sugar (F + HbA1c)", "Kal 7 AM", "12 Lake Road, Kolkata"]
+}

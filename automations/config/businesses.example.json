@@ -1,0 +1,15 @@
+[
+  {
+    "id": "demo-restaurant",
+    "flow": "restaurant",
+    "phone_number_id": "REPLACE_WITH_META_PHONE_NUMBER_ID",
+    "owner_phone": "91XXXXXXXXXX",
+    "vars": { "business": "Biryani House", "upi_id": "yourshop@upi", "review_url": "https://g.page/r/your-review-link" }
+  },
+  { "id": "demo-gym", "flow": "gym", "phone_number_id": "REPLACE_2", "owner_phone": "91XXXXXXXXXX" },
+  { "id": "demo-realestate", "flow": "real_estate", "phone_number_id": "REPLACE_3", "owner_phone": "91XXXXXXXXXX",
+    "vars": { "brochure_url": "https://your-cdn.example/brochure.pdf" } },
+  { "id": "demo-salon", "flow": "salon", "phone_number_id": "REPLACE_4", "owner_phone": "91XXXXXXXXXX" },
+  { "id": "demo-coaching", "flow": "coaching", "phone_number_id": "REPLACE_5", "owner_phone": "91XXXXXXXXXX" },
+  { "id": "demo-clinic", "flow": "clinic", "phone_number_id": "REPLACE_6", "owner_phone": "91XXXXXXXXXX" }
+]

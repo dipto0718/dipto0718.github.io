@@ -1,0 +1,128 @@
+[
+  {
+    "id": "restaurant", "emoji": "🍛", "row": 1, "crop": "Biryani paddy",
+    "title": "Restaurant WhatsApp ordering bot",
+    "short": "Orders without food-app commission.",
+    "problem": "Food apps take a big cut of every order, and the customer belongs to the app, not the restaurant.",
+    "steps": ["WhatsApp menu & cart", "Address + UPI payment link", "Kitchen alert to the owner", "Live status: ready → out → delivered", "Feedback → Google review", "Automatic weekend offer"],
+    "tech": ["Python", "FastAPI", "WhatsApp Cloud API", "Encrypted SQLite"],
+    "flow": "restaurant", "reel": "01-restaurant", "code": "automations/flows/restaurant.json"
+  },
+  {
+    "id": "gym", "emoji": "💪", "row": 1, "crop": "Protein wheat",
+    "title": "Gym lead, trial & retention bot",
+    "short": "January joiners who are still there in March.",
+    "problem": "Members join in January and disappear by March, because nobody follows up.",
+    "steps": ["Ad lead → free-trial slot", "Reminder 2 hours before", "Membership + UPI", "Check-ins on WhatsApp", "5-day absence alert to the trainer", "Renewal reminder 7 days early"],
+    "tech": ["Python", "Scheduler", "WhatsApp Cloud API"],
+    "flow": "gym", "reel": "02-gym", "code": "automations/flows/gym.json"
+  },
+  {
+    "id": "real_estate", "emoji": "🏢", "row": 1, "crop": "Skyline sugarcane",
+    "title": "Real-estate lead qualifier",
+    "short": "Reply to a 1 AM lead in 2 seconds.",
+    "problem": "Ad leads go cold because the call comes 10 hours later, after the buyer has already spoken to someone else.",
+    "steps": ["Instant brochure, price list, location", "Budget / timeline / purpose questions", "Lead score: hot, warm or cold", "Hot-lead alert to the agent", "Site visit + reminder", "Day 1 / 4 / 9 follow-ups"],
+    "tech": ["Python", "Lead scoring", "Webhooks"],
+    "flow": "real_estate", "reel": "03-real-estate", "code": "automations/flows/real_estate.json"
+  },
+  {
+    "id": "salon", "emoji": "💇", "row": 1, "crop": "Glow mustard",
+    "title": "Salon & bridal booking bot",
+    "short": "One bride, a customer for the whole year.",
+    "problem": "Wedding-season DMs pile up; people ask the price and vanish when the reply is slow.",
+    "steps": ["Bridal packages in 2 seconds", "Wedding date + trial slot", "UPI advance", "Reminder before every session", "Review request", "30-day rebooking offer"],
+    "tech": ["Python", "UPI deep links", "WhatsApp Cloud API"],
+    "flow": "salon", "reel": "04-salon", "code": "automations/flows/salon.json"
+  },
+  {
+    "id": "coaching", "emoji": "📚", "row": 1, "crop": "Knowledge jute",
+    "title": "Coaching admission & fee bot",
+    "short": "Teaching is your job, the rest is automated.",
+    "problem": "In admission season the owner spends half the day answering fee and batch questions and chasing pending fees.",
+    "steps": ["Batches + fees instantly", "Free demo class booking", "Admission + UPI fee", "Weekly report card to parents", "Fee reminder on the 5th", "Referral code"],
+    "tech": ["Python", "Monthly scheduler", "Owner commands"],
+    "flow": "coaching", "reel": "05-coaching", "code": "automations/flows/coaching.json"
+  },
+  {
+    "id": "clinic", "emoji": "🩺", "row": 1, "crop": "Healthy lentils",
+    "title": "Clinic missed-call bot",
+    "short": "The reception is busy; the business is not.",
+    "problem": "Busy reception phones mean missed calls, and missed calls mean missed patients.",
+    "steps": ["Missed call → instant WhatsApp", "Test + home-collection slot", "Fasting reminder the night before", "Technician on-the-way updates", "Report PDF on WhatsApp", "Repeat-test reminder after 3 months"],
+    "tech": ["Python", "IVR webhook", "WhatsApp Cloud API"],
+    "flow": "clinic", "reel": "06-clinic", "code": "automations/flows/clinic.json"
+  },
+  {
+    "id": "engine", "emoji": "🐍", "row": 2, "crop": "Python root",
+    "title": "Aflame-d-Blue flow engine (Python + JS twins)",
+    "short": "One JSON flow, two engines, the same answers.",
+    "problem": "A business shouldn't need new code for every new bot, and a demo should behave exactly like the real bot.",
+    "steps": ["Flows written as JSON states", "Pure Python engine for the server", "JavaScript twin for live web demos", "Parity test proves both match", "41 automated tests", "Multi-business server"],
+    "tech": ["Python", "JavaScript", "pytest", "FastAPI"],
+    "flow": null, "reel": null, "code": "automations"
+  },
+  {
+    "id": "store", "emoji": "🔐", "row": 2, "crop": "Locked granary",
+    "title": "Encrypted customer store (DBMS)",
+    "short": "Customer data that can't leak.",
+    "problem": "Small-business bots hold phone numbers, addresses and health tests, and that data must not leak.",
+    "steps": ["SQLite + WAL, indexed queries", "Fernet encryption at rest", "Phone numbers stored only as HMAC hashes", "Tenant isolation per business", "Export & erase (DPDP friendly)", "Parameterised SQL, tested against injection"],
+    "tech": ["SQLite", "cryptography", "HMAC-SHA256"],
+    "flow": null, "reel": null, "code": "automations/aflame/store.py"
+  },
+  {
+    "id": "widget", "emoji": "🧩", "row": 2, "crop": "Plugin pumpkin",
+    "title": "Chat demo widget (plugin)",
+    "short": "Drop a live bot demo into any website.",
+    "problem": "Clients want to try a bot before they buy one.",
+    "steps": ["One import, one line to mount", "Shadow DOM: no CSS clashes", "Customer + owner views", "Time-skip to see reminders", "Runs fully in the browser", "Small ⚡ Aflame-d-Blue mark"],
+    "tech": ["JavaScript", "Shadow DOM", "Web components"],
+    "flow": "restaurant", "reel": null, "code": "automations/web/widget.js"
+  },
+  {
+    "id": "pawst", "emoji": "🐾", "row": 2, "crop": "Paw-paw tree",
+    "title": "PAWST · Pawstation (by PAWTHER)",
+    "short": "A funky dreamworld social platform for pets.",
+    "problem": "Pet parents juggle feeds, vets, sitters, pet shops and lost-pet alerts across a dozen apps.",
+    "steps": ["Dreamfeed, Pawfiles, Boops & Woofbacks", "Sniff Match, Bark Translator, daily quests & badges", "Pawramedic emergency first-aid AI", "Pet Care Unit video calls + Health Vault", "Treat Bazaar, Paw Angels (nearby NGOs), Lost Paw SOS", "PAWTHER admin console for moderation"],
+    "tech": ["Node.js", "JavaScript", "Claude API", "Video calls", "Meta login"],
+    "flow": null, "reel": null, "code": null
+  },
+  {
+    "id": "reels", "emoji": "🎬", "row": 2, "crop": "Reel bamboo",
+    "title": "Reel engine (AI voice + animated reels)",
+    "short": "Script in, Instagram reel out.",
+    "problem": "Every business type needs its own explainer reel, and hiring an editor each time is slow and costly.",
+    "steps": ["Hinglish script with word markers", "Hindi AI voice + word timings", "HTML scenes, animated per word", "Headless browser → frames", "FFmpeg → 1080×1920 MP4", "Word-by-word captions"],
+    "tech": ["Python", "Edge TTS", "Playwright", "FFmpeg"],
+    "flow": null, "reel": "04-salon", "code": "reel-engine"
+  },
+  {
+    "id": "interior", "emoji": "🛋️", "row": 3, "crop": "2025 harvest", "year": "2025",
+    "title": "AI Interior Designer",
+    "short": "Redesign a room from a photo and a prompt.",
+    "problem": "Seeing a redesigned room usually needs a designer and hours of work.",
+    "steps": ["Image-to-image generation with Stable Diffusion XL", "Text prompt controls the style", "Interactive Gradio interface"],
+    "tech": ["Python", "Stable Diffusion XL", "Gradio"],
+    "flow": null, "reel": null, "code": null
+  },
+  {
+    "id": "voice", "emoji": "🎙️", "row": 3, "crop": "2024 harvest", "year": "2024",
+    "title": "AI Voice Assistant",
+    "short": "Talk to your computer in plain speech.",
+    "problem": "Everyday lookups and small tasks shouldn't need typing.",
+    "steps": ["Speech recognition", "Information retrieval", "Task automation", "Spoken replies (pyttsx3)"],
+    "tech": ["Python", "SpeechRecognition", "pyttsx3"],
+    "flow": null, "reel": null, "code": null
+  },
+  {
+    "id": "price", "emoji": "🏠", "row": 3, "crop": "2022–23 harvest", "year": "2022–23",
+    "title": "Real Estate Price Prediction",
+    "short": "A regression model that prices property.",
+    "problem": "Buyers and sellers need a fair, data-backed price estimate.",
+    "steps": ["Data preprocessing with Pandas & NumPy", "Regression model with scikit-learn", "Training, evaluation, tuning"],
+    "tech": ["Python", "Pandas", "NumPy", "scikit-learn"],
+    "flow": null, "reel": null, "code": null
+  }
+]

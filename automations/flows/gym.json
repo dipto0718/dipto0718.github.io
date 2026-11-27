@@ -1,0 +1,104 @@
+{
+  "id": "gym",
+  "title": "Gym lead, trial & retention bot",
+  "summary": "Ad lead → trial slot → reminder → membership + UPI → check-ins → 5-day absence alert → renewal reminder.",
+  "vars": {
+    "business": "Iron Fit Gym",
+    "upi_id": "yourgym@upi",
+    "address": "Iron Fit Gym, 2nd floor, City Centre"
+  },
+  "start": "welcome",
+  "entries": { "lead": "lead_start" },
+  "keywords": { "hi": "welcome", "hello": "welcome", "trial": "trial_slot", "checkin": "checkin", "plans": "plans" },
+  "states": {
+    "welcome": {
+      "say": ["Hi {name}! 💪 {business} mein swagat hai."],
+      "ask": {
+        "type": "buttons", "text": "Kya chahiye?",
+        "options": [
+          { "id": "trial", "title": "Free trial" },
+          { "id": "plans", "title": "Plans & fees" },
+          { "id": "checkin", "title": "✅ Check-in" }
+        ]
+      },
+      "next": { "by": "answer", "map": { "trial": "trial_slot", "plans": "plans", "checkin": "checkin" } }
+    },
+    "lead_start": {
+      "say": ["Hi {name} 👋 Aapne {business} ka 7-day free trial form bhara tha. Slot chuniye 👇"],
+      "next": "trial_slot"
+    },
+    "trial_slot": {
+      "ask": {
+        "type": "list", "text": "Free trial kab karenge?", "button": "Slots",
+        "options": [
+          { "id": "t1", "title": "Kal 7 AM", "when": "tomorrow 07:00" },
+          { "id": "t2", "title": "Kal 7 PM", "when": "tomorrow 19:00" },
+          { "id": "t3", "title": "Parso 6 PM", "when": "+2d 18:00" }
+        ]
+      },
+      "save": "slot",
+      "then": [
+        { "record": "trials", "fields": ["slot"] },
+        { "notify_owner": "🆕 Trial booked: {name} ({phone}) · {slot}" },
+        { "schedule": "trial_reminder", "at": "{slot.when}", "offset": "-2h" },
+        { "schedule": "trial_followup", "at": "{slot.when}", "offset": "3h" }
+      ],
+      "next": "trial_booked"
+    },
+    "trial_booked": { "say": ["✅ Trial booked: {slot}\n📍 {address}\nShoes + water bottle le aana 💧"] },
+    "trial_reminder": { "say": ["⏰ Reminder: {slot} aapka free trial hai. See you, {name}! 💪"] },
+    "trial_followup": { "say": ["Trial kaisa raha, {name}? 🔥 Yeh rahe plans 👇"], "next": "offer" },
+    "plans": {
+      "say": ["📋 Plans:\n• 1 month · ₹1,500\n• 3 months · ₹3,999 🔥\n• 12 months · ₹12,000"],
+      "next": "offer"
+    },
+    "offer": {
+      "ask": {
+        "type": "buttons", "text": "Join karein?",
+        "options": [
+          { "id": "m1", "title": "1 month ₹1,500", "value": 1500, "days": 30 },
+          { "id": "m3", "title": "3 months ₹3,999", "value": 3999, "days": 90 },
+          { "id": "m12", "title": "12 months ₹12,000", "value": 12000, "days": 365 }
+        ]
+      },
+      "save": "plan",
+      "then": [{ "upi": "pay_link", "amount": "{plan.value}", "note": "Membership {name}" }],
+      "next": "join_pay"
+    },
+    "join_pay": {
+      "say": ["Is link se ₹{plan.value} pay karein 👇\n{pay_link}"],
+      "ask": { "type": "buttons", "text": "Payment ho gaya?", "options": [{ "id": "paid", "title": "✅ Paid" }] },
+      "next": "joined"
+    },
+    "joined": {
+      "do": [
+        { "set": "last_checkin", "value": "$now" },
+        { "record": "members", "fields": ["plan"] },
+        { "notify_owner": "🎉 New member: {name} ({phone}) · {plan}" },
+        { "schedule": "absent_check", "after": "5d" },
+        { "schedule": "renewal", "at": "+{plan.days}d 10:00", "offset": "-7d" }
+      ],
+      "say": ["🎉 Welcome to {business}, {name}!\nGym aate hi 'checkin' likhna ✅"]
+    },
+    "checkin": {
+      "do": [{ "set": "last_checkin", "value": "$now" }, { "schedule": "absent_check", "after": "5d" }],
+      "say": ["✅ Check-in done! Aaj ka workout kill karo 🔥"]
+    },
+    "absent_check": {
+      "skip_if_recent": { "var": "last_checkin", "days": 5 },
+      "do": [{ "notify_owner": "⚠️ {name} ({phone}) 5 din se gym nahi aaya. Trainer ek call kar le." }],
+      "say": ["Hey {name} 💪 5 din ho gaye! Sab theek? Kal milte hain 🔥"],
+      "ask": {
+        "type": "buttons", "text": "Kal aa rahe ho?",
+        "options": [{ "id": "yes", "title": "Haan, pakka" }, { "id": "week", "title": "Is hafte" }]
+      },
+      "next": "motivate"
+    },
+    "motivate": { "say": ["Yeh hui na baat! 💪 Aate hi 'checkin' likhna."] },
+    "renewal": {
+      "say": ["⏳ {name}, aapki membership 7 din mein khatam ho rahi hai. Renew karein?"],
+      "next": "offer"
+    }
+  },
+  "demo_script": ["hi", "Free trial", "Kal 7 PM"]
+}

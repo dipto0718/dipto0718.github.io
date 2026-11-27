@@ -1,0 +1,18 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Aflame-d-Blue logo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+html,body{width:1080px;height:1080px}
+.pfp{width:1080px;height:1080px;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 42%,#1a3270 0%,#0a1430 55%,#050a18 100%)}
+.pfp .wrap{text-align:center}
+.pfp svg{width:400px;height:480px;filter:drop-shadow(0 0 70px rgba(76,141,255,.8))}
+.pfp .name{font-family:'Inter',sans-serif;font-weight:900;font-size:110px;letter-spacing:-3px;color:#fff;margin-top:10px}
+.pfp .name b{color:#7fb0ff}
+.pfp .name i{font-style:normal;color:#ff7a2f;font-size:.6em;vertical-align:.2em;margin:0 8px}
+</style></head>
+<body>
+<div class="pfp"><div class="wrap" id="w"></div></div>
+<script src="engine.js"></script>
+<script>document.getElementById("w").innerHTML = FLAME_SVG + '<div class="name">AFLAME<i>-d-</i><b>BLUE</b></div>';</script>
+</body></html>

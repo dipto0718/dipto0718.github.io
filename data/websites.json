@@ -1,0 +1,26 @@
+[
+  {
+    "title": "Dear Bro",
+    "url": "https://www.dearbro.in/",
+    "shot": "assets/img/sites/dearbro.jpg",
+    "note": "Online clothing & accessories store from Kolkata: men's and women's fashion with colour customisation, clearance sales and a lookbook.",
+    "tags": ["E-commerce", "Fashion", "Customisation"],
+    "emoji": "👕"
+  },
+  {
+    "title": "Maa Durga Traders",
+    "url": "https://www.maadurgaricetraders.com/",
+    "shot": "assets/img/sites/maadurga.jpg",
+    "note": "Rice, dal and atta trading site for households, retailers and wholesalers: product catalogue, how-to-order flow and a shop.",
+    "tags": ["Business site", "Food grains", "Catalogue"],
+    "emoji": "🌾"
+  },
+  {
+    "title": "This village (my portfolio)",
+    "url": "./",
+    "shot": "",
+    "note": "Hand-drawn village, live bot demos, built from scratch with plain HTML, CSS and JavaScript.",
+    "tags": ["HTML", "CSS", "JavaScript", "SVG"],
+    "emoji": "🏡"
+  }
+]

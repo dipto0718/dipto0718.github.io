@@ -1,0 +1,138 @@
+{
+  "id": "real_estate",
+  "title": "Real estate lead qualifier",
+  "summary": "Ad lead → instant brochure + price list + location → budget/timeline/purpose → lead score → hot alert → site visit → reminders → follow-up sequence.",
+  "vars": {
+    "business": "Skyline Homes",
+    "project": "2BHK · New Town",
+    "agent_name": "Rakesh",
+    "brochure_url": "",
+    "price_list_url": "",
+    "floor_plan_url": "",
+    "site_lat": 22.58,
+    "site_lng": 88.47,
+    "site_name": "Skyline Homes",
+    "site_address": "New Town, Kolkata"
+  },
+  "start": "welcome",
+  "entries": { "lead": "lead_start" },
+  "keywords": { "hi": "welcome", "hello": "welcome", "visit": "visit_offer" },
+  "states": {
+    "welcome": { "say": ["Namaste {name}! 🏢 {business} mein swagat hai."], "next": "details" },
+    "lead_start": { "say": ["Hi {name} 👋 {project} ke liye form bharne ka shukriya!"], "next": "details" },
+    "details": {
+      "say": ["Yeh rahi details 👇"],
+      "send": [
+        { "type": "document", "url": "{brochure_url}", "filename": "Brochure.pdf", "caption": "{project}" },
+        { "type": "document", "url": "{price_list_url}", "filename": "Price-list.pdf", "caption": "All floors" },
+        { "type": "location", "lat": "{site_lat}", "lng": "{site_lng}", "name": "{site_name}", "address": "{site_address}" }
+      ],
+      "next": "q_budget"
+    },
+    "q_budget": {
+      "ask": {
+        "type": "list", "text": "Aapka budget kitna hai?", "button": "Budget",
+        "options": [
+          { "id": "b1", "title": "₹40–50L" }, { "id": "b2", "title": "₹50–60L" },
+          { "id": "b3", "title": "₹60–75L" }, { "id": "b4", "title": "₹75L+" }
+        ]
+      },
+      "save": "budget",
+      "next": "q_time"
+    },
+    "q_time": {
+      "ask": {
+        "type": "buttons", "text": "Kab tak shift karna hai?",
+        "options": [{ "id": "t1", "title": "3 mahine" }, { "id": "t2", "title": "6 mahine" }, { "id": "t3", "title": "Bas dekh raha hoon" }]
+      },
+      "save": "timeline",
+      "next": "q_purpose"
+    },
+    "q_purpose": {
+      "ask": {
+        "type": "buttons", "text": "Flat kis liye?",
+        "options": [{ "id": "p1", "title": "Khud rehne" }, { "id": "p2", "title": "Investment" }]
+      },
+      "save": "purpose",
+      "then": [
+        { "score": "lead_score", "band": "lead_band",
+          "rules": [
+            { "var": "budget", "map": { "b1": 15, "b2": 25, "b3": 35, "b4": 40 } },
+            { "var": "timeline", "map": { "t1": 40, "t2": 25, "t3": 5 } },
+            { "var": "purpose", "map": { "p1": 20, "p2": 15 } }
+          ],
+          "bands": [[70, "hot"], [45, "warm"], [0, "cold"]] },
+        { "record": "leads", "fields": ["budget", "timeline", "purpose", "lead_score", "lead_band"] }
+      ],
+      "next": { "by": "var:lead_band", "map": { "hot": "hot", "warm": "visit_offer", "cold": "nurture" } }
+    },
+    "hot": {
+      "do": [{ "notify_owner": "🔥 HOT lead: {name} ({phone})\n{budget} · {timeline} · {purpose}\nScore {lead_score}/100" }],
+      "next": "visit_offer"
+    },
+    "visit_offer": {
+      "ask": {
+        "type": "list", "text": "Site visit kab karein? 🏠", "button": "Slots",
+        "options": [
+          { "id": "s1", "title": "Sat 11 AM", "when": "sat 11:00" },
+          { "id": "s2", "title": "Sun 11 AM", "when": "sun 11:00" },
+          { "id": "s3", "title": "Sun 4 PM", "when": "sun 16:00" },
+          { "id": "cb", "title": "Pehle call karo" }
+        ]
+      },
+      "save": "visit",
+      "next": { "by": "answer", "map": { "cb": "callback", "*": "visit_booked" } }
+    },
+    "visit_booked": {
+      "do": [
+        { "record": "visits", "fields": ["visit", "lead_band"] },
+        { "notify_owner": "📅 Site visit: {name} ({phone}) · {visit}" },
+        { "schedule": "visit_reminder", "at": "{visit.when}", "offset": "-1d" },
+        { "schedule": "follow1", "at": "{visit.when}", "offset": "1d" },
+        { "schedule": "follow2", "at": "{visit.when}", "offset": "4d" },
+        { "schedule": "follow3", "at": "{visit.when}", "offset": "9d" }
+      ],
+      "say": ["✅ Site visit booked: {visit}\n{agent_name} aapko receive karenge 🤝"]
+    },
+    "callback": {
+      "do": [{ "notify_owner": "📞 Callback request: {name} ({phone})" }],
+      "say": ["👍 {agent_name} aapko jaldi call karenge."]
+    },
+    "nurture": {
+      "do": [{ "schedule": "nurture_ping", "after": "14d" }],
+      "say": ["Koi baat nahi 🙂 Jab ready hon 'hi' likhiye. Naye offers aapko bhejte rahenge."]
+    },
+    "nurture_ping": {
+      "say": ["Hi {name} 👋 {project} mein naye units available hain."],
+      "next": "visit_offer"
+    },
+    "visit_reminder": {
+      "say": ["⏰ Reminder: {visit} aapki site visit hai. Location 👇"],
+      "send": [{ "type": "location", "lat": "{site_lat}", "lng": "{site_lng}", "name": "{site_name}", "address": "{site_address}" }]
+    },
+    "follow1": {
+      "say": ["Hi {name}, visit kaisi rahi? 🏠 Yeh raha floor plan 👇"],
+      "send": [{ "type": "document", "url": "{floor_plan_url}", "filename": "Floor-plan.pdf", "caption": "{project}" }]
+    },
+    "follow2": {
+      "ask": {
+        "type": "buttons", "text": "🏦 3 banks ke saath home loan tie-up hai. EMI details chahiye?",
+        "options": [{ "id": "yes", "title": "Haan" }, { "id": "no", "title": "Abhi nahi" }]
+      },
+      "next": { "by": "answer", "map": { "yes": "emi", "no": "end_ok" } }
+    },
+    "emi": {
+      "do": [{ "notify_owner": "🏦 {name} ({phone}) EMI details chahte hain." }],
+      "say": ["👍 Hamari team EMI details bhej degi."]
+    },
+    "follow3": {
+      "ask": {
+        "type": "buttons", "text": "🎁 Is mahine booking pe special offer! {name}, ek baar baat karein?",
+        "options": [{ "id": "yes", "title": "Haan, call karo" }, { "id": "no", "title": "Nahi" }]
+      },
+      "next": { "by": "answer", "map": { "yes": "callback", "no": "end_ok" } }
+    },
+    "end_ok": { "say": ["Theek hai 🙂 Kabhi bhi 'hi' likhiye."] }
+  },
+  "demo_script": ["hi", "₹60–75L", "3 mahine", "Khud rehne", "Sun 11 AM"]
+}

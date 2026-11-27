@@ -1,0 +1,195 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Aflame-d-Blue: Restaurant</title>
+<link rel="stylesheet" href="../../engine/base.css">
+<script>window.REEL = { tag: "🍛 BIRYANI HOUSE" };</script>
+<style>
+#r-icon{top:540px}
+.receipt{top:800px}
+.receipt .ln{display:flex;justify-content:space-between;font-size:36px;padding:14px 0;border-bottom:2px dashed #e3e8f2}
+.receipt .ln:last-child{border:none;font-weight:800;font-size:42px}
+.red{color:#e11d48;font-weight:700}
+#r-stamp{left:170px;top:1000px;background:#e11d48;color:#fff}
+#r-tile{position:absolute;left:430px;top:560px;width:220px;height:220px;border-radius:56px;background:linear-gradient(160deg,#ffe2c4,#ffb877);
+  display:grid;place-items:center;font-size:130px;box-shadow:0 24px 50px rgba(255,122,47,.28)}
+#r-moon{position:absolute;left:885px;top:330px;font-size:100px}
+#r-rahul{position:absolute;left:100px;top:540px;display:flex;align-items:center;gap:18px;background:rgba(255,255,255,.1);padding:12px 30px 12px 12px;border-radius:60px;font-weight:700;font-size:34px}
+#r-crave{position:absolute;left:380px;top:548px;background:var(--flame);color:#fff;font-weight:800;font-size:32px;padding:16px 28px;border-radius:50px}
+#r-insta{top:650px}
+.ig-av{width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#ec4899,#8b5cf6);display:grid;place-items:center;color:#fff;font-weight:900;font-size:34px;flex:none}
+#r-finger{position:absolute;left:740px;top:820px;font-size:96px;z-index:5}
+#r-chat3{top:930px}
+#r-chat4{top:520px}
+.menu{font-size:30px;line-height:1.75}
+.menu b{float:right;margin-left:40px}
+.pay{display:flex;align-items:center;justify-content:space-between;background:#f0f2f6;border-radius:26px;padding:22px 26px;margin-top:18px;width:88%}
+#payBtn{background:var(--blue);color:#fff;font-weight:800;font-size:30px;padding:16px 28px;border-radius:40px}
+#payBtn.paid{background:var(--wa)}
+.promo{background:linear-gradient(135deg,#ff9a3c,#ff5f2e);color:#fff;border-radius:22px;padding:26px 28px;font-weight:900;font-size:46px;letter-spacing:-1px;line-height:1.05}
+.promo small{display:block;font-weight:600;font-size:26px;letter-spacing:0;margin-top:8px;opacity:.95}
+#r-chat7{top:530px}
+#r-again{top:1135px;background:var(--ink);color:#fff}
+#r-c9{top:560px}
+#r-stamp9{left:140px;top:860px;background:var(--ink);color:#fff}
+#r-dm{position:absolute;left:100px;width:880px;top:1010px;background:var(--ink);color:#fff;border-radius:30px;padding:24px 28px;display:flex;align-items:center;gap:22px;box-shadow:0 26px 60px rgba(0,0,0,.25)}
+.flame-av{width:76px;height:76px;border-radius:50%;background:#0f1f4a;display:grid;place-items:center;flex:none}
+.flame-av svg{width:40px;height:48px}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1 hook -->
+<section class="scene dark" data-start="s1" data-tr="🍛 BIRYANI HOUSE">
+  <div class="grid"></div>
+  <div class="head a" data-in="@0" data-fx="fade"><div class="h1">Food apps pe</div><div class="h2">kitna commission?</div></div>
+  <div id="r-icon" class="icon-big a emoji" data-in="@0.1" data-out="m_apps" data-fx="pop" data-bob="1">🛵</div>
+  <div class="card receipt a" data-in="m_apps-0.1" data-fx="up" style="top:600px">
+    <div class="t2" style="margin:0 0 6px;font-weight:700;letter-spacing:1px">ORDER #1042 · PAYOUT</div>
+    <div class="ln"><span>Order value</span><span>₹600</span></div>
+    <div class="ln"><span>App commission</span><span class="red" id="r-comm">−₹0</span></div>
+    <div class="ln"><span>Aapke haath</span><span id="r-net">₹600</span></div>
+  </div>
+  <div id="r-stamp" class="stamp a" data-in="m_appka-0.1" data-fx="stamp" data-rot="-6">CUSTOMER = APP KA</div>
+</section>
+
+<!-- 2 promise -->
+<section class="scene light" data-start="s2" data-tr="🍛 BIRYANI HOUSE">
+  <div class="grid"></div>
+  <div class="head a" data-in="@0" data-fx="up"><div class="h1">Apna order,</div><div class="h2">apna customer.</div></div>
+  <div id="r-tile" class="a emoji" data-in="@0.15" data-fx="pop" data-bob="1">🍛</div>
+  <div class="nodes">
+    <div class="node a" data-in="m_order-0.1" data-fx="pop"><div class="ic emoji">📋</div><p>Menu</p></div>
+    <div class="node a" data-in="m_customer-0.2" data-fx="pop"><div class="ic emoji">💳</div><p>UPI pay</p></div>
+    <div class="node a" data-in="m_customer+0.25" data-fx="pop"><div class="ic emoji">🛵</div><p>Tracking</p></div>
+    <div class="node a" data-in="m_dekho" data-fx="pop"><div class="ic emoji">🔁</div><p>Repeat</p></div>
+  </div>
+</section>
+
+<!-- 3 Friday night -->
+<section class="scene dark" data-start="s3" data-tr="FRI · 9:02 PM">
+  <div class="grid"></div>
+  <div class="head a" data-in="@0" data-fx="up"><div class="h1 sm">Shukravar, raat 9 baje.</div><div class="h2">Biryani craving.</div></div>
+  <div id="r-rahul" class="a" data-in="m_rahul-0.1" data-fx="left"><div class="av" style="width:64px;height:64px;background:var(--blue);font-size:30px">R</div>Rahul</div>
+  <div id="r-crave" class="a" data-in="m_biryani" data-fx="pop"><span class="emoji">🤤</span> Bhookh lagi</div>
+  <div id="r-insta" class="card a" data-in="m_insta-0.15" data-fx="up">
+    <div class="row">
+      <div class="ig-av">BH</div>
+      <div style="flex:1"><div class="t1">biryani.house</div><div class="t2">Dum biryani · Kolkata style</div></div>
+    </div>
+    <div class="row" style="margin-top:22px;justify-content:space-between">
+      <div class="t2" style="margin:0">Order direct on WhatsApp <span class="emoji">👉</span></div>
+      <div class="wabtn" id="r-wabtn"><span class="emoji">💬</span> WhatsApp</div>
+    </div>
+  </div>
+  <div id="r-finger" class="a emoji" data-in="m_seedha-0.2" data-out="m_wa+0.35" data-fx="tap">👆</div>
+  <div id="r-chat3" class="card a" data-in="m_wa-0.05" data-fx="up">
+    <div class="row" style="gap:14px"><div class="av" style="width:52px;height:52px;background:var(--wa);font-size:26px">✓</div><div class="t2" style="margin:0;font-weight:600;color:#333">WhatsApp · Biryani House</div></div>
+    <div class="bubble out">Bhai menu bhejo <span class="emoji">🍛</span><span class="meta">9:02 PM ✓✓</span></div>
+  </div>
+</section>
+
+<!-- 4 bot takes order -->
+<section class="scene light" data-start="s4" data-tr="9:02 PM">
+  <div class="grid"></div>
+  <div class="head a" data-in="@0" data-fx="up"><div class="h1">Bot ne</div><div class="h2">order le liya.</div></div>
+  <div id="r-chat4" class="card a" data-in="@0.1" data-fx="up">
+    <div class="wa-head"><div class="av" style="background:var(--flame);font-size:38px"><span class="emoji">🍛</span></div><div><div class="t1" style="font-size:33px">Biryani House · Bot</div><div class="t2" style="color:var(--wa)">online</div></div></div>
+    <div class="bubble in menu a" data-in="m_menu-0.1" data-fx="up" style="max-width:92%;width:92%">
+      <div><span class="emoji">🍗</span> Chicken Biryani <b>₹240</b></div>
+      <div><span class="emoji">🍖</span> Mutton Biryani <b>₹320</b></div>
+      <div><span class="emoji">🥚</span> Egg Biryani <b>₹180</b></div>
+    </div>
+    <div class="bubble out a" data-in="m_do-0.05" data-fx="up">2 × Chicken Biryani <span class="emoji">😋</span></div>
+    <div class="pay a" data-in="m_upi-0.15" data-fx="up"><div><div class="t1" style="font-size:32px">Total ₹480</div><div class="t2" style="font-size:24px">UPI · GPay · PhonePe · Paytm</div></div><div id="payBtn">Pay ₹480</div></div>
+  </div>
+</section>
+
+<!-- 5 live updates -->
+<section class="scene blue" data-start="s5" data-tr="ORDER #142">
+  <div class="grid"></div>
+  <div class="head a" data-in="@0" data-fx="up"><div class="h1">Live update,</div><div class="h2">zero tension.</div></div>
+  <div class="note a" style="top:560px" data-in="m_kitchen-0.15" data-fx="up"><div class="ic emoji" style="background:#fff1e6">👨‍🍳</div><div><div class="t1" style="font-size:33px">Kitchen: New order #142</div><div class="t2">2 × Chicken Biryani · Paid ✓</div></div></div>
+  <div class="note a" style="top:730px" data-in="m_ready-0.1" data-fx="up"><div class="ic emoji" style="background:#e8f0ff">✅</div><div><div class="t1" style="font-size:33px">Order ready</div><div class="t2">Packing ho raha hai</div></div></div>
+  <div class="note a" style="top:900px" data-in="m_out-0.1" data-fx="up"><div class="ic emoji" style="background:#fff7d6">🛵</div><div><div class="t1" style="font-size:33px">Out for delivery</div><div class="t2">20 min mein pahunch jayega</div></div></div>
+  <div class="pill a" style="top:1090px;background:var(--ink);color:#fff" data-in="m_koi-0.05" data-fx="pop" data-cx="1"><span class="emoji">📵</span> Zero phone calls</div>
+</section>
+
+<!-- 6 review -->
+<section class="scene dark" data-start="s6" data-tr="AFTER DINNER">
+  <div class="grid"></div>
+  <div class="head a" data-in="@0" data-fx="up"><div class="h1">Khaana kaisa laga?</div><div class="h2">5★ review.</div></div>
+  <div class="card a" style="top:600px;text-align:center;padding:40px 30px" data-in="m_msg-0.2" data-fx="up">
+    <div class="t2" style="margin:0;font-weight:600;letter-spacing:1px">RATE YOUR DINNER</div>
+    <div class="t1" style="margin-top:8px">Biryani House</div>
+    <div class="stars"><span class="star" id="rs0">★</span><span class="star" id="rs1">★</span><span class="star" id="rs2">★</span><span class="star" id="rs3">★</span><span class="star" id="rs4">★</span></div>
+  </div>
+  <div class="a emoji" style="position:absolute;left:760px;top:880px;font-size:96px;z-index:5" data-in="m_paanch-0.25" data-fx="tap">👆</div>
+  <div class="a" style="position:absolute;left:0;right:0;top:1020px;text-align:center;font-size:40px;font-weight:700;color:#cfe0ff" data-in="m_diye+0.2" data-fx="up">Thank you, Rahul! <span class="emoji">💙</span></div>
+</section>
+
+<!-- 7 next Friday -->
+<section class="scene light" data-start="s7" data-tr="NEXT FRIDAY">
+  <div class="grid"></div>
+  <div class="head a" data-in="@0" data-fx="up"><div class="h1">Agle shukravar.</div><div class="h2">Phir se.</div></div>
+  <div id="r-chat7" class="card a" data-in="m_auto-0.15" data-fx="up">
+    <div class="row" style="gap:14px"><div class="av" style="width:52px;height:52px;background:var(--flame);font-size:26px"><span class="emoji">🍛</span></div><div class="t2" style="margin:0;font-weight:600;color:#333">Biryani House · auto message</div></div>
+    <div class="bubble in a" data-in="m_weekend-0.15" data-fx="up" style="width:86%;max-width:86%">
+      <div class="promo">WEEKEND SPECIAL <span class="emoji">🍛</span><br>10% OFF<small>Sirf aaj raat · Rahul ke liye</small></div>
+    </div>
+    <div class="bubble out a" data-in="m_phir-0.1" data-fx="up">2 × Chicken Biryani again <span class="emoji">😋</span></div>
+  </div>
+  <div id="r-again" class="pill a" data-in="m_phir+0.35" data-fx="pop" data-cx="1"><span class="emoji">✅</span> Rahul ne phir order kiya · #2</div>
+</section>
+
+<!-- 8 growth -->
+<section class="scene blue" data-start="s8" data-tr="GROWTH">
+  <div class="grid"></div>
+  <div class="head a" data-in="@0" data-fx="up"><div class="h1">Na commission,</div><div class="h2">na bhool.</div></div>
+  <div class="chart" id="rchart"></div>
+  <div class="legend a" style="left:110px" data-in="@0.2" data-fx="up"><i style="background:#fff"></i>App orders</div>
+  <div class="legend a" style="left:440px" data-in="m_har-0.1" data-fx="up"><i style="background:var(--navy2)"></i>Direct WhatsApp orders</div>
+</section>
+
+<!-- 9 CTA -->
+<section class="scene light" data-start="s9" data-tr="AAPKI BAARI">
+  <div class="grid"></div>
+  <div class="head a" data-in="@0" data-fx="up"><div class="h1 sm">Aapke restaurant ke liye</div><div class="h2">bhi chahiye?</div></div>
+  <div id="r-c9" class="card a" data-in="@0.15" data-fx="up">
+    <div class="row" style="gap:18px"><div class="av" style="width:64px;height:64px;background:var(--flame);font-size:30px">Y</div><div><div class="t1" style="font-size:32px">You</div><div class="t2" style="font-size:24px">Restaurant owner</div></div></div>
+    <div class="inp"><div class="txt" id="r-ctatxt"></div><div class="send">➤</div></div>
+  </div>
+  <div id="r-stamp9" class="stamp a" data-in="m_comment-0.05" data-fx="stamp" data-rot="-6">COMMENT</div>
+  <div id="r-dm" class="a" data-in="m_details-0.1" data-fx="up">
+    <div class="flame-av" id="r-dmlogo"></div>
+    <div><div class="t1" style="font-size:31px">Aflame-d-Blue</div><div style="font-size:28px;color:#b9c6e4;margin-top:4px">Yeh rahi saari details <span class="emoji">👇</span></div></div>
+  </div>
+</section>
+
+</div>
+<script src="../../engine/engine.js"></script>
+<script>
+["biryani", "kitchen", "live", "weekend", "phir", "menu", "rahul", "direct", "commission"].forEach(k => ENGINE.keys.add(k));
+const U = ENGINE.util;
+ENGINE.onSetup(() => {
+  $("r-dmlogo").innerHTML = FLAME_SVG;
+  U.chart("rchart", [190, 175, 165, 150, 140, 130], [15, 55, 105, 165, 230, 300], "s8+0.0", "m_har-0.2");
+});
+ENGINE.custom(t => {
+  const p = eOut(clamp((t - (M.m_mota - 0.1)) / 0.9));
+  $("r-comm").textContent = "−₹" + Math.round(150 * p);
+  $("r-net").textContent = "₹" + Math.round(600 - 150 * p);
+  $("r-net").style.color = p > 0.5 ? "#e11d48" : "";
+  U.pulse("r-wabtn", M.m_seedha + 0.1, t, -0.1, 0.25);
+  const paid = t >= M.m_paid + 0.1;
+  $("payBtn").classList.toggle("paid", paid);
+  $("payBtn").textContent = paid ? "✓ Paid" : "Pay ₹480";
+  U.pulse("payBtn", M.m_paid + 0.1, t, 0.15);
+  U.stars("rs", M.m_paanch + 0.05, 0.14, t);
+  U.type("r-ctatxt", "AUTOMATE", M.m_automate - 0.15, 0.6, t, null, 0, "Add a comment…");
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+/* Aflame-d-Blue reel engine: shared look · (c) 2026 Diptanil Chakraborty */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&display=block');
+
+:root{
+  --navy:#070d1f; --navy2:#0a1430; --blue:#2f6bff; --blue2:#1d4fd6; --sky:#7fb0ff; --ice:#eaf1ff;
+  --flame:#ff7a2f; --wa:#25d366; --wabub:#d9fdd3; --ink:#0a1430;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;
+  font-family:'Inter','Segoe UI',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+
+/* ---------- scenes ---------- */
+.scene{position:absolute;inset:0;opacity:0;visibility:hidden}
+.scene.dark{background:radial-gradient(ellipse 90% 60% at 50% 38%,#16295a 0%,#0a1430 52%,#050a18 100%);color:#fff}
+.scene.light{background:radial-gradient(ellipse 90% 60% at 50% 40%,#fbfcff 0%,#f1f5fe 65%,#e5ecfa 100%);color:var(--ink)}
+.scene.blue{background:radial-gradient(ellipse 90% 60% at 50% 36%,#5a8cff 0%,#2f6bff 55%,#1a48c9 100%);color:#fff}
+.grid{position:absolute;inset:0;background-size:60px 60px}
+.dark .grid{background-image:linear-gradient(rgba(127,176,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(127,176,255,.06) 1px,transparent 1px)}
+.light .grid{background-image:linear-gradient(rgba(47,107,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(47,107,255,.09) 1px,transparent 1px)}
+.blue .grid{background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px)}
+
+.head{position:absolute;top:235px;left:40px;right:40px;text-align:center}
+.h1{font-weight:800;font-size:90px;letter-spacing:-2.5px;line-height:1.04}
+.h2{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;font-size:104px;line-height:1.0;letter-spacing:-1px}
+.dark .h2{color:#cfe0ff}
+.light .h2{color:#1d4fd6}
+.blue .h2{color:#e6eeff}
+.h1.sm{font-size:78px}
+
+/* ---------- top bar ---------- */
+#topbar{position:absolute;top:92px;left:56px;right:56px;display:flex;justify-content:space-between;align-items:center;
+  font-family:'JetBrains Mono',Consolas,monospace;font-weight:700;font-size:24px;letter-spacing:2.5px;z-index:50}
+#tl{display:flex;align-items:center;gap:12px}
+#tl svg{width:26px;height:32px}
+#tr{padding:12px 20px;border-radius:40px}
+#topbar.dark{color:rgba(255,255,255,.8)} #topbar.dark #tr{background:rgba(255,255,255,.10);color:#fff}
+#topbar.light{color:rgba(10,20,48,.7)} #topbar.light #tr{background:#fff;color:var(--ink);box-shadow:0 4px 14px rgba(10,20,48,.08)}
+#topbar.blue{color:rgba(255,255,255,.9)} #topbar.blue #tr{background:rgba(5,10,24,.22);color:#fff}
+
+/* ---------- motif: automation flow line ---------- */
+#motif{position:absolute;left:0;top:1262px;width:1080px;height:130px;z-index:20;overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12%,#000 88%,transparent 100%)}
+#motif svg{position:absolute;top:0;left:0;height:130px;overflow:visible}
+#motif path{fill:none;stroke-width:5;stroke-linejoin:round;stroke-linecap:round}
+
+/* ---------- captions ---------- */
+#cap{position:absolute;top:1452px;left:50px;right:50px;text-align:center;z-index:40;
+  font-weight:800;font-size:60px;letter-spacing:-1px;line-height:1.25}
+#cap span{display:inline-block;padding:4px 16px 8px;margin:0 3px;border-radius:14px}
+
+/* ---------- common UI ---------- */
+.a{will-change:transform,opacity}
+.emoji{font-family:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif;font-style:normal}
+.card{position:absolute;left:100px;width:880px;background:#fff;color:#111;border-radius:36px;padding:28px 32px}
+.dark .card,.blue .card{box-shadow:0 30px 70px rgba(0,0,0,.38)}
+.light .card{box-shadow:0 22px 60px rgba(20,40,110,.14);border:1px solid rgba(10,20,48,.05)}
+.row{display:flex;align-items:center;gap:22px}
+.av{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-size:32px;flex:none}
+.t1{font-weight:700;font-size:36px;letter-spacing:-.5px}
+.t2{font-size:27px;color:#66708a;margin-top:4px}
+.wa-head{display:flex;align-items:center;gap:20px;padding-bottom:18px;border-bottom:2px solid #eef1f6}
+.bubble{max-width:80%;padding:18px 26px;border-radius:28px;font-size:32px;line-height:1.32;margin-top:18px;width:fit-content}
+.in{background:#f0f2f6;border-top-left-radius:8px}
+.out{background:var(--wabub);margin-left:auto;border-top-right-radius:8px}
+.meta{display:block;font-size:22px;color:#7d8798;text-align:right;margin-top:6px}
+.chip{display:inline-block;padding:14px 26px;border-radius:40px;border:3px solid var(--blue);color:var(--blue);font-weight:700;font-size:30px;margin:16px 10px 0 0}
+.chip.on{background:var(--blue);color:#fff}
+.pill{position:absolute;left:50%;padding:22px 38px;border-radius:60px;font-weight:800;font-size:36px;white-space:nowrap}
+.note{position:absolute;left:100px;width:880px;background:#fff;color:#111;border-radius:30px;padding:26px 30px;display:flex;gap:24px;align-items:center;box-shadow:0 26px 60px rgba(0,0,0,.25)}
+.note .ic{width:86px;height:86px;border-radius:24px;display:grid;place-items:center;font-size:50px;flex:none}
+.stars{display:flex;justify-content:center;gap:18px;margin-top:28px}
+.star{font-size:118px;line-height:1;color:#d8deea}
+.star.on{color:#fbbf24;text-shadow:0 6px 18px rgba(251,191,36,.45)}
+.bar{height:16px;border-radius:10px;background:#e4eaf5;margin-top:16px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--blue);border-radius:10px}
+.inp{display:flex;align-items:center;gap:16px;margin-top:22px;border:3px solid #e1e7f2;border-radius:50px;padding:16px 16px 16px 30px}
+.inp .txt{flex:1;font-size:36px;color:#111;min-height:46px}
+.ph{color:#9aa4b8}
+.send{width:70px;height:70px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:34px;font-weight:900;flex:none}
+.wabtn{background:var(--wa);color:#fff;font-weight:800;font-size:30px;padding:18px 28px;border-radius:40px;display:flex;align-items:center;gap:10px;flex:none}
+.stamp{position:absolute;padding:16px 32px;border-radius:14px;font-family:'JetBrains Mono',Consolas,monospace;font-weight:700;font-size:52px;letter-spacing:5px}
+.icon-big{position:absolute;left:0;right:0;text-align:center;font-size:190px}
+.nodes{position:absolute;left:70px;right:70px;top:900px;display:flex;justify-content:space-between}
+.node{width:200px;text-align:center}
+.node .ic{width:150px;height:150px;margin:0 auto;border-radius:44px;background:#fff;display:grid;place-items:center;font-size:84px;box-shadow:0 16px 40px rgba(20,40,110,.15)}
+.node p{font-weight:700;font-size:30px;margin-top:16px;color:var(--ink)}
+.dark .node p,.blue .node p{color:#fff}
+.chart{position:absolute;left:120px;right:120px;top:560px;height:520px;display:flex;align-items:flex-end;justify-content:space-between}
+.col{width:110px;display:flex;flex-direction:column;align-items:center}
+.stack{width:100%;display:flex;flex-direction:column-reverse;border-radius:18px 18px 8px 8px;overflow:hidden}
+.stack .n{background:#fff}
+.stack .r{background:var(--navy2)}
+.col p{margin-top:14px;font-family:'JetBrains Mono',Consolas,monospace;font-weight:700;font-size:24px;color:rgba(255,255,255,.85)}
+.legend{position:absolute;top:1150px;display:flex;align-items:center;gap:14px;font-weight:700;font-size:30px;padding:14px 24px;border-radius:40px;background:rgba(5,10,24,.18)}
+.legend i{width:28px;height:28px;border-radius:8px;display:inline-block}
+
+/* ---------- shared bits used by newer reels ---------- */
+.dmnote{position:absolute;left:100px;width:880px;background:var(--ink);color:#fff;border-radius:30px;padding:24px 28px;display:flex;align-items:center;gap:22px;box-shadow:0 26px 60px rgba(0,0,0,.25)}
+.dmnote .sub{font-size:28px;color:#b9c6e4;margin-top:4px}
+.flame-av{width:76px;height:76px;border-radius:50%;background:#0f1f4a;display:grid;place-items:center;flex:none}
+.flame-av svg{width:40px;height:48px}
+.payrow{display:flex;align-items:center;justify-content:space-between;background:#f0f2f6;border-radius:26px;padding:22px 26px;margin-top:18px}
+.paybtn{background:var(--blue);color:#fff;font-weight:800;font-size:30px;padding:16px 28px;border-radius:40px;white-space:nowrap}
+.paybtn.paid{background:var(--wa)}
+.chip.sm{font-size:27px;padding:12px 22px;margin:12px 8px 0 0}
+.ci{display:flex;align-items:center;gap:18px;font-size:32px;padding:12px 0}
+.ci .bx{width:46px;height:46px;border-radius:12px;border:3px solid #cdd6e6;display:grid;place-items:center;font-weight:900;font-size:28px;color:#fff;flex:none}
+.ci.on .bx{background:var(--wa);border-color:var(--wa)}
+.logrow{display:flex;align-items:center;gap:18px;padding:14px 0;border-bottom:2px solid #eef1f6;font-size:30px}
+.logrow:last-child{border:none}
+.logrow .tm{margin-left:auto;font-family:'JetBrains Mono',Consolas,monospace;font-weight:700;font-size:24px;color:#66708a}
+.chiprow{position:absolute;left:100px;display:flex;align-items:center;gap:18px;background:rgba(255,255,255,.1);padding:12px 30px 12px 12px;border-radius:60px;font-weight:700;font-size:34px}
+.light .chiprow{background:#fff;box-shadow:0 8px 24px rgba(20,40,110,.1)}
+.badge{position:absolute;font-weight:800;font-size:32px;padding:16px 28px;border-radius:50px;color:#fff}
+.big-num{font-weight:900;font-size:120px;letter-spacing:-4px;line-height:1}
+
+/* ---------- standard end card ---------- */
+#endLogo{position:absolute;left:390px;top:500px;width:300px;height:300px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 40%,rgba(47,107,255,.35),rgba(47,107,255,0) 70%)}
+#endLogo svg{width:170px;height:204px;filter:drop-shadow(0 0 40px rgba(76,141,255,.75))}
+#endName{position:absolute;left:0;right:0;top:850px;text-align:center;font-weight:900;font-size:96px;letter-spacing:-2px}
+#endName b{color:var(--sky);font-weight:900}
+#endName i{font-style:normal;font-weight:700;color:var(--flame);font-size:.62em;letter-spacing:0;vertical-align:.18em;margin:0 6px}
+#endSub{position:absolute;left:0;right:0;top:975px;text-align:center;font-family:'JetBrains Mono',Consolas,monospace;font-weight:700;font-size:26px;letter-spacing:4px;color:rgba(255,255,255,.6)}
+#endCta{top:1070px;background:#fff;color:var(--ink)}
+#endBy{position:absolute;left:0;right:0;top:1215px;text-align:center;font-size:28px;color:rgba(255,255,255,.55);font-weight:500}

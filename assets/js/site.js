@@ -1,0 +1,295 @@
+/*!
+ * Village of Code · © 2026 Diptanil Chakraborty · Aflame-d-Blue · MIT
+ * No frameworks: plain modules, original artwork, data from /data/*.json
+ */
+import { VillageMusic } from "./music.js";
+
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const CAPABILITIES = [
+  { icon: "🐍", title: "Python first", chips: ["Python", "FastAPI", "pytest", "Pandas", "NumPy", "scikit-learn"], py: true },
+  { icon: "🤖", title: "AI / ML", chips: ["Machine Learning", "Deep Learning", "Generative AI", "Stable Diffusion XL", "Prompt Engineering", "Gradio"] },
+  { icon: "⚡", title: "Automation", chips: ["WhatsApp Cloud API", "Webhooks", "Schedulers", "Playwright", "FFmpeg", "AI voice (TTS)"] },
+  { icon: "🔐", title: "Data & DBMS", chips: ["SQL", "SQLite", "Encryption at rest", "Power BI", "Tableau", "MS Excel"] },
+  { icon: "🌐", title: "Web", chips: ["HTML", "CSS", "JavaScript", "SVG animation", "Responsive design", "Digital marketing"] },
+  { icon: "🛠️", title: "Networking & support", chips: ["LAN / WAN", "TCP/IP", "DNS · DHCP", "Routers · switches", "OS install", "Troubleshooting"] },
+  { icon: "☕", title: "Also speaks", chips: ["Java", "C++", "Git", "GitHub", "VS Code", "Windows · Linux"] },
+];
+
+const QUIPS = [
+  "I don't bite. I <code>import</code>.",
+  "Indentation is my backbone 🐍",
+  "<code>while alive: learn()</code>",
+  "Missed call? Not on my watch.",
+  "I store phone numbers as hashes. Privacy first.",
+  "Tap a crop in the khet, there's a live bot inside!",
+  "Pyari means 'lovely'. Also: Py.",
+  "<code>from village import dreams</code>",
+];
+
+let SITE = {};
+
+async function loadJSON(path) {
+  if (window.__VILLAGE_DATA__?.[path]) return window.__VILLAGE_DATA__[path]; // inlined build (Claude Artifact demo)
+  const r = await fetch(path, { cache: "no-cache" });
+  if (!r.ok) throw new Error(path);
+  return r.json();
+}
+
+function codeUrl(path) {
+  if (!path || !SITE.github_user || !SITE.repo) return "";
+  const kind = /\.[a-z]+$/i.test(path) ? "blob" : "tree";
+  return `https://github.com/${SITE.github_user}/${SITE.repo}/${kind}/main/${path}`;
+}
+
+/* ---------------- capabilities ---------------- */
+function renderCapabilities() {
+  $("#skills").innerHTML = CAPABILITIES.map((c, i) => `
+    <article class="stone reveal" style="--d:${i * 0.06}s"><h3><span aria-hidden="true">${c.icon}</span>${esc(c.title)}</h3>
+      <div class="chips">${c.chips.map((x) => `<span class="chip${c.py ? " py-chip" : ""}">${esc(x)}</span>`).join("")}</div></article>`).join("");
+}
+
+/* ---------------- fields ---------------- */
+const STEM = `<svg class="stem" viewBox="0 0 84 84" aria-hidden="true"><g class="sw">
+  <path class="stalk" d="M42 84C42 66 40 56 42 40"/>
+  <path class="blade" d="M42 70C30 64 22 56 18 46C30 48 38 56 42 66Z"/>
+  <path class="blade" d="M42 62C54 56 62 48 66 38C54 40 46 48 42 58Z"/>
+  <path class="blade" d="M41 50C33 46 29 40 27 33C35 35 39 40 41 46Z"/></g></svg>`;
+
+function renderField(projects) {
+  const rows = { 1: "Aflame-d-Blue bots · for local businesses", 2: "Tools & engines", 3: "Earlier harvests" };
+  const flies = Array.from({ length: 14 }, (_, i) =>
+    `<i style="left:${(i * 37) % 96}%;top:${(i * 53) % 90}%;animation-delay:${-i * 0.7}s"></i>`).join("");
+  $("#field").innerHTML = `<div class="fireflies">${flies}</div>` + Object.entries(rows).map(([row, label]) => `
+    <div class="row"><h3>${label}</h3>${projects.filter((p) => String(p.row) === row).map((p, i) => `
+      <button class="plant reveal" style="--d:${i * 0.07}s" type="button" data-id="${esc(p.id)}" aria-label="${esc(p.title)}">
+        ${STEM}<span class="fruit" aria-hidden="true">${p.emoji}</span>
+        ${p.flow ? '<span class="live">LIVE BOT</span>' : ""}
+        <span class="name">${esc(p.title)}</span><span class="crop">${esc(p.crop)}</span>
+      </button>`).join("")}</div>`).join("");
+  $("#field").addEventListener("click", (e) => {
+    const b = e.target.closest(".plant");
+    if (b) openProject(projects.find((p) => p.id === b.dataset.id));
+  });
+}
+
+/* ---------------- project sheet ---------------- */
+const sheet = $("#sheet");
+async function openProject(p) {
+  const code = codeUrl(p.code);
+  const body = $(".sheet-body", sheet);
+  body.innerHTML = `
+    <div class="media">
+      ${p.reel ? `<video controls playsinline preload="none" poster="assets/reels/${p.reel}.jpg" src="assets/reels/${p.reel}.mp4"></video>` : ""}
+      ${p.flow ? `<div><button class="btn primary try" type="button">💬 Talk to the live bot</button>
+        <p class="note-box">Runs in your browser. Tap options, switch to the <b>Owner</b> tab, and press <b>⏩</b> to jump ahead in time and see the reminders.</p></div>` : ""}
+      ${!p.reel && !p.flow ? `<div class="fruit-big" aria-hidden="true" style="font-size:5rem;text-align:center">${p.emoji}</div>` : ""}
+    </div>
+    <div>
+      <p class="tag">${esc(p.crop)}${p.year ? " · " + esc(p.year) : ""}</p>
+      <h2 id="sheet-title">${p.emoji} ${esc(p.title)}</h2>
+      <p><b>${esc(p.short)}</b></p>
+      <p class="problem"><b>Problem:</b> ${esc(p.problem)}</p>
+      <p><b>What I built</b></p>
+      <ol>${p.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
+      <div class="chips">${p.tech.map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div>
+      <div class="cta" style="margin-top:18px">
+        ${code ? `<a class="btn ghost" href="${esc(code)}" target="_blank" rel="noopener">View code on GitHub ↗</a>` : ""}
+        <a class="btn ghost" href="#dak" data-close>Want one like this? →</a>
+      </div>
+    </div>`;
+  const media = $(".media", body);
+  $(".try", body)?.addEventListener("click", async (ev) => {
+    ev.currentTarget.parentElement.remove();
+    $("video", media)?.remove();
+    const host = document.createElement("div");
+    host.className = "demo-host";
+    media.prepend(host);
+    const flowPath = `automations/flows/${p.flow}.json`;
+    const inlined = window.__VILLAGE_DATA__?.[flowPath];
+    const mount = window.__mountChat || (await import("../../automations/web/widget.js")).mountChat;
+    await mount(host, inlined ? { flow: inlined, brandUrl: location.origin + location.pathname }
+      : { flowUrl: flowPath, brandUrl: location.origin + location.pathname });
+  });
+  $("[data-close]", body)?.addEventListener("click", () => sheet.close());
+  sheet.showModal();
+  history.replaceState(null, "", `#crop-${p.id}`);
+}
+$(".close", sheet).addEventListener("click", () => sheet.close());
+sheet.addEventListener("click", (e) => { if (e.target === sheet) sheet.close(); });
+sheet.addEventListener("close", () => {
+  $$("video", sheet).forEach((v) => v.pause());
+  if (location.hash.startsWith("#crop-")) history.replaceState(null, "", "#khet");
+});
+
+/* ---------------- haat ---------------- */
+function renderStalls(sites) {
+  const stalls = sites.map((s, i) => `
+    <article class="stall reveal" style="--d:${i * 0.08}s"><div class="awning"></div>
+      ${s.shot ? `<a class="shot" href="${esc(s.url)}" target="_blank" rel="noopener" style="background-image:url('${esc(s.shot)}')" aria-label="Open ${esc(s.title)}"></a>` : ""}
+      <div class="in">${s.shot ? "" : `<span class="em" aria-hidden="true">${s.emoji}</span>`}
+        <h3>${esc(s.title)}</h3><span class="live-dot">LIVE</span><p>${esc(s.note)}</p>
+        <div class="chips">${(s.tags || []).map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div>
+        <a class="btn ghost visit" href="${esc(s.url)}" ${s.url.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}>Visit ${s.url.startsWith("http") ? "↗" : "🏡"}</a></div></article>`).join("");
+  $("#stalls").innerHTML = stalls + `
+    <article class="stall empty reveal"><div class="awning"></div><div class="in"><span class="em" aria-hidden="true">🔨</span>
+      <h3>New stalls opening soon</h3><p>More client websites are on their way to this haat.</p></div></article>`;
+}
+
+/* ---------------- pathsala ---------------- */
+function renderPathsala(s) {
+  $("#pathsala-about").textContent = s.about;
+  $("#staff").innerHTML = (s.staff || []).map((p) => `
+    <div class="principal"><span class="desk" aria-hidden="true">${p.emoji}</span>
+      <div>${p.badge ? `<span class="badge-pill">🎖️ ${esc(p.badge)}</span>` : ""}<b>${esc(p.name)}</b>
+        <small>${esc(p.role)}</small>${p.note ? `<em>${esc(p.note)}</em>` : ""}</div></div>`).join("");
+  $("#rooms").innerHTML = s.rooms.map((r, i) => {
+    const inner = `<span class="door" aria-hidden="true">${r.emoji}</span><b>${esc(r.subject)} room</b><small lang="bn">${esc(r.bn)}</small>`;
+    return r.playlist
+      ? `<a class="room reveal" style="--d:${i * 0.1}s" href="${esc(r.playlist)}" target="_blank" rel="noopener">${inner}<span class="soon">▶ playlist</span></a>`
+      : `<div class="room reveal" style="--d:${i * 0.1}s">${inner}<span class="soon">opening soon</span></div>`;
+  }).join("");
+  const links = [];
+  if (s.site) links.push(`<a class="btn primary" href="${esc(s.site)}" target="_blank" rel="noopener">🏫 Visit the Pathsala</a>`);
+  if (s.channel) links.push(`<a class="btn ghost" href="${esc(s.channel)}" target="_blank" rel="noopener">▶ YouTube channel</a>`);
+  $("#school-links").innerHTML = links.join("");
+}
+
+/* ---------------- contact ---------------- */
+function renderContact() {
+  const links = [];
+  if (SITE.email) links.push(`<a class="btn primary" href="mailto:${esc(SITE.email)}">✉️ Email me</a>`);
+  if (SITE.whatsapp) links.push(`<a class="btn primary" href="https://wa.me/${esc(SITE.whatsapp)}" target="_blank" rel="noopener">💬 WhatsApp</a>`);
+  if (SITE.linkedin) links.push(`<a class="btn ghost" href="${esc(SITE.linkedin)}" target="_blank" rel="noopener">in · LinkedIn</a>`);
+  if (SITE.github_user) links.push(`<a class="btn ghost" href="https://github.com/${esc(SITE.github_user)}" target="_blank" rel="noopener">⌥ GitHub</a>`);
+  if (SITE.instagram) links.push(`<a class="btn ghost" href="https://instagram.com/${esc(SITE.instagram)}" target="_blank" rel="noopener">📸 Instagram</a>`);
+  $("#contact").innerHTML = links.join("");
+}
+
+/* ---------------- theme ---------------- */
+$(".theme").addEventListener("click", () => {
+  const root = document.documentElement;
+  const night = root.dataset.theme === "night" || (!root.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+  root.dataset.theme = night ? "day" : "night";
+  try { localStorage.setItem("village-theme", root.dataset.theme); } catch (e) { /* private mode */ }
+});
+
+/* ---------------- Pyari ---------------- */
+let q = 0;
+$$(".snake").forEach((s) => s.addEventListener("click", () => {
+  q = (q + 1) % QUIPS.length;
+  $$(".snake .bubble").forEach((b) => { b.innerHTML = QUIPS[q]; });
+  s.animate([{ transform: s.classList.contains("big") ? "translateX(-50%) rotate(-3deg)" : "rotate(-4deg)" },
+    { transform: s.classList.contains("big") ? "translateX(-50%) rotate(3deg)" : "rotate(4deg)" },
+    { transform: s.classList.contains("big") ? "translateX(-50%)" : "none" }], { duration: 400 });
+}));
+
+/* ---------------- scroll: reveal, nav, tour guide, parallax ---------------- */
+function watch() {
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+  }), { threshold: 0.15 });
+  $$("h2, .sub, .stop .copy, .stone, .plant, .mile, .stall, .house, .pond-wrap, .school, .room").forEach((el) => {
+    if (!el.classList.contains("house")) el.classList.add("reveal");
+    io.observe(el);
+  });
+  const stops = ["ghar", "pond", "khet", "pathsala", "rasta", "haat", "dak"];
+  const navIO = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    $$(".nav nav a").forEach((a) => a.classList.toggle("on", a.dataset.stop === e.target.id));
+    const idx = stops.indexOf(e.target.id) + 1;
+    $$(".tour-stop").forEach((t, i) => t.classList.toggle("on", i <= idx));
+  }), { rootMargin: "-45% 0px -50% 0px" });
+  stops.forEach((id) => navIO.observe(document.getElementById(id)));
+}
+
+const guide = $(".tour-guide"), tour = $(".tour");
+const layers = [[".hill-far", 0.08], [".hill-mid", 0.16], [".palm", 0.22], [".tree", 0.2], [".hill-near", 0.3], [".cloud", -0.05]]
+  .map(([s, k]) => [$$(s), k]);
+let ticking = false;
+function onScroll() {
+  if (ticking) return;
+  ticking = true;
+  requestAnimationFrame(() => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    const p = max > 0 ? scrollY / max : 0;
+    guide.style.left = `calc(16px + (100% - 32px) * ${p.toFixed(4)})`;
+    tour.classList.toggle("hide", scrollY < innerHeight * 0.35);
+    if (!reduced && scrollY < innerHeight * 1.2) {
+      for (const [els, k] of layers) for (const el of els) el.style.translate = `0 ${(scrollY * k).toFixed(1)}px`;
+    }
+    ticking = false;
+  });
+}
+addEventListener("scroll", onScroll, { passive: true });
+
+/* ---------------- background music ---------------- */
+const music = new VillageMusic();
+window.__villageMusic = music; // handy for debugging in the console
+const musicBtn = $(".music");
+const isNight = () => {
+  const t = document.documentElement.dataset.theme;
+  return t === "night" || t === "dark" || (!t && matchMedia("(prefers-color-scheme: dark)").matches);
+};
+function musicPref() { try { return localStorage.getItem("village-music"); } catch (e) { return null; } }
+function saveMusicPref(v) { try { localStorage.setItem("village-music", v); } catch (e) { /* private mode */ } }
+function showMusic() {
+  musicBtn.setAttribute("aria-pressed", String(music.on));
+  musicBtn.title = music.on ? "Mute village music" : "Play village music";
+}
+function startMusic() { music.setNight(isNight()); if (music.start()) showMusic(); }
+musicBtn.addEventListener("click", () => {
+  if (music.on) { music.stop(); saveMusicPref("off"); } else { startMusic(); saveMusicPref("on"); }
+  showMusic();
+});
+new MutationObserver(() => music.setNight(isNight())).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+document.addEventListener("visibilitychange", () => (document.hidden ? music.pause() : music.resume()));
+
+/* ---------------- intro: tap the flame ---------------- */
+function intro() {
+  const root = document.documentElement, box = $("#intro");
+  if (!root.classList.contains("intro-on") || !box) { box?.remove(); return; }
+  const btn = $(".flame-btn", box);
+  btn.focus({ preventScroll: true });
+  let done = false;
+  const enter = () => {
+    if (done) return; done = true;
+    if (musicPref() !== "off") startMusic();   // the tap is the user gesture browsers need for sound
+    const sparks = $(".sparks", box);
+    sparks.innerHTML = Array.from({ length: 22 }, (_, i) => {
+      const a = (i / 22) * Math.PI * 2 + Math.random() * 0.3, d = 90 + Math.random() * 170;
+      return `<i class="${i % 3 ? "" : "o"}" style="--dx:${(Math.cos(a) * d).toFixed(0)}px;--dy:${(Math.sin(a) * d - 40).toFixed(0)}px;animation-delay:${(Math.random() * 0.12).toFixed(2)}s"></i>`;
+    }).join("");
+    box.classList.add("lit");
+    setTimeout(() => { root.classList.remove("intro-on"); box.remove(); onScroll(); }, reduced ? 450 : 1650);
+  };
+  btn.addEventListener("click", enter);
+  box.addEventListener("pointerup", enter);   // tapping anywhere on the intro also lights the flame
+  box.addEventListener("keydown", (e) => { if (["Enter", " ", "Escape"].includes(e.key)) { e.preventDefault(); enter(); } });
+}
+
+/* ---------------- boot ---------------- */
+(async () => {
+  $("#yr").textContent = new Date().getFullYear();
+  intro();
+  renderCapabilities();
+  try {
+    const [site, projects, sites, school] = await Promise.all([loadJSON("data/site.json"), loadJSON("data/projects.json"),
+      loadJSON("data/websites.json"), loadJSON("data/pathsala.json")]);
+    SITE = site;
+    renderField(projects);
+    renderStalls(sites);
+    renderPathsala(school);
+    renderContact();
+    const m = location.hash.match(/^#crop-(.+)$/);
+    if (m) { const p = projects.find((x) => x.id === m[1]); if (p) openProject(p); }
+  } catch (err) {
+    console.error(err);
+    $("#field").innerHTML = '<p style="color:#fff;padding:20px">Open this site through a web server (or GitHub Pages) to load the fields.</p>';
+  }
+  watch();
+  onScroll();
+})();
