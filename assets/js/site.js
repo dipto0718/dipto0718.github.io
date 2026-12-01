@@ -39,7 +39,21 @@ async function loadJSON(path) {
   return r.json();
 }
 
+/* a live app link (e.g. a Cloudflare Tunnel) that only works while its machine is on */
+async function liveLink(from) {
+  try {
+    const { url } = await loadJSON(from);
+    if (!url) return "";
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 6000);
+    await fetch(url, { mode: "no-cors", cache: "no-store", signal: ctrl.signal });
+    clearTimeout(timer);
+    return url;
+  } catch (e) { return ""; }
+}
+
 function codeUrl(path) {
+  if (path && /^https?:\/\//.test(path)) return path;
   if (!path || !SITE.github_user || !SITE.repo) return "";
   const kind = /\.[a-z]+$/i.test(path) ? "blob" : "tree";
   return `https://github.com/${SITE.github_user}/${SITE.repo}/${kind}/main/${path}`;
@@ -97,6 +111,7 @@ async function openProject(p) {
       <ol>${p.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
       <div class="chips">${p.tech.map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div>
       <div class="cta" style="margin-top:18px">
+        ${p.live_from ? '<a class="btn primary live-btn" hidden target="_blank" rel="noopener">Open live app ↗</a>' : ""}
         ${code ? `<a class="btn ghost" href="${esc(code)}" target="_blank" rel="noopener">View code on GitHub ↗</a>` : ""}
         <a class="btn ghost" href="#dak" data-close>Want one like this? →</a>
       </div>
@@ -115,6 +130,7 @@ async function openProject(p) {
       : { flowUrl: flowPath, brandUrl: location.origin + location.pathname });
   });
   $("[data-close]", body)?.addEventListener("click", () => sheet.close());
+  if (p.live_from) liveLink(p.live_from).then((url) => { const b = $(".live-btn", body); if (url && b) { b.href = url; b.hidden = false; } });
   sheet.showModal();
   history.replaceState(null, "", `#crop-${p.id}`);
 }
@@ -131,12 +147,31 @@ function renderStalls(sites) {
     <article class="stall reveal" style="--d:${i * 0.08}s"><div class="awning"></div>
       ${s.shot ? `<a class="shot" href="${esc(s.url)}" target="_blank" rel="noopener" style="background-image:url('${esc(s.shot)}')" aria-label="Open ${esc(s.title)}"></a>` : ""}
       <div class="in">${s.shot ? "" : `<span class="em" aria-hidden="true">${s.emoji}</span>`}
-        <h3>${esc(s.title)}</h3><span class="live-dot">LIVE</span><p>${esc(s.note)}</p>
+        <h3>${esc(s.title)}</h3>${s.live_from
+          ? `<span class="live-dot checking" data-live-from="${esc(s.live_from)}">CHECKING…</span>`
+          : '<span class="live-dot">LIVE</span>'}<p>${esc(s.note)}</p>
         <div class="chips">${(s.tags || []).map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div>
-        <a class="btn ghost visit" href="${esc(s.url)}" ${s.url.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}>Visit ${s.url.startsWith("http") ? "↗" : "🏡"}</a></div></article>`).join("");
+        <div class="cta visit">${s.live_from
+          ? `<a class="btn primary live-btn" hidden target="_blank" rel="noopener">Open live app ↗</a>
+             <a class="btn ghost" href="${esc(s.code)}" target="_blank" rel="noopener">Code on GitHub ↗</a>`
+          : `<a class="btn ghost" href="${esc(s.url)}" ${s.url.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}>Visit ${s.url.startsWith("http") ? "↗" : "🏡"}</a>`}</div>
+      </div></article>`).join("");
   $("#stalls").innerHTML = stalls + `
     <article class="stall empty reveal"><div class="awning"></div><div class="in"><span class="em" aria-hidden="true">🔨</span>
       <h3>New stalls opening soon</h3><p>More client websites are on their way to this haat.</p></div></article>`;
+  $$("[data-live-from]").forEach(async (dot) => {
+    const url = await liveLink(dot.dataset.liveFrom);
+    const stall = dot.closest(".stall"), btn = $(".live-btn", stall), shot = $(".shot", stall);
+    dot.classList.remove("checking");
+    if (url) {
+      dot.textContent = "LIVE";
+      btn.href = url; btn.hidden = false;
+      if (shot) shot.href = url;
+    } else {
+      dot.textContent = "OFFLINE RIGHT NOW · code on GitHub";
+      dot.classList.add("off");
+    }
+  });
 }
 
 /* ---------------- pathsala ---------------- */

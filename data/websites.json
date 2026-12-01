@@ -16,6 +16,16 @@
     "emoji": "🌾"
   },
   {
+    "title": "PAWST · Pawstation",
+    "url": "https://github.com/dipto0718/pawst",
+    "live_from": "data/pawst-live.json",
+    "code": "https://github.com/dipto0718/pawst",
+    "shot": "assets/img/sites/pawst.jpg",
+    "note": "A dreamworld social platform for pets, powered by PAWTHER: Dreamfeed, Sniff Match, Bark Translator, Pawramedic first-aid AI, vet video calls and Lost Paw SOS. The live app runs on my machine through a Cloudflare Tunnel.",
+    "tags": ["Node.js", "Social app", "Cloudflare Tunnel"],
+    "emoji": "🐾"
+  },
+  {
     "title": "This village (my portfolio)",
     "url": "./",
     "shot": "",

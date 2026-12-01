@@ -86,8 +86,8 @@
     "short": "A funky dreamworld social platform for pets.",
     "problem": "Pet parents juggle feeds, vets, sitters, pet shops and lost-pet alerts across a dozen apps.",
     "steps": ["Dreamfeed, Pawfiles, Boops & Woofbacks", "Sniff Match, Bark Translator, daily quests & badges", "Pawramedic emergency first-aid AI", "Pet Care Unit video calls + Health Vault", "Treat Bazaar, Paw Angels (nearby NGOs), Lost Paw SOS", "PAWTHER admin console for moderation"],
-    "tech": ["Node.js", "JavaScript", "Claude API", "Video calls", "Meta login"],
-    "flow": null, "reel": null, "code": null
+    "tech": ["Node.js", "JavaScript", "Claude API", "Video calls", "Meta login", "Cloudflare Tunnel"],
+    "flow": null, "reel": null, "code": "https://github.com/dipto0718/pawst", "live_from": "data/pawst-live.json"
   },
   {
     "id": "reels", "emoji": "🎬", "row": 2, "crop": "Reel bamboo",

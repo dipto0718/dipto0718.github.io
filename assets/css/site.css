@@ -305,6 +305,11 @@ code{font-family:var(--f-mono);font-size:.92em}
 .stall .live-dot{display:inline-flex;align-items:center;gap:6px;font:700 .72rem var(--f-mono);color:#0f7a43}
 .stall .live-dot::before{content:"";width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:pulse 1.8s infinite}
 .stall .visit{margin-top:auto;align-self:flex-start}
+[hidden]{display:none!important}
+.stall .live-dot.checking{color:var(--muted)}
+.stall .live-dot.checking::before{background:var(--muted);animation:none}
+.stall .live-dot.off{color:var(--flame)}
+.stall .live-dot.off::before{background:var(--flame);animation:none}
 .stall{transition:transform .25s,box-shadow .25s}
 .stall:hover{transform:translateY(-6px) rotate(-.4deg);box-shadow:0 24px 50px rgba(60,40,20,.2)}
 @keyframes scrollshot{from{background-position:center top}to{background-position:center bottom}}
