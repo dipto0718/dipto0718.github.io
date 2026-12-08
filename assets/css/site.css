@@ -224,6 +224,13 @@ code{font-family:var(--f-mono);font-size:.92em}
 .letter{animation:letter 4s ease-in-out infinite}
 .letter rect{fill:#fffaf0;stroke:#c9a46a;stroke-width:2}.letter path{fill:none;stroke:#c9a46a;stroke-width:2}
 .small{font-size:.9rem;color:var(--muted);margin-top:14px}
+.services{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:6px 0 18px}
+.svc{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.svc span{font-size:1.5rem;line-height:1}
+.svc b{display:block;font-family:var(--f-head)}
+.svc small{display:block;color:var(--muted);font-size:.84rem;line-height:1.45;margin-top:2px}
+.svc.free{border:2px dashed var(--flame)}
+@media (max-width:520px){.services{grid-template-columns:1fr}}
 
 /* ---------- footer ---------- */
 .foot{text-align:center;padding:48px 16px 60px;border-top:2px dashed var(--line);color:var(--muted)}

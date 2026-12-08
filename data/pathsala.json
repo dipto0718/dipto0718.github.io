@@ -6,9 +6,10 @@
     { "name": "Akash Master", "badge": "PRINCIPAL", "role": "Head of the Pathsala", "note": "my father", "emoji": "🧑‍🏫" },
     { "name": "Priti", "badge": "WARDEN", "role": "Discipline & rules", "note": "my mom", "emoji": "👩‍🏫" }
   ],
-  "about": "A Bengali online school I built. Every classroom is a YouTube playlist, so students walk into a room and the lessons are waiting in order.",
+  "about": "A Bengali online school I built. Every classroom is a YouTube playlist, so students walk into a room and the lessons are waiting in order. Its AI side, Mastermosai AI, is a free tutor where Little Master guides the student and Akash Master teaches on a chalkboard.",
   "site": "",
   "channel": "",
+  "code": "https://github.com/dipto0718/Mastermosai",
   "rooms": [
     { "subject": "Math", "bn": "গণিত", "emoji": "➗", "playlist": "" },
     { "subject": "Physics", "bn": "পদার্থবিদ্যা", "emoji": "⚛️", "playlist": "" },

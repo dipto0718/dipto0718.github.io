@@ -190,6 +190,7 @@ function renderPathsala(s) {
   const links = [];
   if (s.site) links.push(`<a class="btn primary" href="${esc(s.site)}" target="_blank" rel="noopener">🏫 Visit the Pathsala</a>`);
   if (s.channel) links.push(`<a class="btn ghost" href="${esc(s.channel)}" target="_blank" rel="noopener">▶ YouTube channel</a>`);
+  if (s.code) links.push(`<a class="btn ghost" href="${esc(s.code)}" target="_blank" rel="noopener">🧑‍🏫 Mastermosai AI · code ↗</a>`);
   $("#school-links").innerHTML = links.join("");
 }
 

@@ -90,6 +90,15 @@
     "flow": null, "reel": null, "code": "https://github.com/dipto0718/pawst", "live_from": "data/pawst-live.json"
   },
   {
+    "id": "mastermosai", "emoji": "🧑‍🏫", "row": 2, "crop": "Wisdom banyan",
+    "title": "Mastermosai AI · AI tutor cum mentor",
+    "short": "A free AI teacher for every student.",
+    "problem": "Students without a good tutor get stuck alone, and private tuition costs money many families can't spend.",
+    "steps": ["Little Master greets the student, guides them and takes class notes", "Akash Master explains, solves and draws on a chalkboard", "Every whiteboard drawing is checked before it is shown", "Remembers what each learner already knows", "Free for every student: no plans, no payments", "Demo mode runs without any API key"],
+    "tech": ["Next.js", "TypeScript", "Claude API", "Supabase", "Vitest"],
+    "flow": null, "reel": null, "code": "https://github.com/dipto0718/Mastermosai"
+  },
+  {
     "id": "reels", "emoji": "🎬", "row": 2, "crop": "Reel bamboo",
     "title": "Reel engine (AI voice + animated reels)",
     "short": "Script in, Instagram reel out.",
