@@ -244,7 +244,7 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     const base = new THREE.Mesh(new THREE.BoxGeometry(1, 1.1, 1), mat(0xe8dcc4)); base.position.y = 0.55; tm.add(base);
     const top = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.2, 1.25), mat(0xc0392b)); top.position.y = 1.15; tm.add(top);
     for (let k = 0; k < 7; k++) { const l = new THREE.Mesh(new THREE.IcosahedronGeometry(0.22, 0), mat(0x3f8f3a)); l.position.set((rnd() - 0.5) * 0.5, 1.4 + rnd() * 0.5, (rnd() - 0.5) * 0.5); tm.add(l); }
-    tm.position.set(o.x - 1.5, 0, o.z + 4.5); scene.add(tm);
+    tm.position.set(o.x - 5.5, 0, o.z + 3); scene.add(tm);
     // khor-gada (haystack)
     const hay = new THREE.Group(), straw = mat(0xd9b25a);
     const hb = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.5, 1.8, 10), straw); hb.position.y = 0.9; hay.add(hb);

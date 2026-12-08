@@ -507,7 +507,7 @@ main{overflow-x:clip}
 /* motion-graphic stop title that sweeps in when the 3D tour reaches a stop */
 .stop-flash{position:fixed;top:84px;left:clamp(16px,4vw,56px);z-index:41;pointer-events:none;text-align:left;color:#fff;opacity:0;
   text-shadow:0 4px 24px rgba(10,20,48,.45)}
-.stop-flash small{display:block;font:700 .78rem var(--f-mono);letter-spacing:.3em;text-transform:uppercase;color:#ffd84d}
+.stop-flash small{display:inline-block;font:700 .78rem var(--f-mono);letter-spacing:.3em;text-transform:uppercase;color:#ffd84d;background:rgba(10,20,48,.55);padding:3px 8px;border-radius:6px}
 .stop-flash b{display:block;font:800 clamp(2.6rem,7vw,5.6rem)/.95 var(--f-head);letter-spacing:-.02em}
 .stop-flash span{display:block;font:700 clamp(1.2rem,2.6vw,1.9rem) 'Nirmala UI','Noto Sans Bengali',sans-serif;opacity:.92}
 .stop-flash i{display:block;height:4px;margin:10px 0 0;width:0;background:linear-gradient(90deg,#2f6bff,#ff7a2f);border-radius:4px}
