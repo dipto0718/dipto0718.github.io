@@ -16,6 +16,22 @@
     "emoji": "🌾"
   },
   {
+    "title": "DJ Biraj · From Bengal",
+    "url": "",
+    "shot": "assets/img/sites/djbiraj.jpg",
+    "note": "A cinematic one-page site for a DJ from Murshidabad: laser-show hero, Hold-to-Drop button, a playable DJ console (THE BIRAJ BOX) and WhatsApp booking. All music is synthesized live in the browser.",
+    "tags": ["Web Audio", "Animation", "Booking"],
+    "emoji": "🎧"
+  },
+  {
+    "title": "Simpu Halder · Bridal artist",
+    "url": "",
+    "shot": "assets/img/sites/simpu.jpg",
+    "note": "A luxury website for a bridal makeup artist in Chandannagar: 3D makeup-kit hero, portfolio, packages and a 'check my date' booking flow on WhatsApp. Design preview.",
+    "tags": ["Three.js", "GSAP", "Booking"],
+    "emoji": "💄"
+  },
+  {
     "title": "PAWST · Pawstation",
     "url": "https://github.com/dipto0718/pawst",
     "live_from": "data/pawst-live.json",

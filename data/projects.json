@@ -54,6 +54,24 @@
     "flow": "clinic", "reel": "06-clinic", "code": "automations/flows/clinic.json"
   },
   {
+    "id": "boithok", "emoji": "☕", "row": 4, "crop": "Adda tea garden",
+    "title": "Cafe Boithok-Khana · QR ordering & restaurant system",
+    "short": "Guests scan, order, play and pay at the table.",
+    "problem": "A busy Kolkata cafe needed faster ordering, a calmer kitchen and a manager view of everything, without expensive POS hardware.",
+    "steps": ["Guests scan the table QR and order from their phone (197-item real menu, customisable dishes)", "Live cooking animation with a countdown, games and a table quiz while they wait", "Waiter floor map, kitchen ticket board with recipe cards and a prep list", "Split bill, tip, UPI / card / cash, receipt and review", "Manager dashboard: revenue, best sellers, menu editor, rotating table QR codes", "Waiter-approval mode with one-time table codes against fake orders"],
+    "tech": ["HTML", "CSS", "JavaScript", "QR", "Zero dependencies"],
+    "flow": null, "reel": null, "code": null, "shot": "assets/img/sites/cafe-boithok.jpg"
+  },
+  {
+    "id": "dearbro-ops", "emoji": "🧥", "row": 4, "crop": "Hoodie cotton",
+    "title": "Dear Bro · winter catalogue + Hoodie-100 tracker",
+    "short": "A shoppable catalogue and an automatic sales tracker.",
+    "problem": "Dear Bro wanted to sell 100 hoodies in a winter season and needed a catalogue to share in DMs plus a daily view of progress.",
+    "steps": ["Web catalogue of Bangla hoodies and graphic tees with offers", "Daily automatic count of website orders (cancelled ones excluded)", "Offline sales from Instagram, WhatsApp and bulk orders added from a simple sheet", "Weekly targets with a morning score report"],
+    "tech": ["HTML", "CSS", "Python", "Automation"],
+    "flow": null, "reel": null, "code": null, "shot": "assets/img/sites/dearbro-catalogue.jpg"
+  },
+  {
     "id": "engine", "emoji": "🐍", "row": 2, "crop": "Python root",
     "title": "Aflame-d-Blue flow engine (Python + JS twins)",
     "short": "One JSON flow, two engines, the same answers.",

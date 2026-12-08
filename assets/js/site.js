@@ -15,7 +15,6 @@ const CAPABILITIES = [
   { icon: "⚡", title: "Automation", chips: ["WhatsApp Cloud API", "Webhooks", "Schedulers", "Playwright", "FFmpeg", "AI voice (TTS)"] },
   { icon: "🔐", title: "Data & DBMS", chips: ["SQL", "SQLite", "Encryption at rest", "Power BI", "Tableau", "MS Excel"] },
   { icon: "🌐", title: "Web", chips: ["HTML", "CSS", "JavaScript", "SVG animation", "Responsive design", "Digital marketing"] },
-  { icon: "🛠️", title: "Networking & support", chips: ["LAN / WAN", "TCP/IP", "DNS · DHCP", "Routers · switches", "OS install", "Troubleshooting"] },
   { icon: "☕", title: "Also speaks", chips: ["Java", "C++", "Git", "GitHub", "VS Code", "Windows · Linux"] },
 ];
 
@@ -74,10 +73,11 @@ const STEM = `<svg class="stem" viewBox="0 0 84 84" aria-hidden="true"><g class=
   <path class="blade" d="M41 50C33 46 29 40 27 33C35 35 39 40 41 46Z"/></g></svg>`;
 
 function renderField(projects) {
-  const rows = { 1: "Aflame-d-Blue bots · for local businesses", 2: "Tools & engines", 3: "Earlier harvests" };
+  const rows = [["1", "Aflame-d-Blue bots · for local businesses"], ["4", "Client harvests · built for real businesses"],
+    ["2", "Tools & engines"], ["3", "Earlier harvests"]];
   const flies = Array.from({ length: 14 }, (_, i) =>
     `<i style="left:${(i * 37) % 96}%;top:${(i * 53) % 90}%;animation-delay:${-i * 0.7}s"></i>`).join("");
-  $("#field").innerHTML = `<div class="fireflies">${flies}</div>` + Object.entries(rows).map(([row, label]) => `
+  $("#field").innerHTML = `<div class="fireflies">${flies}</div>` + rows.map(([row, label]) => `
     <div class="row"><h3>${label}</h3>${projects.filter((p) => String(p.row) === row).map((p, i) => `
       <button class="plant reveal" style="--d:${i * 0.07}s" type="button" data-id="${esc(p.id)}" aria-label="${esc(p.title)}">
         ${STEM}<span class="fruit" aria-hidden="true">${p.emoji}</span>
@@ -100,7 +100,8 @@ async function openProject(p) {
       ${p.reel ? `<video controls playsinline preload="none" poster="assets/reels/${p.reel}.jpg" src="assets/reels/${p.reel}.mp4"></video>` : ""}
       ${p.flow ? `<div><button class="btn primary try" type="button">💬 Talk to the live bot</button>
         <p class="note-box">Runs in your browser. Tap options, switch to the <b>Owner</b> tab, and press <b>⏩</b> to jump ahead in time and see the reminders.</p></div>` : ""}
-      ${!p.reel && !p.flow ? `<div class="fruit-big" aria-hidden="true" style="font-size:5rem;text-align:center">${p.emoji}</div>` : ""}
+      ${p.shot ? `<img class="shot-img" src="${esc(p.shot)}" alt="${esc(p.title)} screenshot" loading="lazy">` : ""}
+      ${!p.reel && !p.flow && !p.shot ? `<div class="fruit-big" aria-hidden="true" style="font-size:5rem;text-align:center">${p.emoji}</div>` : ""}
     </div>
     <div>
       <p class="tag">${esc(p.crop)}${p.year ? " · " + esc(p.year) : ""}</p>
@@ -145,16 +146,18 @@ sheet.addEventListener("close", () => {
 function renderStalls(sites) {
   const stalls = sites.map((s, i) => `
     <article class="stall reveal" style="--d:${i * 0.08}s"><div class="awning"></div>
-      ${s.shot ? `<a class="shot" href="${esc(s.url)}" target="_blank" rel="noopener" style="background-image:url('${esc(s.shot)}')" aria-label="Open ${esc(s.title)}"></a>` : ""}
+      ${s.shot ? (s.url
+        ? `<a class="shot" href="${esc(s.url)}" target="_blank" rel="noopener" style="background-image:url('${esc(s.shot)}')" aria-label="Open ${esc(s.title)}"></a>`
+        : `<div class="shot" style="background-image:url('${esc(s.shot)}')" role="img" aria-label="${esc(s.title)} screenshot"></div>`) : ""}
       <div class="in">${s.shot ? "" : `<span class="em" aria-hidden="true">${s.emoji}</span>`}
         <h3>${esc(s.title)}</h3>${s.live_from
           ? `<span class="live-dot checking" data-live-from="${esc(s.live_from)}">CHECKING…</span>`
-          : '<span class="live-dot">LIVE</span>'}<p>${esc(s.note)}</p>
+          : s.url ? '<span class="live-dot">LIVE</span>' : '<span class="live-dot soon">LIVE LINK SOON</span>'}<p>${esc(s.note)}</p>
         <div class="chips">${(s.tags || []).map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div>
         <div class="cta visit">${s.live_from
           ? `<a class="btn primary live-btn" hidden target="_blank" rel="noopener">Open live app ↗</a>
              <a class="btn ghost" href="${esc(s.code)}" target="_blank" rel="noopener">Code on GitHub ↗</a>`
-          : `<a class="btn ghost" href="${esc(s.url)}" ${s.url.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}>Visit ${s.url.startsWith("http") ? "↗" : "🏡"}</a>`}</div>
+          : s.url ? `<a class="btn ghost" href="${esc(s.url)}" ${s.url.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}>Visit ${s.url.startsWith("http") ? "↗" : "🏡"}</a>` : ""}</div>
       </div></article>`).join("");
   $("#stalls").innerHTML = stalls + `
     <article class="stall empty reveal"><div class="awning"></div><div class="in"><span class="em" aria-hidden="true">🔨</span>

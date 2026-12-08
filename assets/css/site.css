@@ -316,6 +316,9 @@ code{font-family:var(--f-mono);font-size:.92em}
 .stall .live-dot.checking{color:var(--muted)}
 .stall .live-dot.checking::before{background:var(--muted);animation:none}
 .stall .live-dot.off{color:var(--flame)}
+.stall .live-dot.soon{color:var(--muted)}
+.stall .live-dot.soon::before{background:var(--muted);animation:none}
+.shot-img{width:100%;border-radius:18px;border:1px solid var(--line);box-shadow:var(--shadow)}
 .stall .live-dot.off::before{background:var(--flame);animation:none}
 .stall{transition:transform .25s,box-shadow .25s}
 .stall:hover{transform:translateY(-6px) rotate(-.4deg);box-shadow:0 24px 50px rgba(60,40,20,.2)}
