@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Diptanil Chakraborty · Python Developer · Aflame-d-Blue</title>
-<meta name="description" content="Diptanil Chakraborty: a Python & AI/ML developer from a village, founder of Aflame-d-Blue. WhatsApp automations, AI tools and websites for local businesses. Take the village tour.">
+<meta name="description" content="Diptanil Chakraborty: a Python & AI/ML developer from a village. WhatsApp automations, AI tools and websites for local businesses. Take the village tour.">
 <meta name="author" content="Diptanil Chakraborty">
 <meta name="theme-color" content="#2f6bff">
 <meta property="og:title" content="Diptanil Chakraborty · Aflame-d-Blue">
@@ -18,6 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/site.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
 <script>var r=document.documentElement;if(r.dataset.theme==="dark")r.dataset.theme="night";if(r.dataset.theme==="light")r.dataset.theme="day";
 try{var t=localStorage.getItem("village-theme");if(t)r.dataset.theme=t;}catch(e){}
 if(!location.hash)document.documentElement.classList.add("intro-on");</script>
@@ -29,6 +30,12 @@ if(!location.hash)document.documentElement.classList.add("intro-on");</script>
 </script>
 </head>
 <body>
+<canvas id="world" aria-hidden="true"></canvas>
+<aside class="pip-guide" id="pip" hidden aria-live="polite" aria-label="Pip, your tour guide">
+  <svg class="pip-face" viewBox="-40 -34 80 90" aria-hidden="true"><use href="#snakehead"/></svg>
+  <div><b class="pip-name">Pip <small>your guide 🐍</small></b><p class="pip-text"></p></div>
+  <button class="pip-min" type="button" aria-label="Hide Pip's messages" title="Hide">–</button>
+</aside>
 <div id="intro" role="dialog" aria-modal="true" aria-label="Welcome">
   <p class="intro-brand">Aflame<i>-d-</i>Blue <span>presents</span></p>
   <button class="flame-btn" type="button" aria-label="Tap the flame to enter the village">
@@ -36,7 +43,7 @@ if(!location.hash)document.documentElement.classList.add("intro-on");</script>
     <svg viewBox="0 0 100 120" aria-hidden="true"><use href="#flame"/></svg>
   </button>
   <p class="intro-name">Diptanil Chakraborty's<br><b>Village of Code</b></p>
-  <p class="intro-hint">Tap the flame to enter 🔥</p>
+  <p class="intro-hint" data-i18n="intro.hint">Tap the flame to enter 🔥</p>
   <p class="intro-music">🎶 with village music · mute anytime from the 🎵 button</p>
   <div class="sparks" aria-hidden="true"></div>
 </div>
@@ -56,6 +63,9 @@ if(!location.hash)document.documentElement.classList.add("intro-on");</script>
     <a href="#haat" data-stop="haat"><span aria-hidden="true">🏪</span><b>Haat</b></a>
     <a href="#dak" data-stop="dak"><span aria-hidden="true">📮</span><b>Dak</b></a>
   </nav>
+  <label class="lang"><span class="sr-only">Language</span>
+    <select id="lang" aria-label="Language"><option value="en">English</option><option value="bn">Benglish</option><option value="hi">Hinglish</option></select>
+  </label>
   <button class="music" type="button" aria-pressed="false" aria-label="Village music" title="Play village music">
     <span class="note-i" aria-hidden="true">🎵</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
   </button>
@@ -130,18 +140,18 @@ if(!location.hash)document.documentElement.classList.add("intro-on");</script>
   </svg>
 
   <div class="hero">
-    <p class="eyebrow">Namaste 🙏 welcome to my village</p>
+    <p class="eyebrow" data-i18n="hero.eyebrow">Namaste 🙏 welcome to my village</p>
     <h1 id="hello">Diptanil<br>Chakraborty</h1>
-    <p class="role">Python Developer · AI/ML Developer · Founder of <b class="brand-inline">Aflame<i>-d-</i>Blue</b></p>
-    <p class="lead">A developer boy from a village. <b>Python is my love.</b> I build automations that let a small shop, clinic or school work like a big brand.</p>
+    <p class="role">Python Developer · AI/ML Developer</p>
+    <p class="lead" data-i18n="hero.lead">A developer boy from a village. <b>Python is my love.</b> I build automations that let a small shop, clinic or school work like a big brand.</p>
     <div class="cta">
-      <a class="btn primary" href="#ghar">Start the village tour ↓</a>
-      <a class="btn ghost" href="#khet">See the crops 🌾</a>
+      <a class="btn primary" href="#ghar" data-i18n="hero.cta1">Start the village tour ↓</a>
+      <a class="btn ghost" href="#khet" data-i18n="hero.cta2">See the crops 🌾</a>
     </div>
     <p class="loc">📍 Kolkata, West Bengal · English · বাংলা · हिन्दी</p>
   </div>
 
-  <button class="snake peek" type="button" aria-label="Talk to Pyari the Python">
+  <button class="snake peek" type="button" aria-label="Talk to Pip the Python">
     <svg viewBox="0 0 260 200" aria-hidden="true">
       <path class="sn-body" d="M10 196C40 150 100 196 140 160S196 96 172 66"/>
       <path class="sn-spots" d="M10 196C40 150 100 196 140 160S196 96 172 66"/>
@@ -153,28 +163,30 @@ if(!location.hash)document.documentElement.classList.add("intro-on");</script>
 
 <!-- ============ STOP 1 · GHAR ============ -->
 <section id="ghar" class="stop" aria-labelledby="ghar-h">
-  <div class="stop-tag">Stop 1 · <b>Ghar</b> (my home)</div>
+  <div class="stop-tag" data-i18n="tag.ghar">Stop 1 · <b>Ghar</b> (my home)</div>
   <div class="grid two">
     <figure class="art house" aria-label="My home, built brick by brick from my education">
       <div class="smoke2" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="roof2"><span>Aflame<i>-d-</i>Blue</span></div>
       <div class="walls">
         <div class="brick-row"><span class="brick b-cert">Data Analysis · Microsoft</span></div>
-        <div class="brick-row"><span class="brick b-cert">AI &amp; Data Science · Jadavpur Univ.</span></div>
+        <div class="brick-row"><span class="brick b-cert">AI &amp; Data Science training · Jadavpur Univ.</span></div>
         <div class="brick-row"><span class="brick">CGPA 8.73</span><span class="win2" aria-hidden="true"><b></b><b></b><b></b></span><span class="brick">Class of 2023</span></div>
         <div class="brick-row"><span class="brick b-deg">B.Tech · CSE</span><span class="door2" aria-hidden="true"></span><span class="brick b-deg">MAKAUT</span></div>
       </div>
-      <div class="found">village roots · curiosity · hard work</div>
+      <div class="found">10th · Moregram High School &nbsp;·&nbsp; 12th · Rampurhat High School</div>
       <figcaption>My home is built from education, brick by brick.</figcaption>
     </figure>
     <div class="copy">
-      <h2 id="ghar-h">From a village, with <span class="py">Python</span> ❤️</h2>
+      <h2 id="ghar-h" data-i18n="ghar.h">From a village, with <span class="py">Python</span> ❤️</h2>
       <p>I'm <b>Diptanil Chakraborty</b>, a Computer Science &amp; Engineering graduate (B.Tech, MAKAUT · CGPA 8.73) from a village, now building in Kolkata. I work across <b>Python, web development, AI/ML and IT support</b>, and I've done client-facing technical coordination too.</p>
       <p>Where I come from, the best businesses are small: the clinic on the main road, the biryani shop near the station, the coaching centre above the market. They work hard, but they lose customers to missed calls, late replies and forgotten follow-ups. <b>So I write code that remembers for them.</b></p>
       <p><b class="brand-inline">Aflame<i>-d-</i>Blue</b> is my studio. A blue flame is the hottest part of a fire, and every bot, website and reel I build carries a small blue flame.</p>
       <ul class="facts">
         <li><b>B.Tech CSE</b><span>MAKAUT · 2023 · CGPA 8.73</span></li>
-        <li><b>Certified</b><span>AI &amp; Data Science (Jadavpur University) · Data Analysis (Microsoft)</span></li>
+        <li><b>School</b><span>12th · Rampurhat High School · 10th · Moregram High School</span></li>
+        <li><b>Jadavpur University</b><span>Specialized Training in AI &amp; Data Science · project: AI Interior Designer (Stable Diffusion XL)</span></li>
+        <li><b>Certified</b><span>Data Analysis (Microsoft)</span></li>
         <li><b>2× award</b><span>Best Opponent Leader, Mock Youth Parliament</span></li>
         <li><b>Languages</b><span>English · Bengali · Hindi</span></li>
       </ul>
@@ -184,12 +196,12 @@ if(!location.hash)document.documentElement.classList.add("intro-on");</script>
 
 <!-- ============ STOP 2 · PYTHON POND ============ -->
 <section id="pond" class="stop pond-stop" aria-labelledby="pond-h">
-  <div class="stop-tag">Stop 2 · <b>Pukur</b> (the Python pond)</div>
-  <h2 id="pond-h">My capabilities, guarded by <span class="py">Pyari</span> the Python</h2>
-  <p class="sub">Skills are what I can do for you. Pyari keeps them sharp. (Tap her, she has opinions.)</p>
+  <div class="stop-tag" data-i18n="tag.pond">Stop 2 · <b>Pukur</b> (the Python pond)</div>
+  <h2 id="pond-h" data-i18n="pond.h">My capabilities, guarded by <span class="py">Pip</span> the Python</h2>
+  <p class="sub" data-i18n="pond.sub">Skills are what I can do for you. Pip keeps them sharp. (Tap Pip, Pip has opinions.)</p>
   <div class="pond-wrap">
     <div class="pond" aria-hidden="true"><span class="lotus l1">🪷</span><span class="lotus l2">🪷</span><span class="ripple r1"></span><span class="ripple r2"></span></div>
-    <button class="snake big" type="button" aria-label="Talk to Pyari the Python">
+    <button class="snake big" type="button" aria-label="Talk to Pip the Python">
       <svg viewBox="0 0 360 260" aria-hidden="true">
         <ellipse cx="180" cy="236" rx="120" ry="20" class="rock"/>
         <path class="sn-body" d="M70 222C40 190 90 160 150 176S270 214 280 176S230 120 200 110"/>
@@ -205,16 +217,16 @@ if(!location.hash)document.documentElement.classList.add("intro-on");</script>
 
 <!-- ============ STOP 3 · KHET (projects) ============ -->
 <section id="khet" class="stop khet-stop" aria-labelledby="khet-h">
-  <div class="stop-tag">Stop 3 · <b>Khet</b> (the fields)</div>
-  <h2 id="khet-h">Other fields grow rice and mustard. <span class="nowrap">Mine grow projects.</span></h2>
-  <p class="sub">Tap any crop to see what it does. Most of them have a <b>live bot</b> you can talk to.</p>
+  <div class="stop-tag" data-i18n="tag.khet">Stop 3 · <b>Khet</b> (the fields)</div>
+  <h2 id="khet-h" data-i18n="khet.h">Other fields grow rice and mustard. <span class="nowrap">Mine grow projects.</span></h2>
+  <p class="sub" data-i18n="khet.sub">Tap any crop to see what it does. Most of them have a <b>live bot</b> you can talk to.</p>
   <div class="field" id="field" aria-live="polite"></div>
   <p class="field-legend"><span>🟩 Row 1 · Aflame-d-Blue bots for local businesses</span><span>🟨 Row 2 · tools &amp; engines</span><span>🟫 Row 3 · earlier harvests</span></p>
 </section>
 
 <!-- ============ STOP 4 · PATHSALA (school) ============ -->
 <section id="pathsala" class="stop pathsala-stop" aria-labelledby="pathsala-h">
-  <div class="stop-tag">Stop 4 · <b>Pathsala</b> (the village school)</div>
+  <div class="stop-tag" data-i18n="tag.pathsala">Stop 4 · <b>Pathsala</b> (the village school)</div>
   <h2 id="pathsala-h">Mastermosai er Pathsala <span class="bn" lang="bn">মাস্টারমশাইয়ের পাঠশালা</span></h2>
   <p class="sub" id="pathsala-about"></p>
   <div class="school" id="school">
@@ -230,27 +242,30 @@ if(!location.hash)document.documentElement.classList.add("intro-on");</script>
 
 <!-- ============ STOP 5 · RASTA (journey) ============ -->
 <section id="rasta" class="stop" aria-labelledby="rasta-h">
-  <div class="stop-tag">Stop 5 · <b>Rasta</b> (the road so far)</div>
-  <h2 id="rasta-h">Every milestone on my village road</h2>
+  <div class="stop-tag" data-i18n="tag.rasta">Stop 5 · <b>Rasta</b> (the road so far)</div>
+  <h2 id="rasta-h" data-i18n="rasta.h">Every milestone on my village road</h2>
   <ol class="road-line">
-    <li class="mile"><span class="km">2026</span><div><h3>Founder · Aflame-d-Blue</h3><p>WhatsApp automations, AI reels and websites for local businesses. Everything on this page.</p></div></li>
-    <li class="mile"><span class="km">Jun–Nov 2025</span><div><h3>Web Developer &amp; Digital Marketing Manager</h3><p class="org">SAS (OPC) Pvt. Ltd.</p><p>Built and maintained responsive business websites (HTML, CSS, JavaScript), ran social media campaigns, and optimised site performance with clients.</p></div></li>
-    <li class="mile"><span class="km">May–Dec 2023</span><div><h3>Client Service &amp; BTL Coordinator</h3><p class="org">Eden Media Pvt. Ltd.</p><p>Coordinated 10+ promotional activations across West Bengal across 3 zones, and was recognised for performance and project delivery.</p></div></li>
-    <li class="mile"><span class="km">2023</span><div><h3>B.Tech, Computer Science &amp; Engineering</h3><p class="org">MAKAUT · CGPA 8.73</p><p>Plus certifications in AI &amp; Data Science (Jadavpur University) and Data Analysis (Microsoft).</p></div></li>
+    <li class="mile"><span class="km">2026</span><div><h3>Aflame-d-Blue · my studio</h3><p>WhatsApp automations, AI reels and websites for local businesses. Everything on this page.</p></div></li>
+    <li class="mile"><span class="km">Apr 2025 – Mar 2026</span><div><h3>Web Developer &amp; Digital Marketing Manager</h3><p class="org">SAS (OPC) Pvt. Ltd.</p><p>Built and maintained responsive business websites (HTML, CSS, JavaScript), ran social media campaigns, and optimised site performance with clients.</p></div></li>
+    <li class="mile"><span class="km">May–Dec 2023</span><div><h3>Client Service &amp; BTL Coordinator</h3><p class="org">Eden Media Pvt. Ltd.</p><p>Coordinated 10+ promotional activations across 3 zones of West Bengal, and was recognised for performance and project delivery.</p></div></li>
+    <li class="mile"><span class="km">JU</span><div><h3>Specialized Training · AI &amp; Data Science</h3><p class="org">Jadavpur University</p><p>Built the <a href="#crop-interior">AI Interior Designer</a> here as my project: redesign a room from a photo and a text prompt with Stable Diffusion XL and Gradio.</p></div></li>
+    <li class="mile"><span class="km">2023</span><div><h3>B.Tech, Computer Science &amp; Engineering</h3><p class="org">MAKAUT · CGPA 8.73</p><p>Plus a Data Analysis certification from Microsoft.</p></div></li>
+    <li class="mile"><span class="km">12th</span><div><h3>Higher Secondary</h3><p class="org">Rampurhat High School</p></div></li>
+    <li class="mile"><span class="km">10th</span><div><h3>Secondary</h3><p class="org">Moregram High School</p></div></li>
   </ol>
 </section>
 
 <!-- ============ STOP 5 · HAAT (websites) ============ -->
 <section id="haat" class="stop" aria-labelledby="haat-h">
-  <div class="stop-tag">Stop 6 · <b>Haat</b> (the village market)</div>
-  <h2 id="haat-h">Websites I've built</h2>
-  <p class="sub">Every stall is a live site. New stalls open as I build more.</p>
+  <div class="stop-tag" data-i18n="tag.haat">Stop 6 · <b>Haat</b> (the village market)</div>
+  <h2 id="haat-h" data-i18n="haat.h">Websites I've built</h2>
+  <p class="sub" data-i18n="haat.sub">Every stall is a live site. New stalls open as I build more.</p>
   <div class="stalls" id="stalls"></div>
 </section>
 
 <!-- ============ STOP 6 · DAK GHAR (contact) ============ -->
 <section id="dak" class="stop dak-stop" aria-labelledby="dak-h">
-  <div class="stop-tag">Stop 7 · <b>Dak ghar</b> (post office)</div>
+  <div class="stop-tag" data-i18n="tag.dak">Stop 7 · <b>Dak ghar</b> (post office)</div>
   <div class="grid two">
     <figure class="art box-art">
       <svg viewBox="0 0 200 260" role="img" aria-label="A red village post box">
@@ -264,8 +279,8 @@ if(!location.hash)document.documentElement.classList.add("intro-on");</script>
       </svg>
     </figure>
     <div class="copy">
-      <h2 id="dak-h">Want this for your business?</h2>
-      <p>Clinic, gym, restaurant, salon, coaching centre or real-estate office: tell me where customers slip away and I'll grow you an automation for it.</p>
+      <h2 id="dak-h" data-i18n="dak.h">Want this for your business?</h2>
+      <p data-i18n="dak.p">Clinic, gym, restaurant, salon, coaching centre or real-estate office: tell me where customers slip away and I'll grow you an automation for it.</p>
       <div class="services">
         <div class="svc"><span aria-hidden="true">💬</span><div><b>WhatsApp bots</b><small>Replies in 2 seconds, bookings, reminders, reviews and a daily owner report</small></div></div>
         <div class="svc"><span aria-hidden="true">🌐</span><div><b>Websites</b><small>Fast, mobile-first business sites and online stores with a WhatsApp button</small></div></div>

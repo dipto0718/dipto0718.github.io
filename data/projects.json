@@ -126,9 +126,9 @@
     "flow": null, "reel": "04-salon", "code": "reel-engine"
   },
   {
-    "id": "interior", "emoji": "🛋️", "row": 3, "crop": "2025 harvest", "year": "2025",
+    "id": "interior", "emoji": "🛋️", "row": 3, "crop": "Jadavpur Univ. project", "year": "2025",
     "title": "AI Interior Designer",
-    "short": "Redesign a room from a photo and a prompt.",
+    "short": "Redesign a room from a photo and a prompt. Built as my project in the Specialized Training on AI & Data Science at Jadavpur University.",
     "problem": "Seeing a redesigned room usually needs a designer and hours of work.",
     "steps": ["Image-to-image generation with Stable Diffusion XL", "Text prompt controls the style", "Interactive Gradio interface"],
     "tech": ["Python", "Stable Diffusion XL", "Gradio"],

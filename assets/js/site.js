@@ -3,6 +3,8 @@
  * No frameworks: plain modules, original artwork, data from /data/*.json
  */
 import { VillageMusic } from "./music.js";
+import { startFireflies } from "./fireflies.js";
+import { PIP, getLang, applyLang } from "./i18n.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -25,7 +27,7 @@ const QUIPS = [
   "Missed call? Not on my watch.",
   "I store phone numbers as hashes. Privacy first.",
   "Tap a crop in the khet, there's a live bot inside!",
-  "Pyari means 'lovely'. Also: Py.",
+  "Pip is short for Python. Also, I pip install happiness.",
   "<code>from village import dreams</code>",
 ];
 
@@ -216,7 +218,7 @@ $(".theme").addEventListener("click", () => {
   try { localStorage.setItem("village-theme", root.dataset.theme); } catch (e) { /* private mode */ }
 });
 
-/* ---------------- Pyari ---------------- */
+/* ---------------- Pip ---------------- */
 let q = 0;
 $$(".snake").forEach((s) => s.addEventListener("click", () => {
   q = (q + 1) % QUIPS.length;
@@ -284,8 +286,56 @@ musicBtn.addEventListener("click", () => {
   if (music.on) { music.stop(); saveMusicPref("off"); } else { startMusic(); saveMusicPref("on"); }
   showMusic();
 });
+const jonaki = reduced ? null : startFireflies({ isNight });
+new MutationObserver(() => jonaki?.setNight(isNight())).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 new MutationObserver(() => music.setNight(isNight())).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 document.addEventListener("visibilitychange", () => (document.hidden ? music.pause() : music.resume()));
+
+/* ---------------- language: English · Benglish · Hinglish ---------------- */
+let lang = applyLang(getLang());
+const langSel = $("#lang");
+if (langSel) {
+  const full = { en: "English", bn: "Benglish", hi: "Hinglish" }, short = { en: "EN", bn: "BN", hi: "HI" };
+  const fitLang = () => [...langSel.options].forEach((o) => { o.textContent = (innerWidth < 640 ? short : full)[o.value]; });
+  fitLang(); addEventListener("resize", fitLang);
+  langSel.value = lang;
+  langSel.addEventListener("change", () => { lang = applyLang(langSel.value); village?.resay(); });
+}
+
+/* ---------------- 3D village (Three.js) · falls back to the 2D village ---------------- */
+let village = null;
+function want3D() {
+  if (reduced || /[?&]2d(&|$)/.test(location.search)) return false;
+  if ((navigator.deviceMemory || 8) < 3 || (navigator.hardwareConcurrency || 8) < 4) return false;
+  try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; }
+}
+async function start3D() {
+  if (!want3D()) return;
+  try {
+    const { startVillage } = await import("./village3d.js");
+    if (document.fonts?.ready) await document.fonts.ready;     // canvas labels need the web fonts
+    const bubble = $("#pip");
+    document.documentElement.classList.add("three-on");
+    village = startVillage({ canvas: $("#world"), bubble, night: isNight(), reduced, lines: () => PIP[lang] || null });
+    bubble.hidden = false;
+    const min = $(".pip-min", bubble);
+    min.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (bubble.classList.contains("auto-min")) { bubble.classList.remove("auto-min"); return; }
+      const m = bubble.classList.toggle("min");
+      min.textContent = m ? "+" : "–"; min.setAttribute("aria-label", m ? "Show Pip's messages" : "Hide Pip's messages");
+    });
+    $(".pip-face", bubble).addEventListener("click", () => {     // tap Pip for a quip
+      bubble.classList.remove("auto-min");
+      q = (q + 1) % QUIPS.length; $(".pip-text", bubble).innerHTML = QUIPS[q];
+    });
+    new MutationObserver(() => village.setNight(isNight())).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    addEventListener("village:enter", () => village.enter());
+  } catch (err) {
+    document.documentElement.classList.remove("three-on");
+    console.warn("3D village unavailable, showing the 2D village", err);
+  }
+}
 
 /* ---------------- intro: tap the flame ---------------- */
 function intro() {
@@ -303,6 +353,7 @@ function intro() {
       return `<i class="${i % 3 ? "" : "o"}" style="--dx:${(Math.cos(a) * d).toFixed(0)}px;--dy:${(Math.sin(a) * d - 40).toFixed(0)}px;animation-delay:${(Math.random() * 0.12).toFixed(2)}s"></i>`;
     }).join("");
     box.classList.add("lit");
+    dispatchEvent(new Event("village:enter"));   // the 3D camera swoops in
     setTimeout(() => { root.classList.remove("intro-on"); box.remove(); onScroll(); }, reduced ? 450 : 1650);
   };
   btn.addEventListener("click", enter);
@@ -314,6 +365,7 @@ function intro() {
 (async () => {
   $("#yr").textContent = new Date().getFullYear();
   intro();
+  start3D();
   renderCapabilities();
   try {
     const [site, projects, sites, school] = await Promise.all([loadJSON("data/site.json"), loadJSON("data/projects.json"),
@@ -323,6 +375,11 @@ function intro() {
     renderStalls(sites);
     renderPathsala(school);
     renderContact();
+    document.addEventListener("click", (e) => {            // in-page links like #crop-interior open that crop
+      const a = e.target.closest('a[href^="#crop-"]'); if (!a) return;
+      const p = projects.find((x) => `#crop-${x.id}` === a.getAttribute("href"));
+      if (p) { e.preventDefault(); openProject(p); }
+    });
     const m = location.hash.match(/^#crop-(.+)$/);
     if (m) { const p = projects.find((x) => x.id === m[1]); if (p) openProject(p); }
   } catch (err) {
