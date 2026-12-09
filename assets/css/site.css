@@ -529,3 +529,29 @@ main{overflow-x:clip}
   color:var(--ink);font:600 .82rem var(--f-body);padding:8px 28px 8px 12px;border-radius:999px;cursor:pointer}
 .lang select:focus-visible{outline:3px solid #2f6bff;outline-offset:2px}
 @media (max-width:640px){.lang select{padding:7px 22px 7px 9px;font-size:.74rem;background-position:right 7px center}}
+
+/* khet chooser: "what do you run?" */
+.chooser{margin:18px 0 6px;padding:14px 16px;border-radius:20px;background:color-mix(in srgb,var(--card) 80%,transparent);border:1.5px dashed color-mix(in srgb,#3f7fd8 45%,transparent)}
+.chooser-q{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-weight:600}
+.chooser-pip{width:34px;height:38px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 .86rem var(--f-body);padding:8px 13px;border-radius:999px;cursor:pointer;
+  transition:transform .2s,border-color .2s,background .2s}
+.chips button:hover{transform:translateY(-2px);border-color:#3f7fd8}
+.chips button[aria-pressed="true"]{background:#3f7fd8;border-color:#3f7fd8;color:#fff}
+.chips button:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
+.chooser-say{margin:12px 0 0;padding:10px 14px;border-radius:14px 14px 14px 4px;background:#eaf1ff;color:#1b2a4a;font-size:.92rem;line-height:1.5;animation:say-in .35s ease}
+[data-theme="night"] .chooser-say{background:#1d2d55;color:#eaf1ff}
+@keyframes say-in{from{opacity:0;transform:translateY(6px)}}
+.plant.picked{animation:picked 1s ease-in-out 4}
+.plant.picked .fruit{box-shadow:0 0 0 4px #ffd84d,0 0 24px 6px rgba(255,216,77,.7)}
+@keyframes picked{50%{transform:translateY(-8px) scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.plant.picked{animation:none}}
+
+/* key qualities */
+.q-h{margin:22px 0 10px;font-size:1.15rem}
+.qualities{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.qualities li{padding:12px 14px;border-radius:16px;background:var(--card);border:1.5px solid var(--line);transition:transform .25s,border-color .25s}
+.qualities li:hover{transform:translateY(-3px);border-color:#ff7a2f}
+.qualities b{display:block;font-size:.98rem;margin-bottom:2px}
+.qualities span{display:block;font-size:.84rem;color:var(--muted);line-height:1.45}

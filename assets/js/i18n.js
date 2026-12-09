@@ -23,6 +23,7 @@ const T = {
   "tag.haat": { bn: "Stop 6 · <b>Haat</b> (gramer bajar)", hi: "Stop 6 · <b>Haat</b> (gaon ka bazaar)" },
   "tag.dak": { bn: "Stop 7 · <b>Dak ghar</b> (post office)", hi: "Stop 7 · <b>Dak ghar</b> (post office)" },
   "ghar.h": { bn: "Gram theke, <span class=\"py\">Python</span>-er shathe ❤️", hi: "Gaon se, <span class=\"py\">Python</span> ke saath ❤️" },
+  "ghar.q": { bn: "Amar mul gun", hi: "Meri khaas qualities" },
   "pond.h": { bn: "Amar khomota, pahara dey <span class=\"py\">Pip</span>", hi: "Meri capabilities, pehredaar hai <span class=\"py\">Pip</span>" },
   "pond.sub": {
     bn: "Skill mane ami tomar jonno ki korte pari. Pip egulo dhaar diye rakhe. (Pip-ke tap koro, oor onek mot ache.)",
@@ -36,6 +37,7 @@ const T = {
     bn: "Je kono fosol-e tap koro, dekho ki kaaj kore. Beshirbhag-e <b>live bot</b> ache, kotha bolte paro.",
     hi: "Kisi bhi fasal pe tap karo aur dekho woh kya karti hai. Zyadatar mein <b>live bot</b> hai, baat kar sakte ho.",
   },
+  "khet.choose": { bn: "Kon fosol-ta tomar, bujhte parcho na? Pip-ke bolo tumi ki byabsha koro:", hi: "Samajh nahi aa raha kaunsi fasal aapki hai? Pip ko batao aap kya chalate ho:" },
   "rasta.h": { bn: "Amar gramer rastar protiti milestone", hi: "Mere gaon ki sadak ka har milestone" },
   "haat.h": { bn: "Amar banano website", hi: "Maine banayi websites" },
   "haat.sub": { bn: "Protiti dokan ekta live site. Notun banale notun dokan khole.", hi: "Har stall ek live site hai. Jaise jaise banata hoon, nayi stalls khulti hain." },
@@ -47,12 +49,19 @@ const T = {
 };
 
 // Pip's lines at each 3D stop (English lives in village3d.js)
+// Pip's answer when a visitor picks their business in the khet
+export const PICK = {
+  en: (p) => `${p.title}. ${p.short} It's glowing in the field now, tap it to see how it works${p.flow ? " and chat with the live bot" : ""}!`,
+  bn: (p) => `${p.title}. Tomar jonno eta-i! Maath-e jwalchhe, tap kore dekho kivabe kaaj kore${p.flow ? ", live bot-er shathe kotha-o bolo" : ""}!`,
+  hi: (p) => `${p.title}. Aapke liye yahi hai! Khet mein chamak rahi hai, tap karke dekho kaise kaam karti hai${p.flow ? ", live bot se baat bhi karo" : ""}!`,
+};
+
 export const PIP = {
   bn: {
     gate: "Nomoskar! 🙏 Ami Pip, Diptanil-er Python. Bari-te atithi esheche, tai aaj ami tomar guide. Scroll koro, amar pichhe esho!",
-    ghar: "Eta oor ghar. Deyal gulo oor porashona, ek ek ta int: Moregram High School, Rampurhat High School, tarpor B.Tech CSE, CGPA 8.73…",
+    ghar: "Eta oor ghar. Deyal gulo oor porashona, ek ek ta int: Moregram High School, Rampurhat High School, tarpor B.Tech CSE, CGPA 8.73. Signboard gulo? Oi to o: leader, bipode thanda matha, ar khub porishromi. 💪",
     pond: "Amar pukur! 🪷 Ekhane ami oor khomota pahara di. Shobar age Python, shob shomoy. 🐍",
-    khet: "Onyo khet-e dhaan hoy. Oor khet-e hoy project! Ei page-e je kono fosol-e tap koro, onek gulote live bot ache.",
+    khet: "Onyo khet-e dhaan hoy, oor khet-e project! Kon-ta tomar jonno? Card-e bolo tumi ki byabsha koro, ami thik fosol-ta dekhiye debo. 🌾",
     pathsala: "Mastermosai er Pathsala. Akash Master poran, Priti ma'am niyom dekhen. Shh, aste hato!",
     rasta: "Ekhon obdhi pothchola. Protiti milestone pathor oor journey-r ek ek ta dhaap.",
     haat: "Gramer haat! Protiti dokan ekta asol byabshar jonno banano website.",
@@ -60,9 +69,9 @@ export const PIP = {
   },
   hi: {
     gate: "Namaste! 🙏 Main Pip hoon, Diptanil ka Python. Ghar pe mehmaan aaye hain, toh aaj main aapka guide hoon. Scroll karo, mere peeche aao!",
-    ghar: "Yeh uska ghar hai. Deewarein uski padhai hain, eent dar eent: Moregram High School, Rampurhat High School, phir B.Tech CSE, CGPA 8.73…",
+    ghar: "Yeh uska ghar hai. Deewarein uski padhai hain, eent dar eent: Moregram High School, Rampurhat High School, phir B.Tech CSE, CGPA 8.73. Signboards? Wahi hai woh: leader, mushkil mein shaant dimaag, aur bahut mehnati. 💪",
     pond: "Mera talaab! 🪷 Yahan main uski capabilities ki pehredaari karta hoon. Sabse pehle Python, hamesha. 🐍",
-    khet: "Doosre kheton mein dhaan ugta hai. Iske khet mein project ugte hain! Is page pe kisi bhi fasal pe tap karo, kai mein live bot hai.",
+    khet: "Doosre kheton mein dhaan, iske khet mein project! Aapke liye kaunsa? Card mein batao aap kya chalate ho, main sahi fasal dikha dunga. 🌾",
     pathsala: "Mastermosai er Pathsala. Akash Master padhate hain, Priti ma'am rules sambhalti hain. Shh, dheere chalo!",
     rasta: "Ab tak ka safar. Har milestone patthar uske journey ka ek kadam hai.",
     haat: "Gaon ka haat! Har stall ek asli business ke liye bani website hai.",

@@ -190,6 +190,15 @@ if(!location.hash)document.documentElement.classList.add("intro-on");</script>
         <li><b>2× award</b><span>Best Opponent Leader, Mock Youth Parliament</span></li>
         <li><b>Languages</b><span>English · Bengali · Hindi</span></li>
       </ul>
+      <h3 class="q-h" data-i18n="ghar.q">Key qualities</h3>
+      <ul class="qualities">
+        <li><b>🧭 Leader</b><span>2× Best Opponent Leader, Mock Youth Parliament</span></li>
+        <li><b>🧯 Situation handler</b><span>Kept 10+ live brand activations running across 3 zones of West Bengal</span></li>
+        <li><b>💪 Hard-working</b><span>From a village school to B.Tech CSE with CGPA 8.73</span></li>
+        <li><b>🤝 Client-friendly</b><span>Years of client-facing coordination and marketing work</span></li>
+        <li><b>⚡ Quick learner</b><span>AI &amp; Data Science training at Jadavpur University, shipped a project</span></li>
+        <li><b>🎯 Problem solver</b><span>Builds automations around where a business actually loses customers</span></li>
+      </ul>
     </div>
   </div>
 </section>
@@ -220,6 +229,22 @@ if(!location.hash)document.documentElement.classList.add("intro-on");</script>
   <div class="stop-tag" data-i18n="tag.khet">Stop 3 · <b>Khet</b> (the fields)</div>
   <h2 id="khet-h" data-i18n="khet.h">Other fields grow rice and mustard. <span class="nowrap">Mine grow projects.</span></h2>
   <p class="sub" data-i18n="khet.sub">Tap any crop to see what it does. Most of them have a <b>live bot</b> you can talk to.</p>
+  <div class="chooser" id="chooser">
+    <p class="chooser-q"><svg class="chooser-pip" viewBox="-40 -34 80 90" aria-hidden="true"><use href="#snakehead"/></svg><span data-i18n="khet.choose">Not sure which crop is yours? Tell Pip what you run:</span></p>
+    <div class="chips" role="group" aria-label="Choose your business">
+      <button type="button" data-pick="restaurant">🍛 Restaurant</button>
+      <button type="button" data-pick="boithok">☕ Café</button>
+      <button type="button" data-pick="clinic">🩺 Clinic</button>
+      <button type="button" data-pick="gym">💪 Gym</button>
+      <button type="button" data-pick="salon">💇 Salon</button>
+      <button type="button" data-pick="coaching">📚 Coaching</button>
+      <button type="button" data-pick="real_estate">🏢 Real estate</button>
+      <button type="button" data-pick="dearbro-ops">🧥 Clothing shop</button>
+      <button type="button" data-pick="mastermosai">🧑‍🏫 School / tuition</button>
+      <button type="button" data-pick="reels">🎬 Need reels</button>
+    </div>
+    <p class="chooser-say" id="chooser-say" aria-live="polite" hidden></p>
+  </div>
   <div class="field" id="field" aria-live="polite"></div>
   <p class="field-legend"><span>🟩 Row 1 · Aflame-d-Blue bots for local businesses</span><span>🟨 Row 2 · tools &amp; engines</span><span>🟫 Row 3 · earlier harvests</span></p>
 </section>

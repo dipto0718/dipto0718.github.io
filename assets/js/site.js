@@ -4,7 +4,9 @@
  */
 import { VillageMusic } from "./music.js";
 import { startFireflies } from "./fireflies.js";
-import { PIP, getLang, applyLang } from "./i18n.js";
+import { PIP, PICK, getLang, applyLang } from "./i18n.js";
+
+let PROJECTS = [];
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -331,10 +333,41 @@ async function start3D() {
     });
     new MutationObserver(() => village.setNight(isNight())).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     addEventListener("village:enter", () => village.enter());
+    if (PROJECTS.length) village.setCrops(PROJECTS);
+    // tap a sapling in the 3D field to open that project
+    const crop3D = (e) => {
+      if (e.target.closest(".stop, .hero, header, .pip-guide, dialog, footer, a, button, input, select, .tour")) return null;
+      return village.pickAt(e.clientX, e.clientY);
+    };
+    addEventListener("click", (e) => { const id = crop3D(e); const p = id && PROJECTS.find((x) => x.id === id); if (p) openProject(p); });
+    let hoverT = 0;
+    addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse" || performance.now() - hoverT < 80) return; hoverT = performance.now();
+      document.body.style.cursor = crop3D(e) ? "pointer" : "";
+    }, { passive: true });
   } catch (err) {
     document.documentElement.classList.remove("three-on");
     console.warn("3D village unavailable, showing the 2D village", err);
   }
+}
+
+/* ---------------- khet chooser: Pip helps a visitor find their crop ---------------- */
+function chooser() {
+  const box = $("#chooser"), say = $("#chooser-say");
+  if (!box || box.dataset.ready) return; box.dataset.ready = "1";
+  box.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-pick]"); if (!b) return;
+    const p = PROJECTS.find((x) => x.id === b.dataset.pick); if (!p) return;
+    $$("[data-pick]", box).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    say.hidden = false; say.textContent = (PICK[lang] || PICK.en)(p);
+    $$(".plant.picked").forEach((x) => x.classList.toggle("picked", false));
+    const plant = $(`.plant[data-id="${CSS.escape(p.id)}"]`);
+    if (plant) {
+      plant.classList.add("picked");
+      if (!village) plant.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+    }
+    village?.highlight(p.id);
+  });
 }
 
 /* ---------------- intro: tap the flame ---------------- */
@@ -371,7 +404,10 @@ function intro() {
     const [site, projects, sites, school] = await Promise.all([loadJSON("data/site.json"), loadJSON("data/projects.json"),
       loadJSON("data/websites.json"), loadJSON("data/pathsala.json")]);
     SITE = site;
+    PROJECTS = projects;
     renderField(projects);
+    village?.setCrops(projects);
+    chooser();
     renderStalls(sites);
     renderPathsala(school);
     renderContact();

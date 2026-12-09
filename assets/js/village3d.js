@@ -15,9 +15,9 @@ const VIEW = {
   tall: { cam: new THREE.Vector3(3, 8, 25), look: new THREE.Vector3(5, 0.5, -6), fov: 64 },
 };const LINES = {
   gate: "Namaste! 🙏 I'm Pip, Diptanil's Python. Someone came to his house, so I'm your guide today. Scroll and follow me!",
-  ghar: "This is his ghar. The walls are his education, brick by brick: Moregram High School, Rampurhat High School, then B.Tech CSE with CGPA 8.73…",
+  ghar: "This is his ghar. The walls are his education, brick by brick: Moregram High School, Rampurhat High School, then B.Tech CSE with CGPA 8.73. The signboards? That's him: a leader, calm in a crisis, and very hard-working. 💪",
   pond: "My pukur! 🪷 I guard his capabilities here. Python first, always. 🐍",
-  khet: "Other fields grow rice. His grow projects! Tap any crop on this page, many have a live bot inside.",
+  khet: "Other fields grow rice, his grow projects! Which one is yours? Tell me what you run in the card and I'll point at the right crop. 🌾",
   pathsala: "Mastermosai er Pathsala. Akash Master teaches, Priti ma'am keeps the rules. Shh, walk slowly!",
   rasta: "The road so far. Every milestone stone is a step of his journey.",
   haat: "The village haat! Every stall is a website he built for a real business.",
@@ -216,7 +216,7 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
   { const g = new THREE.Group(), bamboo = mat(0xb88a3d);
     for (const x of [-4.2, 4.2]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.4, 7, 8), bamboo); p.position.set(x, 3.5, 0); g.add(p); }
     const arch = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.3, 8, 24, Math.PI), bamboo); arch.position.y = 6.6; g.add(arch);
-    const sign = label("SWAGAT HAI 🙏", 1.4, { bg: "#fff4d6", color: "#7a3e12", font: "800 70px Georgia, serif" }); sign.position.y = 6.4; g.add(sign);
+    const sign = label("স্বাগতম 🙏", 1.5, { bg: "#fff4d6", color: "#7a3e12", font: `800 76px ${BN}` }); sign.position.y = 6.4; g.add(sign);
     const mari = mat(0xff9f1c);
     for (let i = 0; i <= 12; i++) { const a = Math.PI * (i / 12); const m = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), mari); m.position.set(Math.cos(a) * 3.9, 5.3 + Math.sin(a) * 0.8, 0.2); g.add(m); }
     g.position.set(0, 0, -10); scene.add(g); }
@@ -251,6 +251,26 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     const ht = new THREE.Mesh(new THREE.ConeGeometry(1.45, 1.6, 10), straw); ht.position.y = 2.6; hay.add(ht);
     const hp = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1, 5), mat(0x7a4a22)); hp.position.y = 3.6; hay.add(hp);
     hay.position.set(o.x + 6, 0, o.z + 3); scene.add(hay);
+    // key qualities on little wooden signboards in the courtyard
+    ["🧭 Leader", "🧯 Situation handler", "💪 Hard-working", "⚡ Quick learner"].forEach((q, k) => {
+      const sb = new THREE.Group();
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 1.6, 5), mat(0x6e4a2a)); post.position.y = 0.8; sb.add(post);
+      const bd = panel(512, 128, 2.3, 0.58, (x, w, h) => {
+        x.fillStyle = "#8a5a2b"; x.fillRect(0, 0, w, h); x.fillStyle = "rgba(0,0,0,.12)"; for (let r = 0; r < 6; r++) x.fillRect(0, r * 22 + 6, w, 3);
+        x.strokeStyle = "#5a3a1a"; x.lineWidth = 10; x.strokeRect(5, 5, w - 10, h - 10);
+        x.fillStyle = "#fff4d6"; x.textAlign = "center"; x.textBaseline = "middle"; x.font = "800 52px Inter, 'Segoe UI Emoji', sans-serif"; x.fillText(q, w / 2, h / 2 + 3);
+      }, { side: THREE.DoubleSide });
+      bd.mesh.position.y = 1.75; sb.add(bd.mesh);
+      const a = -0.9 + k * 0.42;
+      sb.position.set(o.x - 4 + Math.cos(a) * 1.5 + k * 1.9, 0, o.z + 6.5 + Math.sin(a) * 1.2); sb.rotation.y = -0.35;
+      sb.scale.setScalar(0.001); scene.add(sb);
+      tick.push((t) => {
+        if (brickStart === null) return;
+        const kk = THREE.MathUtils.clamp((t - brickStart - 2.6 - k * 0.25) / 0.6, 0, 1);
+        sb.scale.setScalar(Math.max(0.001, easeOutBack(kk)));
+        sb.rotation.z = Math.sin(t * 1.4 + k) * 0.03;
+      });
+    });
     // chulha smoke curling up from the roof once the house is built
     const smokeMat = new THREE.MeshLambertMaterial({ color: 0xf2f2f2, transparent: true, opacity: 0.5, depthWrite: false });
     const puffs = Array.from({ length: 10 }, (_, k) => { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.4, 1), smokeMat.clone()); m.userData = { k, noShadow: true }; scene.add(m); return m; });
@@ -334,7 +354,9 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
   /* --- khet: paddy fields of projects (stop 3) ---
      ~3,000 instanced rice blades bend in a GPU wind shader (gusts roll across the field),
      the field grows outward from the centre when you arrive, project saplings pop up with a spring. */
+  let brickStart = null, growStart = null;
   const fruits = [], field = { time: { value: 0 }, grow: { value: 0 } }, butterflies = [];
+  let plantCrops = () => {}, pickRing = null, picked = null;
   let scarecrow, pollen;
   { const o = obj(3), g = new THREE.Group();
     const W = 15, PLOT = 3, BUND = 0.55, ROWS = 4, depth = ROWS * PLOT + (ROWS + 1) * BUND;
@@ -352,22 +374,39 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     for (let r = 0; r < ROWS; r++) {
       const w = new THREE.Mesh(new THREE.PlaneGeometry(W, PLOT), water); w.rotation.x = -Math.PI / 2; w.position.set(0, 0.22, rowZ(r)); g.add(w);
     }
-    // project saplings: 4 per plot
-    const emojis = ["🍛", "💪", "🏢", "💇", "📚", "🩺", "☕", "🧥", "🐍", "🔐", "🧩", "🐾", "🧑‍🏫", "🎬", "🛋️", "🎙️"];
+    // project saplings, one plot per row of the 2D field (bots · client work · tools · earlier harvests)
+    const DEFAULT_CROPS = [
+      [["restaurant", "🍛"], ["gym", "💪"], ["real_estate", "🏢"], ["salon", "💇"], ["coaching", "📚"], ["clinic", "🩺"]],
+      [["boithok", "☕"], ["dearbro-ops", "🧥"]],
+      [["engine", "🐍"], ["store", "🔐"], ["widget", "🧩"], ["pawst", "🐾"], ["mastermosai", "🧑‍🏫"], ["reels", "🎬"]],
+      [["interior", "🛋️"], ["voice", "🎙️"], ["price", "🏠"]],
+    ];
+    const cropX = (c, n) => (c - (n - 1) / 2) * Math.min(2.5, (W - 2) / n);
     const spots = [];
-    for (let r = 0; r < ROWS; r++) for (let c = 0; c < 4; c++) {
-      const k = r * 4 + c, x = c * 3.6 - 5.4, z = rowZ(r);
-      spots.push([x, z]);
-      const p = new THREE.Group();
-      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.11, 2.2, 6), mat(0x4f9a3a)); stem.position.y = 1.1; p.add(stem);
-      for (let l = 0; l < 4; l++) {
-        const lf = new THREE.Mesh(new THREE.SphereGeometry(0.28, 6, 4), mat(l % 2 ? 0x62b047 : 0x4f9a3a));
-        lf.scale.set(1.6, 0.25, 0.7); lf.position.set(0, 0.7 + l * 0.32, 0); lf.rotation.y = l * 1.7; lf.translateX(0.38); p.add(lf);
-      }
-      const f = label(emojis[k], 0.95, { bg: "rgba(255,246,220,.95)", font: "64px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif", radius: 60 });
-      f.position.y = 2.75; f.userData = { base: 2.75, k, sx: f.scale.x, sy: f.scale.y, plant: p }; p.add(f); fruits.push(f);
-      p.position.set(x, 0.2, z); p.scale.setScalar(0.001); g.add(p);
-    }
+    DEFAULT_CROPS.forEach((row, r) => row.forEach((_, c) => spots.push([cropX(c, row.length), rowZ(r)])));
+    const emojiFont = "64px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif";
+    plantCrops = (rows) => {
+      fruits.splice(0).forEach((f) => g.remove(f.userData.plant));
+      let k = 0;
+      rows.forEach((row, r) => row.forEach(([id, emoji], c) => {
+        const x = cropX(c, row.length), z = rowZ(Math.min(r, ROWS - 1));
+        const p = new THREE.Group();
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.11, 2.2, 6), mat(0x4f9a3a)); stem.position.y = 1.1; p.add(stem);
+        for (let l = 0; l < 4; l++) {
+          const lf = new THREE.Mesh(new THREE.SphereGeometry(0.28, 6, 4), mat(l % 2 ? 0x62b047 : 0x4f9a3a));
+          lf.scale.set(1.6, 0.25, 0.7); lf.position.set(0, 0.7 + l * 0.32, 0); lf.rotation.y = l * 1.7; lf.translateX(0.38); p.add(lf);
+        }
+        p.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+        const f = label(emoji, 0.95, { bg: "rgba(255,246,220,.95)", font: emojiFont, radius: 60 });
+        f.position.y = 2.75; f.userData = { base: 2.75, k: k++, id, sx: f.scale.x, sy: f.scale.y, plant: p, hl: -99 }; p.add(f); fruits.push(f);
+        p.userData.fruit = f;
+        p.position.set(x, 0.2, z); p.scale.setScalar(growStart === null ? 0.001 : 1); g.add(p);
+      }));
+    };
+    plantCrops(DEFAULT_CROPS);
+    // a glowing ring that marks the crop Pip recommends
+    pickRing = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.07, 8, 32), new THREE.MeshBasicMaterial({ color: 0xffd84d, transparent: true, opacity: 0.95 }));
+    pickRing.rotation.x = -Math.PI / 2; pickRing.visible = false; pickRing.userData.noShadow = true; g.add(pickRing);
     // rice: instanced blades with a wind + grow vertex shader
     const blade = new THREE.ConeGeometry(0.035, 1, 3, 4); blade.translate(0, 0.5, 0);
     const riceMat = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide });
@@ -525,7 +564,7 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     for (let k = 0; k < 12; k++) { const a = rnd() * Math.PI * 2, r = 1.5 + rnd() * 2.4, root = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 4.6, 4), bark); root.position.set(Math.cos(a) * r, 2.6, Math.sin(a) * r * 0.8); ban.add(root); }
     ban.position.set(9.5, 0, 1.5); g.add(ban);
     // books flying over the school like a flock, covers flapping
-    const covers = [0xd63a2f, 0x2f6bff, 0x2f7d4f, 0xe3b04b, 0x8e44ad, 0xff7a2f], subj = ["Math", "Physics", "Computer", "English", "বাংলা", "History"];
+    const covers = [0xd63a2f, 0x2f6bff, 0x2f7d4f, 0xe3b04b, 0x8e44ad, 0xff7a2f, 0x3f7fd8, 0x16a085, 0xc0392b], subj = ["Math", "Physics", "AI", "ML", "Python", "Website", "Coding", "CAT", "Verbal"];
     const books = covers.map((c, k) => {
       const b = new THREE.Group(), cm = mat(c), pg = mat(0xfffaf0);
       const L = new THREE.Group(), R = new THREE.Group();
@@ -539,7 +578,7 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     tick.push((t, dt, cur) => {
       books.forEach((b) => {
         const k = b.userData.k, a = t * 0.35 + (k / books.length) * Math.PI * 2;
-        b.position.set(Math.cos(a) * 7.5, 8.6 + Math.sin(t * 1.2 + k) * 0.7, Math.sin(a) * 4.5 - 0.5);
+        b.position.set(Math.cos(a) * 8.2, 8.6 + Math.sin(t * 1.2 + k) * 0.7, Math.sin(a) * 5 - 0.5);
         b.rotation.y = -a; b.rotation.z = Math.sin(t * 1.2 + k) * 0.15;
         const f = 0.25 + Math.abs(Math.sin(t * 5 + k)) * 0.9; b.userData.L.rotation.z = f; b.userData.R.rotation.z = -f;
       });
@@ -686,7 +725,7 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
   setNight(night);
 
   /* ------------------------------------------------ scroll → tour */
-  let centers = [], cur = 0, target = 0, enterAt = null, lastStop = -1, brickStart = null, growStart = null;
+  let centers = [], cur = 0, target = 0, enterAt = null, lastStop = -1;
   function measure() {
     centers = STOPS.map((id, i) => {
       if (i === 0) return window.innerHeight / 2;
@@ -733,6 +772,7 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
   }
 
   const clock = new THREE.Clock();
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   const camPos = new THREE.Vector3(), camTgt = new THREE.Vector3(), tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3();
   let running = true, prevS = 0;
   function frame() {
@@ -773,10 +813,17 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
       fruits.forEach((fr) => {
         const u = fr.userData, k = THREE.MathUtils.clamp((gt - 0.9 - u.k * 0.09) / 0.9, 0, 1);
         const sp = k === 0 ? 0.001 : 1 - Math.cos(k * Math.PI * 3.2) * Math.exp(-k * 5.5);   // spring overshoot
-        u.plant.scale.setScalar(Math.max(0.001, sp));
-        fr.position.y = u.base + Math.sin(t * 1.6 + u.k) * 0.12;
+        const h = t - u.hl, hb = h < 5 ? Math.abs(Math.sin(h * 6)) * Math.exp(-h * 0.5) : 0;   // "this one!" bounce
+        u.plant.scale.setScalar(Math.max(0.001, sp * (1 + hb * 0.25)));
+        fr.position.y = u.base + Math.sin(t * 1.6 + u.k) * 0.12 + hb * 0.6;
         u.plant.rotation.z = Math.sin(t * 1.3 + u.k * 0.7) * 0.04;
       });
+    }
+    if (picked && pickRing) {
+      const h = t - picked.userData.hl;
+      pickRing.visible = h < 6;
+      pickRing.position.set(picked.userData.plant.position.x, 0.35, picked.userData.plant.position.z);
+      pickRing.scale.setScalar(1 + Math.sin(t * 5) * 0.12); pickRing.material.opacity = 0.95 * Math.min(1, (6 - h) / 1.5);
     }
     butterflies.forEach((b) => {
       const k = b.userData.k, a = t * 0.45 + k * 1.3;
@@ -814,6 +861,23 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     setNight,
     enter() { enterAt = clock.elapsedTime; say(0); },
     resay() { say(Math.max(0, lastStop)); },
+    setCrops(projects) {                       // keep the 3D field in step with data/projects.json
+      const rows = ["1", "4", "2", "3"].map((r) => projects.filter((p) => String(p.row) === r).map((p) => [p.id, p.emoji]));
+      plantCrops(rows.filter((r) => r.length));
+    },
+    highlight(id) {
+      const f = fruits.find((x) => x.userData.id === id); if (!f) return;
+      if (growStart === null) growStart = clock.elapsedTime - 3;
+      f.userData.hl = clock.elapsedTime; picked = f;
+    },
+    pickAt(x, y) {                             // which crop (if any) is under this screen point
+      ndc.set((x / window.innerWidth) * 2 - 1, -(y / window.innerHeight) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      const hit = ray.intersectObjects(fruits.map((f) => f.userData.plant), true)[0];
+      if (!hit) return null;
+      let o = hit.object; while (o && !o.userData.fruit) o = o.parent;
+      return o ? o.userData.fruit.userData.id : null;
+    },
     measure,
   };
 }
