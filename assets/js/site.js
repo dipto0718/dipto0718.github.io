@@ -209,6 +209,7 @@ function renderContact() {
   if (SITE.linkedin) links.push(`<a class="btn ghost" href="${esc(SITE.linkedin)}" target="_blank" rel="noopener">in · LinkedIn</a>`);
   if (SITE.github_user) links.push(`<a class="btn ghost" href="https://github.com/${esc(SITE.github_user)}" target="_blank" rel="noopener">⌥ GitHub</a>`);
   if (SITE.instagram) links.push(`<a class="btn ghost" href="https://instagram.com/${esc(SITE.instagram)}" target="_blank" rel="noopener">📸 Instagram</a>`);
+  links.push('<a class="btn ghost" href="cv.html">📄 My CV</a>', '<a class="btn ghost" href="assets/cv/Diptanil-Chakraborty-CV.pdf" download>⬇ CV (PDF)</a>');
   $("#contact").innerHTML = links.join("");
 }
 
