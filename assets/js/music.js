@@ -66,7 +66,7 @@ export class VillageMusic {
     const t = this.ctx.currentTime, g = this.master.gain;
     g.cancelScheduledValues(t);
     g.setValueAtTime(g.value, t);
-    g.linearRampToValueAtTime(0.42, t + 2.5);
+    g.linearRampToValueAtTime(0.28, t + 2.5);
     this.nextPhrase = t + 1.2;
     clearInterval(this.timer);
     this.timer = setInterval(() => this.schedule(), 250);

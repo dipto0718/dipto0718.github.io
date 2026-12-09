@@ -216,7 +216,7 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
   { const g = new THREE.Group(), bamboo = mat(0xb88a3d);
     for (const x of [-4.2, 4.2]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.4, 7, 8), bamboo); p.position.set(x, 3.5, 0); g.add(p); }
     const arch = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.3, 8, 24, Math.PI), bamboo); arch.position.y = 6.6; g.add(arch);
-    const sign = label("স্বাগতম 🙏", 1.5, { bg: "#fff4d6", color: "#7a3e12", font: `800 76px ${BN}` }); sign.position.y = 6.4; g.add(sign);
+    const sign = label("স্বাগতম 🙏", 1.5, { bg: "#fff4d6", color: "#7a3e12", font: `800 76px ${BN}` }); sign.position.y = 7.7; g.add(sign);
     const mari = mat(0xff9f1c);
     for (let i = 0; i <= 12; i++) { const a = Math.PI * (i / 12); const m = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), mari); m.position.set(Math.cos(a) * 3.9, 5.3 + Math.sin(a) * 0.8, 0.2); g.add(m); }
     g.position.set(0, 0, -10); scene.add(g); }
@@ -244,7 +244,7 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     const base = new THREE.Mesh(new THREE.BoxGeometry(1, 1.1, 1), mat(0xe8dcc4)); base.position.y = 0.55; tm.add(base);
     const top = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.2, 1.25), mat(0xc0392b)); top.position.y = 1.15; tm.add(top);
     for (let k = 0; k < 7; k++) { const l = new THREE.Mesh(new THREE.IcosahedronGeometry(0.22, 0), mat(0x3f8f3a)); l.position.set((rnd() - 0.5) * 0.5, 1.4 + rnd() * 0.5, (rnd() - 0.5) * 0.5); tm.add(l); }
-    tm.position.set(o.x - 5.5, 0, o.z + 3); scene.add(tm);
+    tm.position.set(o.x - 9, 0, o.z + 0.5); scene.add(tm);
     // khor-gada (haystack)
     const hay = new THREE.Group(), straw = mat(0xd9b25a);
     const hb = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.5, 1.8, 10), straw); hb.position.y = 0.9; hay.add(hb);
@@ -252,18 +252,22 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     const hp = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1, 5), mat(0x7a4a22)); hp.position.y = 3.6; hay.add(hp);
     hay.position.set(o.x + 6, 0, o.z + 3); scene.add(hay);
     // key qualities on little wooden signboards in the courtyard
+    const signpost = new THREE.Group();
+    const spPost = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 4.6, 6), mat(0x6e4a2a)); spPost.position.y = 2.3; signpost.add(spPost);
+    signpost.position.set(o.x - 13.5, 0, o.z + 3.5); signpost.rotation.y = 0.5; scene.add(signpost);
     ["🧭 Leader", "🧯 Situation handler", "💪 Hard-working", "⚡ Quick learner"].forEach((q, k) => {
       const sb = new THREE.Group();
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 1.6, 5), mat(0x6e4a2a)); post.position.y = 0.8; sb.add(post);
       const bd = panel(512, 128, 2.3, 0.58, (x, w, h) => {
         x.fillStyle = "#8a5a2b"; x.fillRect(0, 0, w, h); x.fillStyle = "rgba(0,0,0,.12)"; for (let r = 0; r < 6; r++) x.fillRect(0, r * 22 + 6, w, 3);
         x.strokeStyle = "#5a3a1a"; x.lineWidth = 10; x.strokeRect(5, 5, w - 10, h - 10);
-        x.fillStyle = "#fff4d6"; x.textAlign = "center"; x.textBaseline = "middle"; x.font = "800 52px Inter, 'Segoe UI Emoji', sans-serif"; x.fillText(q, w / 2, h / 2 + 3);
+        x.fillStyle = "#fff4d6"; x.textAlign = "center"; x.textBaseline = "middle";
+        x.font = "800 52px Inter, 'Segoe UI Emoji', sans-serif";
+        const fs = Math.min(52, Math.floor(52 * (w - 60) / x.measureText(q).width));   // shrink long words to fit the plank
+        x.font = `800 ${fs}px Inter, 'Segoe UI Emoji', sans-serif`; x.fillText(q, w / 2, h / 2 + 3);
       }, { side: THREE.DoubleSide });
-      bd.mesh.position.y = 1.75; sb.add(bd.mesh);
-      const a = -0.9 + k * 0.42;
-      sb.position.set(o.x - 4 + Math.cos(a) * 1.5 + k * 1.9, 0, o.z + 6.5 + Math.sin(a) * 1.2); sb.rotation.y = -0.35;
-      sb.scale.setScalar(0.001); scene.add(sb);
+      bd.mesh.position.x = (k % 2 ? -1 : 1) * 1.05; sb.add(bd.mesh);       // planks point left / right like a road sign
+      sb.position.y = 4.1 - k * 0.72; sb.rotation.y = (k % 2 ? 0.25 : -0.25);
+      sb.scale.setScalar(0.001); signpost.add(sb);
       tick.push((t) => {
         if (brickStart === null) return;
         const kk = THREE.MathUtils.clamp((t - brickStart - 2.6 - k * 0.25) / 0.6, 0, 1);
@@ -786,6 +790,7 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     // camera: blend between stop viewpoints, rising a little in between for a drone-like glide
     camPos.lerpVectors(ROAD[i], ROAD[i + 1], e).add(v.cam).add(tmpA.set(0, Math.sin(e * Math.PI) * 6, 0));
     camTgt.lerpVectors(ROAD[i], ROAD[i + 1], e).add(v.look);
+    if (v === VIEW.wide && i === 0) camTgt.x -= 5 * (1 - e);
     if (enterAt !== null) {                                   // the swoop after the flame tap
       const k = THREE.MathUtils.clamp((t - enterAt) / 2.8, 0, 1), ek = 1 - Math.pow(1 - k, 3);
       camPos.add(new THREE.Vector3(0, 45 * (1 - ek), 60 * (1 - ek)));

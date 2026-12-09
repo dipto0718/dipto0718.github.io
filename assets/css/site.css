@@ -536,7 +536,7 @@ main{overflow-x:clip}
 .chooser-pip{width:34px;height:38px;flex:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 .86rem var(--f-body);padding:8px 13px;border-radius:999px;cursor:pointer;
-  transition:transform .2s,border-color .2s,background .2s}
+  transition:transform .2s,border-color .2s}
 .chips button:hover{transform:translateY(-2px);border-color:#3f7fd8}
 .chips button[aria-pressed="true"]{background:#3f7fd8;border-color:#3f7fd8;color:#fff}
 .chips button:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
