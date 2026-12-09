@@ -14,7 +14,7 @@ This repository is my portfolio **and** the code behind it. Tap the blue flame a
 | 🐍 **Pukur** | My capabilities, guarded by **Pip**, my Python |
 | 🌾 **Khet** | Fields where projects grow instead of crops, most with a **live bot** you can talk to |
 | 🏫 **Pathsala** | *Mastermosai er Pathsala*: a Bengali school where every classroom is a YouTube playlist |
-| 🛤️ **Rasta** | My journey: Aflame-d-Blue, SAS (OPC) Pvt. Ltd. (Apr 2025 – Mar 2026), Eden Media, Jadavpur University, MAKAUT, school |
+| 🛤️ **Rasta** | My journey: Aflame-d-Blue, SAS (OPC) Pvt. Ltd. (Apr 2025 – Mar 2026), Eden Media (BTL coordinator for **Mahindra Group**), Jadavpur University, MAKAUT, school |
 | 🏪 **Haat** | Websites I've built: [Dear Bro](https://www.dearbro.in/), [Maa Durga Traders](https://www.maadurgaricetraders.com/) and more |
 | 📮 **Dak ghar** | Get in touch |
 

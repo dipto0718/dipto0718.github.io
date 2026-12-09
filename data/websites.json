@@ -4,7 +4,11 @@
     "url": "https://www.dearbro.in/",
     "shot": "assets/img/sites/dearbro.jpg",
     "note": "Online clothing & accessories store from Kolkata: men's and women's fashion with colour customisation, clearance sales and a lookbook.",
-    "tags": ["E-commerce", "Fashion", "Customisation"],
+    "tags": [
+      "E-commerce",
+      "Fashion",
+      "Customisation"
+    ],
     "emoji": "👕"
   },
   {
@@ -12,7 +16,11 @@
     "url": "https://www.maadurgaricetraders.com/",
     "shot": "assets/img/sites/maadurga.jpg",
     "note": "Rice, dal and atta trading site for households, retailers and wholesalers: product catalogue, how-to-order flow and a shop.",
-    "tags": ["Business site", "Food grains", "Catalogue"],
+    "tags": [
+      "Business site",
+      "Food grains",
+      "Catalogue"
+    ],
     "emoji": "🌾"
   },
   {
@@ -20,7 +28,11 @@
     "url": "",
     "shot": "assets/img/sites/djbiraj.jpg",
     "note": "A cinematic one-page site for a DJ from Murshidabad: laser-show hero, Hold-to-Drop button, a playable DJ console (THE BIRAJ BOX) and WhatsApp booking. All music is synthesized live in the browser.",
-    "tags": ["Web Audio", "Animation", "Booking"],
+    "tags": [
+      "Web Audio",
+      "Animation",
+      "Booking"
+    ],
     "emoji": "🎧"
   },
   {
@@ -28,7 +40,11 @@
     "url": "",
     "shot": "assets/img/sites/simpu.jpg",
     "note": "A luxury website for a bridal makeup artist in Chandannagar: 3D makeup-kit hero, portfolio, packages and a 'check my date' booking flow on WhatsApp. Design preview.",
-    "tags": ["Three.js", "GSAP", "Booking"],
+    "tags": [
+      "Three.js",
+      "GSAP",
+      "Booking"
+    ],
     "emoji": "💄"
   },
   {
@@ -38,15 +54,49 @@
     "code": "https://github.com/dipto0718/pawst",
     "shot": "assets/img/sites/pawst.jpg",
     "note": "A dreamworld social platform for pets, powered by PAWTHER: Dreamfeed, Sniff Match, Bark Translator, Pawramedic first-aid AI, vet video calls and Lost Paw SOS. The live app runs on my machine through a Cloudflare Tunnel.",
-    "tags": ["Node.js", "Social app", "Cloudflare Tunnel"],
+    "tags": [
+      "Node.js",
+      "Social app",
+      "Cloudflare Tunnel"
+    ],
     "emoji": "🐾"
+  },
+  {
+    "title": "Cafe Boithok-Khana",
+    "url": "",
+    "shot": "assets/img/sites/cafe-boithok.jpg",
+    "note": "Web app for a Kolkata cafe: guests scan the table QR, order from the real menu, watch their food cook, play while they wait and split the bill. Waiter floor, kitchen board and manager dashboard in one system.",
+    "tags": [
+      "QR ordering",
+      "Restaurant",
+      "Zero dependencies"
+    ],
+    "emoji": "☕"
+  },
+  {
+    "title": "Onustaan",
+    "url": "",
+    "shot": "",
+    "domain": "onustaan.com",
+    "badge": "OPENING SOON",
+    "note": "My next website, coming up at onustaan.com. The stall is set up, the shutter opens soon.",
+    "tags": [
+      "Upcoming",
+      "onustaan.com"
+    ],
+    "emoji": "🪔"
   },
   {
     "title": "This village (my portfolio)",
     "url": "./",
     "shot": "",
     "note": "Hand-drawn village, live bot demos, built from scratch with plain HTML, CSS and JavaScript.",
-    "tags": ["HTML", "CSS", "JavaScript", "SVG"],
+    "tags": [
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "SVG"
+    ],
     "emoji": "🏡"
   }
 ]

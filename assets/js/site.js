@@ -156,7 +156,7 @@ function renderStalls(sites) {
       <div class="in">${s.shot ? "" : `<span class="em" aria-hidden="true">${s.emoji}</span>`}
         <h3>${esc(s.title)}</h3>${s.live_from
           ? `<span class="live-dot checking" data-live-from="${esc(s.live_from)}">CHECKING…</span>`
-          : s.url ? '<span class="live-dot">LIVE</span>' : '<span class="live-dot soon">LIVE LINK SOON</span>'}<p>${esc(s.note)}</p>
+          : s.url ? '<span class="live-dot">LIVE</span>' : `<span class="live-dot soon">${esc(s.badge || "LIVE LINK SOON")}</span>`}${s.domain ? `<p class="domain">${esc(s.domain)}</p>` : ""}<p>${esc(s.note)}</p>
         <div class="chips">${(s.tags || []).map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div>
         <div class="cta visit">${s.live_from
           ? `<a class="btn primary live-btn" hidden target="_blank" rel="noopener">Open live app ↗</a>
