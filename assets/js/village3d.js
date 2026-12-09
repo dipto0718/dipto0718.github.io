@@ -777,6 +777,7 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
   // hurricane-lamp posts along the road (they glow at night)
   for (let u = 0.04; u < 0.98; u += 0.045) {
     if (stopS.some((v) => Math.abs(v - u) < 0.03)) continue;
+    if (u > stopS[6] - 0.03 && u < stopS[6] + 28 / curve.getLength()) continue;     // the haat lane has its own lanterns
     const p = curve.getPointAt(u), tg = curve.getTangentAt(u), sd = new THREE.Vector3(-tg.z, 0, tg.x);
     const lp = new THREE.Group();
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 3.4, 6), mat(0x4a3a2a)); post.position.y = 1.7; lp.add(post);
@@ -798,6 +799,8 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
       x.fillStyle = "#ffb703"; x.beginPath(); x.roundRect(86, 170, w - 172, 74, 37); x.fill();
       x.fillStyle = "#2a1a10"; x.font = "800 40px Inter, sans-serif"; x.fillText("OPENING SOON", w / 2, 221);
     }).mesh;
+    const ROAD_LEN = curve.getLength();
+    const HAAT_SLOTS = [[1, 2.5], [-1, 6], [1, 9.5], [-1, 13], [1, 16.5], [-1, 20]];   // [side of the road, metres ahead]
     const STALLS = [["Dear Bro", "dearbro"], ["Maa Durga Traders", "maadurga"], ["DJ Biraj", "djbiraj"], ["PAWST", "pawst"], ["Cafe Boithok-Khana", "cafe-boithok", "LINK SOON"], ["Onustaan", null, "OPENING SOON"]];
     STALLS.forEach(([t, img, tag], i) => {
       const s = new THREE.Group();
@@ -820,16 +823,25 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
       const lm = new THREE.MeshLambertMaterial({ color: 0xfff1c1, emissive: 0x000000 }); litWindows.push(lm);
       const lan = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), lm); lan.position.set(1.2, 2.85, 1.2); s.add(lan);
       const gl = lampGlow(2); gl.position.copy(lan.position); s.add(gl);
-      const u = i - (STALLS.length - 1) / 2;
-      s.position.set(u * 4.2 - 2.2, 0, -u * u * 0.35 + (i % 2) * 0.6); s.rotation.y = -u * 0.1; g.add(s);
+      const [side, d] = HAAT_SLOTS[i], uu = stopS[6] + d / ROAD_LEN;
+      const rp = curve.getPointAt(uu), rt = curve.getTangentAt(uu), rs = new THREE.Vector3(-rt.z, 0, rt.x).normalize();
+      s.position.copy(rp).addScaledVector(rs, side * 5.4).setY(0);
+      const face = rs.clone().multiplyScalar(-side).addScaledVector(rt, -1.1).normalize();
+      s.rotation.y = Math.atan2(face.x, face.z); scene.add(s);
       tick.push((tt) => { lan.position.x = 1.2 + Math.sin(tt * 1.6 + i) * 0.05; gl.position.x = lan.position.x; });
     });
     // bunting across the haat, fluttering
     const flags = [], fcols = [0xff7a2f, 0xffd84d, 0x2f6bff, 0x2f7d4f, 0xd63a2f, 0xf472b6];
-    for (let q = 0; q < 34; q++) {
-      const u = q / 33, x = -14.6 + u * 24.8, y = 4.9 - Math.abs(Math.sin(u * Math.PI * 5)) * 0.5;
-      const f = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.36, 3), mat(fcols[q % fcols.length])); f.rotation.x = Math.PI; f.position.set(x, y, 1.6); f.userData.q = q; g.add(f); flags.push(f);
-    }
+    [4.25, 11.25, 18.25].forEach((d, line) => {
+      const uu = stopS[6] + d / ROAD_LEN, rp = curve.getPointAt(uu), rt = curve.getTangentAt(uu), rs = new THREE.Vector3(-rt.z, 0, rt.x).normalize();
+      const a = rp.clone().addScaledVector(rs, 5.6), b = rp.clone().addScaledVector(rs, -5.6);
+      for (const end of [a, b]) { const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 5.2, 5), mat(0x6e4a2a)); pole.position.copy(end).setY(2.6); scene.add(pole); }
+      for (let q = 0; q <= 16; q++) {
+        const k = q / 16, f = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.38, 3), mat(fcols[(q + line) % fcols.length]));
+        f.position.lerpVectors(a, b, k).setY(4.95 - Math.sin(k * Math.PI) * 0.7); f.rotation.set(Math.PI, Math.atan2(rs.x, rs.z), 0);
+        f.userData.q = q + line * 17; scene.add(f); flags.push(f);
+      }
+    });
     tick.push((t) => flags.forEach((f) => { f.rotation.z = Math.sin(t * 4 + f.userData.q * 0.7) * 0.35; }));
     g.position.copy(o); g.rotation.y = -0.3; scene.add(g); }
 
