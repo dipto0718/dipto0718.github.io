@@ -563,3 +563,18 @@ main{overflow-x:clip}
 .qualities span{display:block;font-size:.84rem;color:var(--muted);line-height:1.45}
 
 .mile b.hl{color:#c4161c;font-weight:800;background:linear-gradient(transparent 62%,rgba(246,196,83,.55) 62%);padding:0 2px}
+
+/* 3D mode: see-through glass cards, so the village stays visible behind the words */
+.three-on .stop,.three-on .gate .hero{
+  background:color-mix(in srgb,var(--paper) 60%,transparent);
+  backdrop-filter:blur(6px) saturate(1.25);-webkit-backdrop-filter:blur(6px) saturate(1.25);
+  border:1.5px solid rgba(255,255,255,.6);
+  box-shadow:0 22px 55px rgba(10,20,48,.22),inset 0 1px 0 rgba(255,255,255,.65)}
+.three-on .stop p,.three-on .stop li,.three-on .gate .hero p{text-shadow:0 0 10px color-mix(in srgb,var(--paper) 85%,transparent)}
+.three-on .mile>div,.three-on .stall,.three-on .svc,.three-on .qualities li,.three-on .room,.three-on .chooser,.three-on .fact,.three-on .facts>*{
+  background:color-mix(in srgb,var(--card) 70%,transparent);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.three-on .field{background:color-mix(in srgb,var(--paper-2) 35%,transparent)}
+.three-on .row{background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--soil) 82%,transparent) 0 22px,color-mix(in srgb,var(--soil-2) 82%,transparent) 22px 44px)}
+.three-on .foot{background:color-mix(in srgb,var(--paper) 65%,transparent)}
+:root[data-theme="night"].three-on .stop,:root[data-theme="night"].three-on .gate .hero{
+  border-color:rgba(255,255,255,.18);box-shadow:0 22px 55px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.12)}

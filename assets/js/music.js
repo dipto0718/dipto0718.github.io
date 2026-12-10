@@ -2,9 +2,10 @@
  * Village music · © 2026 Diptanil Chakraborty · Aflame-d-Blue · MIT
  * 100% original and generated live with the Web Audio API: no recordings, no samples.
  * A tanpura-like drone, a bansuri-like melody wandering through Raag Bhupali
- * (Sa Re Ga Pa Dha) on a bansuri, soft santoor strokes underneath; a koel and soft birdsong by day, crickets at night.
+ * (Sa Re Ga Pa Dha) on a low, soft bansuri, answered by one long bansuri Sa; a koel and soft birdsong by day, crickets at night.
  */
 const BHUPALI = [0, 2, 4, 7, 9, 12, 14, 16, 19]; // Sa Re Ga Pa Dha Sa' Re' Ga' Pa'
+const FLUTE_SCALE = [-5, -3, 0, 2, 4, 7, 9, 12];    // low Pa, low Dha, Sa Re Ga Pa Dha, Sa': a calm middle range, no shrill top notes
 const SA = 146.83;                              // D3, the drone's Sa
 const FLUTE_SA = 587.33;                        // D5, the melody's Sa
 const rand = (n) => Math.floor(Math.random() * n);
@@ -97,7 +98,7 @@ export class VillageMusic {
     const gap = 4.2 + Math.random() * 3.5, next = end + gap;
     this.nextPhrase = next;
     const sant = end + 0.4;
-    this.santoorBar(sant);
+    this.bansuriSa(sant);                  // a long, quiet low bansuri note where the string stroke used to be
     const tN = sant + 1.7, gEnd = next - 0.4;
     if (this.night) {
       for (let c = tN; c < gEnd - 0.3; c += 0.8 + Math.random() * 1.1) this.crickets(c);
@@ -144,6 +145,11 @@ export class VillageMusic {
     lp.connect(out).connect(this.bus);
   }
 
+  bansuriSa(t) {                     // one soft, long Sa (sometimes Pa) on a low bansuri
+    const S = FLUTE_SA / 2, f = Math.random() < 0.7 ? S : S * 0.749;
+    this.note(t, f, 1.3, null, 0.7);
+  }
+
   santoorBar(t) {                    // one santoor stroke on Sa or Pa, sometimes a quick double hit
     const S = SA * 2, f = Math.random() < 0.7 ? S : S * 1.498;
     this.santoor(t, f, 0.05);
@@ -157,7 +163,7 @@ export class VillageMusic {
     this.pluck(t + 2.6, SA / 2, 0.06);
   }
 
-  note(t, f, dur, prev) {
+  note(t, f, dur, prev, level = 1) {
     const ctx = this.ctx;
     const osc = ctx.createOscillator(), soft = ctx.createOscillator();
     osc.type = "sine";
@@ -174,26 +180,26 @@ export class VillageMusic {
     const vib = ctx.createOscillator(), vibAmt = ctx.createGain();
     vib.frequency.value = 5.2;
     vibAmt.gain.setValueAtTime(0, t);
-    vibAmt.gain.linearRampToValueAtTime(f * 0.007, t + Math.min(0.4, dur * 0.6));
+    vibAmt.gain.linearRampToValueAtTime(f * 0.005, t + Math.min(0.5, dur * 0.6));
     vib.connect(vibAmt);
     vibAmt.connect(osc.frequency);
     vibAmt.connect(soft.frequency);
     const softLevel = ctx.createGain();
-    softLevel.gain.value = 0.25;
+    softLevel.gain.value = 0.12;
     const env = ctx.createGain();
     env.gain.setValueAtTime(0, t);
-    env.gain.linearRampToValueAtTime(0.075, t + 0.09);
-    env.gain.setValueAtTime(0.065, t + Math.max(0.1, dur - 0.05));
+    env.gain.linearRampToValueAtTime(0.07 * level, t + 0.18);
+    env.gain.setValueAtTime(0.06 * level, t + Math.max(0.2, dur - 0.05));
     env.gain.linearRampToValueAtTime(0, t + dur + 0.3);
     // breath
     const br = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), brEnv = ctx.createGain();
     br.buffer = this.noise;
     bp.type = "bandpass";
-    bp.frequency.value = f * 2;
-    bp.Q.value = 1.2;
+    bp.frequency.value = f * 1.3;
+    bp.Q.value = 2;
     brEnv.gain.setValueAtTime(0, t);
-    brEnv.gain.linearRampToValueAtTime(0.012, t + 0.05);
-    brEnv.gain.linearRampToValueAtTime(0.003, t + 0.3);
+    brEnv.gain.linearRampToValueAtTime(0.004, t + 0.08);
+    brEnv.gain.linearRampToValueAtTime(0.001, t + 0.3);
     brEnv.gain.linearRampToValueAtTime(0, t + dur + 0.2);
     br.connect(bp).connect(brEnv).connect(this.bus);
     osc.connect(env);
@@ -205,14 +211,14 @@ export class VillageMusic {
   }
 
   phrase(t) {
-    let idx = pick([0, 2, 3, 4]);
+    let idx = pick([2, 3, 4]);
     let prev = null;
-    const n = 4 + rand(5);
+    const n = 4 + rand(4);
     for (let i = 0; i < n; i++) {
-      idx = Math.min(BHUPALI.length - 1, Math.max(0, idx + pick([-2, -1, -1, 1, 1, 2])));
-      if (i === n - 1) idx = pick([0, 2, 3, 5]);               // rest on Sa, Ga, Pa or upper Sa
-      const f = FLUTE_SA * Math.pow(2, BHUPALI[idx] / 12) / 2;
-      const d = i === n - 1 ? 1.8 + Math.random() : pick([0.45, 0.6, 0.9, 1.2]);
+      idx = Math.min(FLUTE_SCALE.length - 1, Math.max(0, idx + pick([-2, -1, -1, 1, 1])));
+      if (i === n - 1) idx = pick([2, 2, 4, 5]);               // rest on Sa, Ga or Pa
+      const f = FLUTE_SA * Math.pow(2, FLUTE_SCALE[idx] / 12) / 2;   // around D4: a low, soothing bansuri
+      const d = i === n - 1 ? 2.4 + Math.random() : pick([0.7, 0.9, 1.1, 1.4]);
       this.note(t, f, d, prev);
       prev = f;
       t += d;

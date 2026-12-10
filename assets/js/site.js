@@ -31,6 +31,10 @@ const QUIPS = [
   "Tap a crop in the khet, there's a live bot inside!",
   "Pip is short for Python. Also, I pip install happiness.",
   "<code>from village import dreams</code>",
+  "<code>while alive: live()</code>",
+  "<code>pip install happiness</code>",
+  "<code>if bug: squash(bug)</code>",
+  "<code>for khet in gaon: grow(khet)</code>",
 ];
 
 let SITE = {};
@@ -328,10 +332,12 @@ async function start3D() {
       const m = bubble.classList.toggle("min");
       min.textContent = m ? "+" : "–"; min.setAttribute("aria-label", m ? "Show Pip's messages" : "Hide Pip's messages");
     });
-    $(".pip-face", bubble).addEventListener("click", () => {     // tap Pip for a quip
+    const pokePip = () => {                     // tap Pip (bubble face or the 3D snake): he hops and speaks code
       bubble.classList.remove("auto-min");
-      q = (q + 1) % QUIPS.length; $(".pip-text", bubble).innerHTML = QUIPS[q];
-    });
+      const line = village.poke();
+      $(".pip-text", bubble).innerHTML = `<code>${esc(line)}</code>`;
+    };
+    $(".pip-face", bubble).addEventListener("click", pokePip);
     new MutationObserver(() => village.setNight(isNight())).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     addEventListener("village:enter", () => village.enter());
     if (PROJECTS.length) village.setCrops(PROJECTS);
@@ -340,11 +346,15 @@ async function start3D() {
       if (e.target.closest(".stop, .hero, header, .pip-guide, dialog, footer, a, button, input, select, .tour")) return null;
       return village.pickAt(e.clientX, e.clientY);
     };
-    addEventListener("click", (e) => { const id = crop3D(e); const p = id && PROJECTS.find((x) => x.id === id); if (p) openProject(p); });
+    const onPip = (e) => !e.target.closest(".stop, .hero, header, .pip-guide, dialog, footer, a, button, input, select, .tour") && village.pickPip(e.clientX, e.clientY);
+    addEventListener("click", (e) => {
+      if (onPip(e)) { pokePip(); return; }
+      const id = crop3D(e); const p = id && PROJECTS.find((x) => x.id === id); if (p) openProject(p);
+    });
     let hoverT = 0;
     addEventListener("pointermove", (e) => {
       if (e.pointerType !== "mouse" || performance.now() - hoverT < 80) return; hoverT = performance.now();
-      document.body.style.cursor = crop3D(e) ? "pointer" : "";
+      document.body.style.cursor = crop3D(e) || onPip(e) ? "pointer" : "";
     }, { passive: true });
   } catch (err) {
     document.documentElement.classList.remove("three-on");

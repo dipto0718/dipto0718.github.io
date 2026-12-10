@@ -4,6 +4,14 @@
  */
 import * as THREE from "three";
 
+// what Pip mutters while slithering (and when you tap him)
+const CODE_LINES = [
+  "while alive: live()", "import chai", "pip install happiness", 'print("Namaste!")',
+  "for khet in gaon: grow(khet)", "if bug: squash(bug)", "def ghar(): return love", "return to_roots()",
+  "while True: learn()", "from village import dreams", "x += 1  # growth", "if missed_call: reply()",
+  "yield crops", "except Monsoon: dance()", "self.improve()", "git commit -m 'gaon se'",
+  "async def harvest(): await rain()", "assert hard_work", "lambda: chai()", "sleep(0)  # code first",
+];
 const STOPS = ["gate", "ghar", "pond", "khet", "pathsala", "rasta", "haat", "dak"];
 const ROAD = [[0, 0, 0], [6, 0, -40], [-4, 0, -80], [8, 0, -120], [-6, 0, -160], [4, 0, -200], [-4, 0, -240], [2, 0, -280]]
   .map((a) => new THREE.Vector3(...a));
@@ -969,6 +977,28 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
   scene.add(fireflies);
 
   const pip = new Pip(scene);
+  const codeCanvas = document.createElement("canvas"), codeCtx = codeCanvas.getContext("2d");
+  codeCanvas.width = 1024; codeCanvas.height = 120;
+  const codeTex = new THREE.CanvasTexture(codeCanvas); codeTex.colorSpace = THREE.SRGBColorSpace;
+  const codeBubble = new THREE.Sprite(new THREE.SpriteMaterial({ map: codeTex, transparent: true, opacity: 0, depthWrite: false, depthTest: false }));
+  codeBubble.renderOrder = 10; codeBubble.userData.noShadow = true; codeBubble.scale.set(0.75 * 1024 / 120, 0.75, 1); scene.add(codeBubble);
+  let codeUntil = -1, nextCodeAt = 0, hopAt = -9, lastCode = "";
+  function showCode(line, t, hold = 2.8) {
+    const font = "700 40px 'JetBrains Mono', Consolas, 'Courier New', monospace";
+    const CW = codeCanvas.width, h = 96;                 // fixed canvas size: the GPU texture keeps its size, only the pixels change
+    codeCtx.clearRect(0, 0, CW, codeCanvas.height);
+    codeCtx.font = font;
+    const w = Math.min(CW - 4, Math.ceil(codeCtx.measureText(line).width) + 64), x0 = (CW - w) / 2;
+    codeCtx.fillStyle = "rgba(12,22,46,.92)"; codeCtx.beginPath(); codeCtx.roundRect(x0 + 2, 2, w - 4, h - 4, 26); codeCtx.fill();
+    codeCtx.strokeStyle = "#ffd84d"; codeCtx.lineWidth = 4; codeCtx.stroke();
+    codeCtx.beginPath(); codeCtx.moveTo(CW / 2 - 16, h - 4); codeCtx.lineTo(CW / 2, h + 18); codeCtx.lineTo(CW / 2 + 16, h - 4); codeCtx.fillStyle = "rgba(12,22,46,.92)"; codeCtx.fill();
+    codeCtx.textBaseline = "middle"; codeCtx.textAlign = "left";
+    codeCtx.fillStyle = "#7ee787"; codeCtx.fillText(">", x0 + 22, h / 2 + 2);
+    codeCtx.fillStyle = "#e6edf3"; codeCtx.fillText(line, x0 + 52, h / 2 + 2);
+    codeTex.needsUpdate = true;
+    codeUntil = t + hold; lastCode = line;
+  }
+  const randomCode = () => { let l; do { l = CODE_LINES[Math.floor(Math.random() * CODE_LINES.length)]; } while (l === lastCode); return l; };
   scene.traverse((o) => {
     if (!o.isMesh || o.userData.noShadow || o === sky) return;
     if (o.material && o.material.transparent) return;
@@ -1067,6 +1097,14 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     const s = THREE.MathUtils.lerp(stopS[i], stopS[i + 1], e) + 0.012;   // Pip leads, a few steps ahead
     const speed = Math.abs(s - prevS) / Math.max(dt, 0.001) / 60; prevS = s;
     pip.update(curve, s, t, speed, camera);
+    const hop = THREE.MathUtils.clamp((t - hopAt) / 0.6, 0, 1);                // tap → Pip jumps
+    if (hop < 1) pip.head.position.y += Math.sin(hop * Math.PI) * 1.1;
+    const walking = Math.abs(target - cur) > 0.03 && enterAt === null;
+    if (walking && t > nextCodeAt) { showCode(randomCode(), t); nextCodeAt = t + 3.2; }
+    codeBubble.position.copy(pip.head.position).add(tmpB.set(0, 1.35, 0));
+    const show = t < codeUntil, op = codeBubble.material.opacity;
+    codeBubble.material.opacity = THREE.MathUtils.clamp(op + (show ? dt * 5 : -dt * 3), 0, 1);
+    codeBubble.visible = codeBubble.material.opacity > 0.01;
     // stop change → Pip speaks, bricks build
     const stop = Math.round(cur);
     if (stop !== lastStop && Math.abs(cur - stop) < 0.25) { lastStop = stop; say(stop); showFlash(stop); }
@@ -1147,6 +1185,16 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
       if (!hit) return null;
       let o = hit.object; while (o && !o.userData.fruit) o = o.parent;
       return o ? o.userData.fruit.userData.id : null;
+    },
+    pickPip(x, y) {                            // is Pip under this screen point?
+      ndc.set((x / window.innerWidth) * 2 - 1, -(y / window.innerHeight) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      return ray.intersectObject(pip.group, true).length > 0;
+    },
+    poke() {                                   // tap on Pip: he hops and says a line of code
+      const t = clock.elapsedTime, line = randomCode();
+      hopAt = t; showCode(line, t, 3.6); nextCodeAt = t + 4;
+      return line;
     },
     measure,
   };
