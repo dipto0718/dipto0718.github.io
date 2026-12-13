@@ -7,6 +7,9 @@ export const LANGS = { en: "English", bn: "Benglish", hi: "Hinglish" };
 
 // page text: key → { bn, hi }. English always comes from the HTML itself.
 const T = {
+  "reveal.tap1": { bn: "Tap koro, egiye cholo ›", hi: "Tap karo, aage chalo ›" },
+  "reveal.tap2": { bn: "Tap koro, grame dhoko ›", hi: "Tap karo, gaon mein aao ›" },
+  "guide.scroll": { bn: "Scroll koro, gram ghuro", hi: "Scroll karo, gaon ghumo" },
   "intro.hint": { bn: "Agun-e tap koro, bhetore esho 🔥", hi: "Flame pe tap karo, andar aao 🔥" },
   "hero.eyebrow": { bn: "Nomoskar 🙏 amar gram-e swagatam", hi: "Namaste 🙏 mere gaon mein swagat hai" },
   "hero.lead": {

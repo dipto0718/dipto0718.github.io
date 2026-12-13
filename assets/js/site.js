@@ -5,6 +5,7 @@
 import { VillageMusic } from "./music.js";
 import { startFireflies } from "./fireflies.js";
 import { PIP, PICK, getLang, applyLang } from "./i18n.js";
+import { renderTable } from "./ptable.js";
 
 let PROJECTS = [];
 
@@ -13,14 +14,6 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const CAPABILITIES = [
-  { icon: "🐍", title: "Python first", chips: ["Python", "FastAPI", "pytest", "Pandas", "NumPy", "scikit-learn"], py: true },
-  { icon: "🤖", title: "AI / ML", chips: ["Machine Learning", "Deep Learning", "Generative AI", "Stable Diffusion XL", "Prompt Engineering", "Gradio"] },
-  { icon: "⚡", title: "Automation", chips: ["WhatsApp Cloud API", "Webhooks", "Schedulers", "Playwright", "FFmpeg", "AI voice (TTS)"] },
-  { icon: "🔐", title: "Data & DBMS", chips: ["SQL", "SQLite", "Encryption at rest", "Power BI", "Tableau", "MS Excel"] },
-  { icon: "🌐", title: "Web", chips: ["HTML", "CSS", "JavaScript", "SVG animation", "Responsive design", "Digital marketing"] },
-  { icon: "☕", title: "Also speaks", chips: ["Java", "C++", "Git", "GitHub", "VS Code", "Windows · Linux"] },
-];
 
 const QUIPS = [
   "I don't bite. I <code>import</code>.",
@@ -66,11 +59,9 @@ function codeUrl(path) {
   return `https://github.com/${SITE.github_user}/${SITE.repo}/${kind}/main/${path}`;
 }
 
-/* ---------------- capabilities ---------------- */
+/* ---------------- capabilities: a periodic table of skills ---------------- */
 function renderCapabilities() {
-  $("#skills").innerHTML = CAPABILITIES.map((c, i) => `
-    <article class="stone reveal" style="--d:${i * 0.06}s"><h3><span aria-hidden="true">${c.icon}</span>${esc(c.title)}</h3>
-      <div class="chips">${c.chips.map((x) => `<span class="chip${c.py ? " py-chip" : ""}">${esc(x)}</span>`).join("")}</div></article>`).join("");
+  renderTable($("#skills"), { projects: PROJECTS || [], lang, onOpen: (id) => { const p = (PROJECTS || []).find((x) => x.id === id); if (p) openProject(p); } });
 }
 
 /* ---------------- fields ---------------- */
@@ -306,7 +297,7 @@ if (langSel) {
   const fitLang = () => [...langSel.options].forEach((o) => { o.textContent = (innerWidth < 640 ? short : full)[o.value]; });
   fitLang(); addEventListener("resize", fitLang);
   langSel.value = lang;
-  langSel.addEventListener("change", () => { lang = applyLang(langSel.value); village?.resay(); });
+  langSel.addEventListener("change", () => { lang = applyLang(langSel.value); village?.resay(); renderCapabilities(); });
 }
 
 /* ---------------- 3D village (Three.js) · falls back to the 2D village ---------------- */
@@ -384,7 +375,7 @@ function chooser() {
 /* ---------------- intro: tap the flame ---------------- */
 function intro() {
   const root = document.documentElement, box = $("#intro");
-  if (!root.classList.contains("intro-on") || !box) { box?.remove(); return; }
+  if (!root.classList.contains("intro-on") || !box) { box?.remove(); $("#reveal")?.remove(); return; }
   const btn = $(".flame-btn", box);
   btn.focus({ preventScroll: true });
   let done = false;
@@ -397,12 +388,43 @@ function intro() {
       return `<i class="${i % 3 ? "" : "o"}" style="--dx:${(Math.cos(a) * d).toFixed(0)}px;--dy:${(Math.sin(a) * d - 40).toFixed(0)}px;animation-delay:${(Math.random() * 0.12).toFixed(2)}s"></i>`;
     }).join("");
     box.classList.add("lit");
-    dispatchEvent(new Event("village:enter"));   // the 3D camera swoops in
-    setTimeout(() => { root.classList.remove("intro-on"); box.remove(); onScroll(); }, reduced ? 450 : 1650);
+    reveal(root);                                // photo: DEVELOPER → CREATOR → the village
+    setTimeout(() => box.remove(), reduced ? 450 : 1650);
   };
   btn.addEventListener("click", enter);
   box.addEventListener("pointerup", enter);   // tapping anywhere on the intro also lights the flame
   box.addEventListener("keydown", (e) => { if (["Enter", " ", "Escape"].includes(e.key)) { e.preventDefault(); enter(); } });
+}
+
+/* ---------------- reveal: my photo, two words, then the village ---------------- */
+function reveal(root) {
+  const rv = $("#reveal");
+  let stage = 0, lastAt = 0;
+  const leave = () => {
+    if (stage === 3) return; stage = 3;
+    dispatchEvent(new Event("village:enter"));   // the 3D camera swoops in while the curtain lifts
+    root.classList.remove("intro-on"); onScroll();
+    if (rv) { rv.classList.add("leave"); setTimeout(() => rv.remove(), 650); }   // the photo fades, the gate says স্বাগতম
+    const guide = $("#scroll-guide");               // then a 1.5 s "scroll this way" hint
+    if (!guide) return;
+    setTimeout(() => {
+      guide.hidden = false; requestAnimationFrame(() => guide.classList.add("show"));
+      setTimeout(() => { guide.classList.remove("show"); setTimeout(() => guide.remove(), 400); }, 1500);
+    }, 450);
+  };
+  if (!rv) return leave();
+  const go = (n) => { stage = n; lastAt = performance.now(); rv.classList.toggle("s1", n === 1); rv.classList.toggle("s2", n === 2); };
+  const next = () => {
+    if (performance.now() - lastAt < 650) return;  // one tap, one step
+    if (stage === 1) go(2); else if (stage === 2) leave();
+  };
+  rv.hidden = false;
+  setTimeout(() => { rv.classList.add("on"); go(1); rv.focus({ preventScroll: true }); }, reduced ? 100 : 550);
+  rv.addEventListener("pointerup", next);
+  rv.addEventListener("keydown", (e) => {
+    if (["Enter", " ", "ArrowRight", "ArrowDown"].includes(e.key)) { e.preventDefault(); next(); }
+    if (e.key === "Escape") { e.preventDefault(); leave(); }
+  });
 }
 
 /* ---------------- boot ---------------- */
@@ -416,6 +438,7 @@ function intro() {
       loadJSON("data/websites.json"), loadJSON("data/pathsala.json")]);
     SITE = site;
     PROJECTS = projects;
+    renderCapabilities();                                 // now each element can count the projects it went into
     renderField(projects);
     village?.setCrops(projects);
     chooser();
