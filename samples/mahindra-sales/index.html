@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Anirban Sarkar · SUV Sales Manager · Raghunathganj, Murshidabad (sample)</title>
+  <meta name="description" content="Sample website concept for an SUV sales manager in Raghunathganj, Murshidabad: find your SUV, book a test drive at your door. English and Bengali. Built by Aflame-d-Blue." />
+  <meta name="robots" content="noindex" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=DM+Serif+Display:ital@1&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;600;700&family=Hind+Siliguri:wght@400;600;700&family=Noto+Serif+Bengali:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+</head>
+<body>
+  <canvas id="road" aria-hidden="true"></canvas>
+
+  <!-- fixed film chrome -->
+  <header class="chrome">
+    <div class="who"><b data-i18n="name">ANIRBAN SARKAR</b><span id="chap-label">01 — IGNITION</span></div>
+    <div class="right">
+      <button class="lang-btn" id="lang-btn" type="button" lang="bn" aria-label="বাংলায় পড়ুন">বাংলা</button>
+      <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="chapters"><i></i><i></i><span id="menu-word">MENU</span></button>
+    </div>
+  </header>
+  <p class="place" id="place"></p>
+  <a class="wa-float" href="#drive" data-i18n-aria="bookBtnShort" aria-label="Book a test drive">🚙</a>
+  <nav class="chapters" id="chapters" hidden>
+    <p class="k" data-i18n="chapters">CHAPTERS</p>
+    <ol id="chap-list"></ol>
+  </nav>
+  <div class="ticks" aria-hidden="true"><span id="tick-fill"></span></div>
+  <p class="caption" id="caption" aria-live="polite"></p>
+
+  <main>
+    <section class="ch hero" id="ignition">
+      <p class="eyebrow" data-i18n="heroEye">SUV SALES MANAGER · RAGHUNATHGANJ, MURSHIDABAD</p>
+      <h1 data-i18n="heroH">Your next SUV,<br /><em>driven to your door.</em></h1>
+      <p class="lead" data-i18n="heroLead"></p>
+      <div class="row">
+        <a class="btn gold" href="#drive" data-i18n="bookBtn">Book a test drive →</a>
+        <a class="btn ghost" href="#finder" data-i18n="findBtn">Find my SUV</a>
+      </div>
+      <p class="scroll-hint" data-i18n="scroll">SCROLL</p>
+    </section>
+
+    <section class="ch" id="lineup">
+      <p class="eyebrow" data-i18n="lineEye">02 · THE LINEUP</p>
+      <h2 data-i18n="lineH">Pick a key.</h2>
+      <div class="cards" id="cards"></div>
+      <p class="fine" data-i18n="lineFine"></p>
+    </section>
+
+    <section class="ch" id="finder">
+      <p class="eyebrow" data-i18n="findEye">03 · SUV FINDER</p>
+      <h2 data-i18n="findH">Three taps. One answer.</h2>
+      <div class="q"><p data-i18n="q1"></p><div class="chips" data-q="seats">
+        <button data-v="2" data-i18n="q1a"></button><button data-v="5" data-i18n="q1b"></button><button data-v="7" data-i18n="q1c"></button></div></div>
+      <div class="q"><p data-i18n="q2"></p><div class="chips" data-q="use">
+        <button data-v="city" data-i18n="q2a"></button><button data-v="highway" data-i18n="q2b"></button><button data-v="offroad" data-i18n="q2c"></button></div></div>
+      <div class="q"><p data-i18n="q3"></p><div class="chips" data-q="fuel">
+        <button data-v="any" data-i18n="q3a"></button><button data-v="ev" data-i18n="q3b"></button></div></div>
+      <div class="answer" id="answer" hidden></div>
+    </section>
+
+    <section class="ch" id="why">
+      <p class="eyebrow" data-i18n="whyEye">04 · WHY BUY FROM ME</p>
+      <h2 data-i18n="whyH">The boring parts, handled.</h2>
+      <ul class="perks">
+        <li><b data-i18n="p1h"></b><span data-i18n="p1"></span></li>
+        <li><b data-i18n="p2h"></b><span data-i18n="p2"></span></li>
+        <li><b data-i18n="p3h"></b><span data-i18n="p3"></span></li>
+        <li><b data-i18n="p4h"></b><span data-i18n="p4"></span></li>
+        <li><b data-i18n="p5h"></b><span data-i18n="p5"></span></li>
+        <li><b data-i18n="p6h"></b><span data-i18n="p6"></span></li>
+      </ul>
+    </section>
+
+    <section class="ch" id="keys">
+      <p class="eyebrow" data-i18n="keysEye">05 · HAPPY KEYS</p>
+      <h2 data-i18n="keysH">Families on the road.</h2>
+      <div class="quotes">
+        <figure><blockquote data-i18n="r1"></blockquote><figcaption data-i18n="r1by"></figcaption></figure>
+        <figure><blockquote data-i18n="r2"></blockquote><figcaption data-i18n="r2by"></figcaption></figure>
+        <figure><blockquote data-i18n="r3"></blockquote><figcaption data-i18n="r3by"></figcaption></figure>
+      </div>
+      <p class="fine" data-i18n="keysFine"></p>
+    </section>
+
+    <section class="ch" id="drive">
+      <form class="book" id="book" novalidate>
+        <p class="eyebrow" data-i18n="driveEye">06 · BOOK A TEST DRIVE</p>
+        <h2 data-i18n="driveH">Book your <em>test drive.</em></h2>
+        <label><span data-i18n="f1"></span><input name="name" autocomplete="name" data-i18n-ph="f1ph" required /></label>
+        <label><span data-i18n="f2"></span><input name="area" autocomplete="address-level2" data-i18n-ph="f2ph" /></label>
+        <p class="lbl" data-i18n="f3"></p>
+        <div class="chips" id="model-chips"></div>
+        <p class="lbl" data-i18n="f4"></p>
+        <div class="days" id="days"></div>
+        <p class="lbl" data-i18n="f5"></p>
+        <div class="chips" id="times"></div>
+        <button class="btn gold big" type="submit" data-i18n="send">Send on WhatsApp →</button>
+        <p class="fine" data-i18n="sendFine"></p>
+      </form>
+    </section>
+
+    <section class="ch wrap" id="wrap">
+      <h2 data-i18n="wrapH">Drive safe.<br /><em>Drive home happy.</em></h2>
+      <div class="row"><a class="btn gold" href="#drive" data-i18n="bookBtnShort">Book a test drive</a><a class="btn ghost" href="#finder" data-i18n="findBtn">Find my SUV</a></div>
+      <p class="disclaimer" data-i18n="disclaimer"></p>
+    </section>
+  </main>
+
+  <dialog id="wa-preview">
+    <p class="eyebrow" data-i18n="waEye">WHATSAPP PREVIEW</p>
+    <p data-i18n="waP"></p>
+    <pre id="wa-text"></pre>
+    <button class="btn gold" id="wa-close" data-i18n="ok">OK</button>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
