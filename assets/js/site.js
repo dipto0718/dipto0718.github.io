@@ -191,7 +191,7 @@ function renderPathsala(s) {
       : `<div class="room reveal" style="--d:${i * 0.1}s">${inner}<span class="soon">opening soon</span></div>`;
   }).join("");
   const links = [];
-  if (s.site) links.push(`<a class="btn primary" href="${esc(s.site)}" target="_blank" rel="noopener">🏫 Visit the Schoolmaster's Pathshala</a>`);
+  if (s.site) links.push(`<a class="btn primary" href="${esc(s.site)}" target="_blank" rel="noopener">🏫 Visit Mastermosai er Pathshala</a>`);
   if (s.channel) links.push(`<a class="btn ghost" href="${esc(s.channel)}" target="_blank" rel="noopener">▶ YouTube channel</a>`);
   if (s.code) links.push(`<a class="btn ghost" href="${esc(s.code)}" target="_blank" rel="noopener">🧑‍🏫 Mastermosai AI · code ↗</a>`);
   $("#school-links").innerHTML = links.join("");

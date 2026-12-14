@@ -26,7 +26,7 @@ const VIEW = {
   ghar: "This is his ghar. Meet Priti Mom at the gate, the “Teacher of Discipline” of this house! 📏 Here, take the cycle from his home 🚲, we'll ride through the village! The walls are his education, brick by brick: Moregram High School, Rampurhat High School, then B.Tech CSE with CGPA 8.73. 💪",
   pond: "My pukur! 🪷 I guard his capabilities here. Python first, always. 🐍",
   khet: "Other fields grow rice, his grow projects! Which one is yours? Tell me what you run in the card and I'll point at the right crop. 🌾",
-  pathsala: "The Schoolmaster's Pathshala! Akash Master is waiting at the gate with his book. The little ones in white uniforms are running about out front. Shh, ride slowly!",
+  pathsala: "Mastermosai (School Master) er Pathshala! Akash Master is waiting at the gate with his book. The little ones in white uniforms are running about out front. Shh, ride slowly!",
   rasta: "The road so far. Every milestone stone is a step of his journey.",
   haat: "The village haat! Every stall is a website he built for a real business.",
   dak: "Last stop, the dak ghar. 📮 Address: Vill + P.O. Moregram, Murshidabad, PIN 742226. Want one of these for your business? Tap the post box and write to him!",
@@ -218,7 +218,29 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     for (let i = 0; i <= 2000; i++) { const d = curve.getPointAt(i / 2000).distanceToSquared(r); if (d < bd) { bd = d; best = i / 2000; } }
     return best;
   });
-  const obj = (i) => ROAD[i].clone().add(SIDE);
+  // the pukur and khet are big: they sit a little further from the road so nothing overlaps it
+  const EXTRA = { 2: new THREE.Vector3(4.5, 0, -1), 3: new THREE.Vector3(7, 0, -2) };
+  const obj = (i) => ROAD[i].clone().add(SIDE).add(EXTRA[i] || new THREE.Vector3());
+  const PAN = ROAD.map((_, i) => (EXTRA[i] ? EXTRA[i].clone().multiplyScalar(i === 3 ? 1.35 : 0.55) : new THREE.Vector3()));
+  const roadPts = Array.from({ length: 700 }, (_, k) => curve.getPointAt(k / 699));
+  function clearOfRoad(p, min) {                         // push a point out sideways until it is at least `min` from the road's centre
+    let best = roadPts[0], bd = Infinity;
+    for (const q of roadPts) { const d = (q.x - p.x) ** 2 + (q.z - p.z) ** 2; if (d < bd) { bd = d; best = q; } }
+    const d = Math.sqrt(bd);
+    if (d < min) { p.x = best.x + ((p.x - best.x) / (d || 1)) * min; p.z = best.z + ((p.z - best.z) / (d || 1)) * min; }
+    return p;
+  }
+  const langTags = [];
+  function langTag(s, names, height) { s.userData.sx = s.scale.x; s.userData.sy = s.scale.y; langTags.push({ s, names, height, at: "en" }); }
+  tick.push(() => {
+    const L = document.documentElement.dataset.lang || "en";
+    langTags.forEach((o) => {
+      if (o.at === L) return; o.at = L;
+      const { tex, aspect } = textCanvas(o.names[L] || o.names.en, L === "bng" && o.names.bng ? { bg: "rgba(10,20,48,.85)", font: `800 64px ${BN}` } : { bg: "rgba(10,20,48,.85)" });
+      o.s.material.map?.dispose(); o.s.material.map = tex; o.s.material.needsUpdate = true; o.s.scale.set(o.height * aspect, o.height, 1);
+      o.s.userData.sx = o.height * aspect; o.s.userData.sy = o.height;
+    });
+  });
 
   /* --- gate (stop 0): bamboo torana dressed for a festival --- */
   const gatePetals = [];
@@ -697,7 +719,7 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     const nb = panel(1024, 200, 7.4, 1.45, (x, w, h) => {
       x.fillStyle = "#7a1f1a"; x.fillRect(0, 0, w, h); x.strokeStyle = "#f4d35e"; x.lineWidth = 10; x.strokeRect(8, 8, w - 16, h - 16);
       x.fillStyle = "#ffe9c2"; x.textAlign = "center"; x.font = `700 84px ${BN}`; x.fillText("মাস্টারমশাইয়ের পাঠশালা", w / 2, 104);
-      x.font = "600 38px Inter, sans-serif"; x.fillStyle = "#f4d35e"; x.fillText("SCHOOLMASTER'S PATHSHALA", w / 2, 168);
+      x.font = "600 38px Inter, sans-serif"; x.fillStyle = "#f4d35e"; x.fillText("MASTERMOSAI ER PATHSHALA", w / 2, 168);
     });
     nb.mesh.position.set(0, 4.95, 3.62); nb.mesh.rotation.x = -0.05; g.add(nb.mesh);
     const staff = label("Principal: Akash Master", 0.6, { bg: "rgba(10,20,48,.85)" }); staff.position.set(0, 8.3, -0.7); g.add(staff);
@@ -769,16 +791,67 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     });
     g.position.copy(o); g.rotation.y = -0.4; scene.add(g); }
 
+  /* --- the irrigation channel: water always flowing from the pukur down into the khet --- */
+  {
+    const A = obj(2), B = obj(3), dir = B.clone().sub(A).setY(0).normalize();
+    const tIn = 0.9 / Math.hypot(dir.x / 6.6, dir.z / 4.75);                  // just inside the pond's water edge
+    const start = A.clone().addScaledVector(dir, tIn).setY(0);
+    const lx = dir.x * Math.cos(0.4) - dir.z * Math.sin(0.4), lz = dir.x * Math.sin(0.4) + dir.z * Math.cos(0.4);   // dir in the khet's turned frame
+    const tOut = Math.min(8.1 / Math.max(Math.abs(lx), 1e-3), 7.7 / Math.max(Math.abs(lz), 1e-3)) * 0.98;
+    const end = B.clone().addScaledVector(dir, -tOut).setY(0);
+    const side = new THREE.Vector3(-dir.z, 0, dir.x);
+    const pts = [start];
+    for (const [k, wob] of [[0.25, 1.2], [0.5, -1.4], [0.75, 1]]) pts.push(clearOfRoad(start.clone().lerp(end, k).addScaledVector(side, wob), 5));
+    pts.push(end);
+    const ch = new THREE.CatmullRomCurve3(pts), len = ch.getLength(), N = Math.ceil(len * 3), cp = [], cuv = [], ci = [];
+    const sideAt = (u, v) => { const tg = ch.getTangentAt(u); return v.set(-tg.z, 0, tg.x).normalize(); };
+    const sv = new THREE.Vector3(), bankL = [], bankR = [];
+    for (let k = 0; k <= N; k++) {
+      const u = k / N, p = ch.getPointAt(u); sideAt(u, sv);
+      cp.push(p.x + sv.x * 0.5, 0.16, p.z + sv.z * 0.5, p.x - sv.x * 0.5, 0.16, p.z - sv.z * 0.5);
+      cuv.push((u * len) / 2.2, 1, (u * len) / 2.2, 0);
+      if (k < N) { const a = k * 2; ci.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+      bankL.push(p.clone().addScaledVector(sv, 0.68).setY(0.12)); bankR.push(p.clone().addScaledVector(sv, -0.68).setY(0.12));
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(cp, 3)); geo.setAttribute("uv", new THREE.Float32BufferAttribute(cuv, 2));
+    geo.setIndex(ci); geo.computeVertexNormals();
+    const c = document.createElement("canvas"); c.width = 256; c.height = 64; const x = c.getContext("2d");
+    const gr = x.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, "#2f7896"); gr.addColorStop(0.5, "#4fa6c6"); gr.addColorStop(1, "#2f7896");
+    x.fillStyle = gr; x.fillRect(0, 0, 256, 64);
+    x.strokeStyle = "rgba(255,255,255,.55)"; x.lineWidth = 3; x.lineCap = "round";
+    for (let k = 0; k < 9; k++) { const y = 8 + ((k * 23) % 48), x0 = (k * 61) % 256; x.beginPath(); x.moveTo(x0, y); x.quadraticCurveTo(x0 + 14, y - 4, x0 + 30, y); x.stroke(); }
+    const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace;
+    const flow = new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ map: tex, shininess: 120, specular: 0xdff4ff, side: THREE.DoubleSide }));
+    flow.userData.noShadow = true; flow.receiveShadow = true; scene.add(flow);
+    const mud = mat(0x8a6236);
+    for (const b of [bankL, bankR]) scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(b), N, 0.2, 6), mud));
+    // a few leaves riding the current, and a little splash where it pours into the khet
+    const leaves = [0, 0.33, 0.66].map((ph) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.03, 0.14), mat(0x6fbf4a)); l.userData.ph = ph; scene.add(l); return l; });
+    const splash = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.42, 20), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false }));
+    splash.rotation.x = -Math.PI / 2; splash.position.copy(end).setY(0.25); splash.userData.noShadow = true; scene.add(splash);
+    const speed = 1.3 / len;                                        // ~1.3 m a second, always on
+    tick.push((t, dt) => {
+      tex.offset.x -= dt * 0.6;
+      leaves.forEach((l) => {
+        const u = (t * speed + l.userData.ph) % 1, p = ch.getPointAt(u); sideAt(u, sv);
+        l.position.set(p.x + sv.x * Math.sin(t + l.userData.ph * 9) * 0.2, 0.19, p.z + sv.z * Math.sin(t + l.userData.ph * 9) * 0.2);
+        l.rotation.y = t * 0.8 + l.userData.ph * 6;
+      });
+      const k = (t * 1.4) % 1; splash.scale.setScalar(0.6 + k * 1.6); splash.material.opacity = 0.6 * (1 - k);
+    });
+  }
+
   /* --- rasta: milestones (stop 5) --- */
-  [["10th · Moregram", -36], ["12th · Rampurhat", -27], ["2023 · B.Tech", -18], ["JU · AI & DS training", -9], ["2023 · Eden Media × Mahindra", 0], ["2025–26 · SAS (OPC)", 9], ["2026 · Aflame-d-Blue", 18]].forEach(([t, dz], i) => {
+  [["10th · Moregram", -36, "দশম · মোরগ্রাম"], ["12th · Rampurhat", -27, "দ্বাদশ · রামপুরহাট"], ["2023 · B.Tech", -18, "২০২৩ · বি.টেক"], ["JU · AI & DS training", -9, "যাদবপুর · AI ও ডেটা সায়েন্স"], ["2023 · Eden Media × Mahindra", 0, "২০২৩ · Eden Media × Mahindra"], ["2025–26 · SAS (OPC)", 9, "২০২৫–২৬ · SAS (OPC)"], ["2026 · Aflame-d-Blue", 18, "২০২৬ · Aflame-d-Blue"]].forEach(([t, dz, tb], i) => {
     const p = curve.getPointAt(THREE.MathUtils.clamp(stopS[5] + dz / 400, 0, 1));
     const st = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.6, 0.6), mat(0xffffff)); st.position.set(p.x + 4, 0.8, p.z); scene.add(st);
     const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.6, 12, 1, false, 0, Math.PI), mat(0xff7a2f)); cap.rotation.z = Math.PI / 2; cap.rotation.y = Math.PI / 2; cap.position.set(p.x + 4, 1.6, p.z); scene.add(cap);
     const l = label(t, 0.55); l.position.set(p.x + 4, 2.6, p.z); scene.add(l);
-    const sx = l.scale.x, sy = l.scale.y;
+    langTag(l, { en: t, bng: tb }, 0.55);
     tick.push((tt, dt, cur) => {               // labels pop in one after another as you walk the rasta
       const k = THREE.MathUtils.clamp((cur - 4.4) * 2.2 - i * 0.18, 0, 1), e = Math.max(0.001, easeOutBack(k));
-      l.scale.set(sx * e, sy * e, 1);
+      l.scale.set(l.userData.sx * e, l.userData.sy * e, 1);
       l.position.y = 2.6 + Math.sin(tt * 1.5 + i) * 0.06;
     });
   });
@@ -985,7 +1058,7 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
 
   /* --- people of the village: Priti Mom (the "Teacher of Discipline") at the house gate, Akash Master at the
      pathshala gate, children in white uniforms playing out front, and the visitor's cycle from the house --- */
-  function person({ h = 1, skin = 0xc68a5e, top = 0xffffff, bottom = 0xffffff, hair = 0x1b1410, sari = 0, border = 0xd63a2f, bun = false, glasses = false, book = false, frock = false } = {}) {
+  function person({ h = 1, skin = 0xc68a5e, top = 0xffffff, bottom = 0xffffff, hair = 0x1b1410, sari = 0, border = 0xd63a2f, bun = false, glasses = false, book = false, frock = false, belt = false } = {}) {
     const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
     const skinM = mat(skin), topM = mat(top), botM = mat(bottom), hairM = mat(hair), shoe = mat(0x2a1a10);
     const legs = [-0.12, 0.12].map((sx) => {
@@ -1004,6 +1077,12 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     }
     const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.23, 0.64, 8), sari ? mat(sari) : topM); torso.position.y = 1.32; body.add(torso);
     if (sari) { const pal = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.8, 0.5), mat(border)); pal.position.set(0.02, 1.35, 0); pal.rotation.z = 0.55; body.add(pal); }
+    if (belt) {                                                    // shirt tucked in: a leather belt with a brass buckle, and a collar
+      const bl = new THREE.Mesh(new THREE.CylinderGeometry(0.236, 0.236, 0.075, 12), mat(0x2a1a10)); bl.position.y = 1.03; body.add(bl);
+      const bk = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.065, 0.03), mat(0xd9b44a)); bk.position.set(0, 1.03, 0.235); body.add(bk);
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.15, 0.09, 10), topM); col.position.y = 1.67; body.add(col);
+      for (const k of [0, 1, 2]) { const bt = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 4), mat(0xcfcfcf)); bt.position.set(0, 1.55 - k * 0.17, 0.215); body.add(bt); }
+    }
     const arms = [-1, 1].map((sd) => {
       const pv = new THREE.Group(); pv.position.set(sd * 0.28, 1.58, 0);
       const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.055, 0.6, 6), sari ? skinM : topM); arm.position.y = -0.3; pv.add(arm);
@@ -1021,16 +1100,6 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     g.userData = { legs, arms, body, head };
     return g;
   }
-  const langTags = [];
-  function langTag(s, names, height) { langTags.push({ s, names, height, at: "en" }); }
-  tick.push(() => {
-    const L = document.documentElement.dataset.lang || "en";
-    langTags.forEach((o) => {
-      if (o.at === L) return; o.at = L;
-      const { tex, aspect } = textCanvas(o.names[L] || o.names.en, L === "bng" && o.names.bng ? { bg: "rgba(10,20,48,.85)", font: `800 64px ${BN}` } : { bg: "rgba(10,20,48,.85)" });
-      o.s.material.map?.dispose(); o.s.material.map = tex; o.s.material.needsUpdate = true; o.s.scale.set(o.height * aspect, o.height, 1);
-    });
-  });
   function bicycle(frame = 0x2f6bff) {
     const cyc = new THREE.Group(), steel = mat(0x222831), fr = mat(frame), wheels = [];
     for (const x of [-0.85, 0.85]) {
@@ -1103,10 +1172,10 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     const arch = panel(768, 200, 5.6, 1.46, (x, w, h) => {
       x.fillStyle = "#7a1f1a"; x.fillRect(0, 0, w, h); x.strokeStyle = "#f4d35e"; x.lineWidth = 8; x.strokeRect(5, 5, w - 10, h - 10);
       x.fillStyle = "#ffe9c2"; x.textAlign = "center"; x.font = `700 70px ${BN}`; x.fillText("মাস্টারমশাইয়ের পাঠশালা", w / 2, 92);
-      x.fillStyle = "#f4d35e"; x.font = "800 42px Inter, sans-serif"; x.fillText("SCHOOLMASTER'S PATHSHALA", w / 2, 160);
+      x.fillStyle = "#f4d35e"; x.font = "800 42px Inter, sans-serif"; x.fillText("MASTERMOSAI ER PATHSHALA", w / 2, 160);
     });
     arch.mesh.position.set(GX, 3.95, GZ); g.add(arch.mesh);
-    const master = person({ h: 1.3, top: 0xf6f1e3, bottom: 0xe9e2cf, hair: 0x2a2420, glasses: true, book: true, skin: 0xb98058 });
+    const master = person({ h: 1.3, top: 0xfbfbf8, bottom: 0x16171b, hair: 0x2a2420, glasses: true, book: true, belt: true, skin: 0xb98058 });
     master.position.set(GX - 2.6, 0, GZ + 0.3); master.rotation.y = -0.45; g.add(master);
     const t1 = label("Akash Master", 0.45, { bg: "rgba(10,20,48,.85)" }); t1.position.set(GX - 2.6, 2.95, GZ + 0.3); g.add(t1);
     people.push({ p: master, stop: 4, nod: true }); langTag(t1, { en: "Akash Master", bng: "আকাশ মাস্টার" }, 0.45);
@@ -1156,17 +1225,18 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     sb.mesh.position.set(-2.2, 2.3, 3.2); sb.mesh.rotation.y = -0.4; sb.mesh.scale.setScalar(1.25); g.add(sb.mesh);
     for (const dx of [-1.8, 1.8]) { const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 2.1, 6), mat(0x6e4a2a)); lg.position.set(-2.2 + dx * Math.cos(0.4), 1.05, 3.2 + dx * Math.sin(0.4) - 0.05); g.add(lg); }
   }
-  // the visitor's cycle: parked at the house gate, then rides beside Pip for the rest of the tour
+  // the visitor's cycle: parked at the house gate; in the cycle view it rides beside Pip for the rest of the tour
   const ride = bicycle(0xd63a2f), rider = person({ h: 0.95, top: 0x3f7fd8, bottom: 0x2b2f3a, skin: 0xc68a5e });
   rider.position.set(-0.4, 0.36, 0); rider.rotation.y = Math.PI / 2; rider.userData.legs.forEach((l) => (l.rotation.x = -1.1)); rider.userData.arms.forEach((a) => (a.rotation.x = -1.1)); ride.add(rider);
   scene.add(ride);
   const parked = obj(1).add(new THREE.Vector3(-2.7, 0, 5.4)), rp = new THREE.Vector3(), rt = new THREE.Vector3();
   let rideDist = 0, lastRide = null;
   function rideCycle(s, t, cur) {
-    const k = THREE.MathUtils.smoothstep(cur, 1.05, 1.6);
-    const u = THREE.MathUtils.clamp(s - 0.009, 0.0005, 0.9995);
+    // only in the cycle view does it leave the house; in the drone view it stays parked at the gate
+    const k = mode === "cycle" || povMix > 0.02 ? THREE.MathUtils.smoothstep(cur, 1.05, 1.6) : 0;
+    const u = THREE.MathUtils.clamp(s - 0.003, 0.0005, 0.9995);       // level with Pip's head
     curve.getPointAt(u, rp); curve.getTangentAt(u, rt);
-    rp.add(tmpSide.set(-rt.z, 0, rt.x).normalize().multiplyScalar(1.7));
+    rp.add(tmpSide.set(-rt.z, 0, rt.x).normalize().multiplyScalar(-2.4));   // the far side of the road, so the stops are in view
     rp.lerpVectors(parked, rp, k);
     const heading = Math.atan2(-rt.z, rt.x);
     ride.position.copy(rp); ride.rotation.set(0, THREE.MathUtils.lerp(-0.75, heading, k), k < 0.02 ? 0.12 : 0);
@@ -1224,7 +1294,7 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
   setNight(night);
 
   /* ------------------------------------------------ scroll → tour */
-  let centers = [], leaves = [], cur = 0, target = 0, enterAt = null, lastStop = -1;
+  let centers = [], leaves = [], cur = 0, target = 0, enterAt = null, lastStop = -1, offX = 0;
   function measure() {
     const vh = window.innerHeight, rects = STOPS.map((id) => document.getElementById(id)?.getBoundingClientRect());
     centers = rects.map((r, i) => (i === 0 || !r ? vh / 2 : r.top + window.scrollY - vh * 0.25));   // arrive a little before the card
@@ -1246,25 +1316,26 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
   const view = () => (window.innerWidth >= 1000 || window.innerWidth > window.innerHeight * 1.15 ? VIEW.wide : VIEW.tall);
   function resize() {
     const w = window.innerWidth, h = window.innerHeight;
-    renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = view().fov; camera.updateProjectionMatrix(); measure();
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = view().fov; camera.clearViewOffset(); offX = 0; camera.updateProjectionMatrix(); measure();
   }
   window.addEventListener("resize", resize);
   new ResizeObserver(measure).observe(document.body);
   resize();
 
-  const NAMES = [["Swagat", "স্বাগত"], ["Ghar", "ঘর"], ["Pukur", "পুকুর"], ["Khet", "খেত"], ["Schoolmaster's Pathshala", "মাস্টারমশাইয়ের পাঠশালা"], ["Rasta", "রাস্তা"], ["Haat", "হাট"], ["Dak ghar", "ডাকঘর"]];
+  const NAMES = [["Swagat", "স্বাগত"], ["Ghar", "ঘর"], ["Pukur", "পুকুর"], ["Khet", "খেত"], ["Mastermosai er Pathshala", "মাস্টারমশাইয়ের পাঠশালা"], ["Rasta", "রাস্তা"], ["Haat", "হাট"], ["Dak ghar", "ডাকঘর"]];
   const flash = document.createElement("div"); flash.className = "stop-flash"; flash.setAttribute("aria-hidden", "true"); document.body.appendChild(flash);
   function showFlash(i) {
     if (i === 0) return;
-    const L = document.documentElement.dataset.lang || "en", local = { bn: "Mastermosai-er Pathshala", hi: "Masterji ki Pathshala" };
-    const big = L === "bng" ? NAMES[i][1] : (i === 4 && local[L]) || NAMES[i][0], small = L === "bng" ? NAMES[i][0] : NAMES[i][1];
+    const L = document.documentElement.dataset.lang || "en", local = {};
+    const big = L === "bng" ? NAMES[i][1] : (i === 4 && local[L]) || NAMES[i][0], small = L === "bng" ? NAMES[i][0] : (i === 4 && (L === "en" || L === "hi") ? "Mastermosai = School Master · " : "") + NAMES[i][1];
     flash.innerHTML = `<small>Stop ${i} / 7</small><b>${big}</b><span lang="${L === "bng" ? "en" : "bn"}">${small}</span><i></i>`;
     flash.classList.remove("go"); void flash.offsetWidth; flash.classList.add("go");
   }
   let typing = null, autoMin = 0;
-  function say(i) {
+  function say(i) { sayText(((lines && lines()) || LINES)[STOPS[i]]); }
+  function sayText(text) {
     if (!bubble) return;
-    const el = bubble.querySelector(".pip-text"), text = ((lines && lines()) || LINES)[STOPS[i]];
+    const el = bubble.querySelector(".pip-text");
     clearInterval(typing); el.textContent = "";
     if (reduced) { el.textContent = text; return; }
     bubble.classList.remove("auto-min", "pop"); clearTimeout(autoMin); void bubble.offsetWidth; bubble.classList.add("pop");
@@ -1277,6 +1348,91 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
   const clock = new THREE.Clock();
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   const camPos = new THREE.Vector3(), camTgt = new THREE.Vector3(), tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3();
+  /* ---- two ways to take the tour: the drone view (default), or riding the cycle from his house beside Pip ---- */
+  const VTXT = {
+    en: { q: "How do you want to see the village?", drone: "Drone view", droneS: "fly above, the classic tour", cycle: "Ride beside Pip", cycleS: "first person, on his cycle", hop: "Hop on! 🚲 Tring tring… I slither, you pedal. Stay beside me!", fly: "Back up in the sky! 🚁 I'll keep leading from down here." },
+    bng: { q: "গ্রামটা কীভাবে দেখবে?", drone: "ড্রোন ভিউ", droneS: "উপর থেকে, আগের মতো", cycle: "পিপের পাশে সাইকেলে", cycleS: "নিজের চোখে, সাইকেল চালিয়ে", hop: "উঠে পড়ো! 🚲 ক্রিং ক্রিং… আমি এঁকেবেঁকে চলি, তুমি প্যাডেল করো। আমার পাশে থেকো!", fly: "আবার আকাশে! 🚁 আমি নিচ থেকে পথ দেখাচ্ছি।" },
+    bn: { q: "Gram-ta kibhabe dekhbe?", drone: "Drone view", droneS: "upor theke, aager moto", cycle: "Pip-er pashe cycle-e", cycleS: "nijer chokhe, cycle chaliye", hop: "Uthe poro! 🚲 Kring kring… ami eNkebeNke choli, tumi pedal koro. Amar pashe theko!", fly: "Abar akashe! 🚁 Ami niche theke rasta dekhachhi." },
+    hi: { q: "Gaon kaise dekhna hai?", drone: "Drone view", droneS: "upar se, pehle jaisa", cycle: "Pip ke saath cycle pe", cycleS: "apni aankhon se, cycle chalate hue", hop: "Chalo baitho! 🚲 Tring tring… main reng ke chalunga, tum pedal maaro. Mere saath rehna!", fly: "Phir aasmaan mein! 🚁 Main neeche se raasta dikhata hoon." },
+  };
+  const vt = () => VTXT[document.documentElement.dataset.lang] || VTXT.en;
+  let mode = "drone", viewChosen = false;
+  try { const v = localStorage.getItem("village-view"); if (v === "cycle" || v === "drone") { mode = v; viewChosen = true; } } catch (e) { /* private mode */ }
+  const chooser = document.createElement("div"); chooser.className = "view-pick"; chooser.hidden = true; chooser.setAttribute("role", "group");
+  const viewBtn = document.createElement("button"); viewBtn.type = "button"; viewBtn.className = "view-toggle"; viewBtn.hidden = true;
+  document.body.append(chooser, viewBtn);
+  let vLang = "";
+  function drawViewUI() {
+    const x = vt(); vLang = document.documentElement.dataset.lang || "en";
+    chooser.setAttribute("aria-label", x.q);
+    chooser.innerHTML = `<b>${x.q}</b><div>` +
+      `<button type="button" data-v="drone"${mode === "drone" ? ' class="on"' : ""}><span aria-hidden="true">🚁</span><strong>${x.drone}</strong><small>${x.droneS}</small></button>` +
+      `<button type="button" data-v="cycle"${mode === "cycle" ? ' class="on"' : ""}><span aria-hidden="true">🚲</span><strong>${x.cycle}</strong><small>${x.cycleS}</small></button></div>`;
+    viewBtn.textContent = mode === "cycle" ? `🚁 ${x.drone}` : `🚲 ${x.cycle}`;
+  }
+  drawViewUI();
+  function bell() {                                            // tring tring, unless the music is switched off
+    try { if (localStorage.getItem("village-music") === "off") return; } catch (e) { /* private mode */ }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    const ctx = (bell.ctx ||= new AC()); if (ctx.state === "suspended") ctx.resume();
+    for (const d of [0, 0.17]) {
+      const t0 = ctx.currentTime + d, g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.16, t0 + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.6);
+      g.connect(ctx.destination);
+      for (const f of [2300, 2300 * 1.51, 2300 * 2.2]) { const o = ctx.createOscillator(); o.frequency.value = f; o.connect(g); o.start(t0); o.stop(t0 + 0.62); }
+    }
+  }
+  function setMode(m) {
+    viewChosen = true; chooser.hidden = true;
+    try { localStorage.setItem("village-view", m); } catch (e) { /* private mode */ }
+    if (m === mode) { drawViewUI(); return; }
+    mode = m; drawViewUI();
+    if (m === "cycle") bell();
+    sayText(m === "cycle" ? vt().hop : vt().fly);
+  }
+  chooser.addEventListener("click", (e) => { const b = e.target.closest("button[data-v]"); if (b) setMode(b.dataset.v); });
+  viewBtn.addEventListener("click", () => setMode(mode === "cycle" ? "drone" : "cycle"));
+  let povMix = 0, pickAt = -1, povInit = false;
+  const povPos = new THREE.Vector3(), povLook = new THREE.Vector3(), povAim = new THREE.Vector3(), eye = new THREE.Vector3();
+  // where the rider looks when arriving at each stop
+  const STAND = obj(1).add(new THREE.Vector3(-7, 2.6, 13));
+  const FOCUS = [obj(0), obj(1).add(new THREE.Vector3(0, 1.9, 3.5)), obj(2), obj(3), obj(4).add(new THREE.Vector3(-1.5, 2.6, 5)), obj(5), obj(6), obj(7).add(new THREE.Vector3(0, 2.4, 2))].map((v) => (v.y < 1 ? v.setY(2.2) : v));
+  function cycleView(s, t, dt) {
+    const L = document.documentElement.dataset.lang || "en"; if (L !== vLang) drawViewUI();
+    // offer the choice once you have reached the ghar (and Pip has said his line)
+    const atGhar = Math.abs(cur - 1) < 0.3;
+    if (atGhar && pickAt < 0) pickAt = t;
+    if (!atGhar && cur < 0.7) pickAt = -1;
+    if (!viewChosen && atGhar && pickAt >= 0 && t - pickAt > 2.4 && chooser.hidden && !chooser.dataset.done) { drawViewUI(); chooser.hidden = false; chooser.dataset.done = "1"; }
+    if (!chooser.hidden && cur > 1.7) chooser.hidden = true;   // rode on without choosing: stay in the drone
+    viewBtn.hidden = cur < 0.85 || !chooser.hidden || enterAt !== null;
+    const want = mode === "cycle" ? THREE.MathUtils.smoothstep(cur, 0.55, 0.95) : 0;
+    povMix += (want - povMix) * (reduced ? 1 : 1 - Math.exp(-dt * 2.2));
+    if (povMix < 0.002) { povMix = want ? povMix : 0; if (offX) { camera.clearViewOffset(); offX = 0; } return; }
+    const m = povMix * povMix * (3 - 2 * povMix), riding = THREE.MathUtils.smoothstep(cur, 1.05, 1.6);
+    ride.updateMatrixWorld(true);
+    povPos.copy(eye.set(-0.25, 2.3 + Math.sin(rideDist * 4.4) * 0.035 * riding, 0)); ride.localToWorld(povPos);
+    povPos.lerpVectors(STAND, povPos, riding);                 // at the ghar you stand by the gate, then get on the cycle
+    // look down the road while riding, and turn towards each stop as you arrive
+    curve.getPointAt(Math.min(0.9995, s + 0.035), povAim); povAim.y = 1.5;
+    const near = Math.min(FOCUS.length - 1, Math.round(cur)), w = 1 - THREE.MathUtils.smoothstep(Math.abs(cur - near), 0.12, 0.42);
+    povAim.lerp(FOCUS[near], w * 0.9);
+    // stopping at a stop: put a foot down and lean back a little, so the whole place fits in view
+    if (near > 1 || riding > 0.99) {
+      eye.copy(povPos).sub(FOCUS[near]).setY(0); const dist = eye.length();
+      const want = near === 4 ? 23 : 15;                       // the pathshala is a big place
+      if (dist < want) povPos.addScaledVector(eye.normalize(), (want - dist) * w);
+      povPos.y += (near === 4 ? 2.6 : 1.3) * w;
+    }
+    if (!povInit) { povLook.copy(povAim); povInit = true; } else povLook.lerp(povAim, reduced ? 1 : 1 - Math.exp(-dt * 3));
+    camPos.lerp(povPos, m); camTgt.lerp(povLook, m);
+    camera.position.copy(camPos); camera.lookAt(camTgt);
+    rider.visible = rider.visible && m < 0.5;                   // you are the rider now
+    // the cards sit on the left on wide screens: nudge the picture right so the stop is not hidden behind them
+    const ox = view() === VIEW.wide ? -Math.round(window.innerWidth * 0.17 * m) : 0;
+    if (ox !== offX) { offX = ox; if (ox) camera.setViewOffset(window.innerWidth, window.innerHeight, ox, 0, window.innerWidth, window.innerHeight); else camera.clearViewOffset(); }
+  }
+
   let running = true, prevS = 0;
   function frame() {
     if (!running) return;
@@ -1289,6 +1445,7 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     // camera: blend between stop viewpoints, rising a little in between for a drone-like glide
     camPos.lerpVectors(ROAD[i], ROAD[i + 1], e).add(v.cam).add(tmpA.set(0, Math.sin(e * Math.PI) * 6, 0));
     camTgt.lerpVectors(ROAD[i], ROAD[i + 1], e).add(v.look);
+    tmpA.lerpVectors(PAN[i], PAN[i + 1], e); camPos.add(tmpA); camTgt.add(tmpA);
     if (v === VIEW.wide && i === 0) camTgt.x -= 5 * (1 - e);
     if (enterAt !== null) {                                   // the swoop after the flame tap
       const k = THREE.MathUtils.clamp((t - enterAt) / 2.8, 0, 1), ek = 1 - Math.pow(1 - k, 3);
@@ -1302,6 +1459,8 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     const speed = Math.abs(s - prevS) / Math.max(dt, 0.001) / 60; prevS = s;
     pip.update(curve, s, t, speed, camera);
     rideCycle(s, t, cur);
+    cycleView(s, t, dt);
+    sunBall.position.set(camPos.x + 70, 70, camPos.z - 160);
     const hop = THREE.MathUtils.clamp((t - hopAt) / 0.6, 0, 1);                // tap → Pip jumps
     if (hop < 1) pip.head.position.y += Math.sin(hop * Math.PI) * 1.1;
     const walking = Math.abs(target - cur) > 0.03 && enterAt === null;
