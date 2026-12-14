@@ -61,7 +61,7 @@ export const PICK = {
 
 export const PIP = {
   bn: {
-    gate: "Nomoskar! 🙏 Ami Pip, Diptanil-er Python. Bari-te atithi esheche, tai aaj ami tomar guide. Scroll koro, amar pichhe esho!",
+    gate: "Nomoskar! 🙏 Ami Pip, Diptanil-er Python. Oor gola theke neme gate-e tomar jonno opekkha korchilam. Cholo, gram ghurai! Scroll koro, amar pichhe esho!",
     ghar: "Eta oor ghar. Deyal gulo oor porashona, ek ek ta int: Moregram High School, Rampurhat High School, tarpor B.Tech CSE, CGPA 8.73. Signboard gulo? Oi to o: leader, bipode thanda matha, ar khub porishromi. 💪",
     pond: "Amar pukur! 🪷 Ekhane ami oor khomota pahara di. Shobar age Python, shob shomoy. 🐍",
     khet: "Onyo khet-e dhaan hoy, oor khet-e project! Kon-ta tomar jonno? Card-e bolo tumi ki byabsha koro, ami thik fosol-ta dekhiye debo. 🌾",
@@ -71,7 +71,7 @@ export const PIP = {
     dak: "Shesh stop, dak ghar. 📮 Tomar byabshar jonno erokom kichu chai? Oke ekta chithi pathao!",
   },
   hi: {
-    gate: "Namaste! 🙏 Main Pip hoon, Diptanil ka Python. Ghar pe mehmaan aaye hain, toh aaj main aapka guide hoon. Scroll karo, mere peeche aao!",
+    gate: "Namaste! 🙏 Main Pip hoon, Diptanil ka Python. Uske gale se utar ke gate pe aapka intezaar kar raha tha. Chalo, gaon ghumata hoon! Scroll karo, mere peeche aao!",
     ghar: "Yeh uska ghar hai. Deewarein uski padhai hain, eent dar eent: Moregram High School, Rampurhat High School, phir B.Tech CSE, CGPA 8.73. Signboards? Wahi hai woh: leader, mushkil mein shaant dimaag, aur bahut mehnati. 💪",
     pond: "Mera talaab! 🪷 Yahan main uski capabilities ki pehredaari karta hoon. Sabse pehle Python, hamesha. 🐍",
     khet: "Doosre kheton mein dhaan, iske khet mein project! Aapke liye kaunsa? Card mein batao aap kya chalate ho, main sahi fasal dikha dunga. 🌾",

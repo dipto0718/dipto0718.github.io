@@ -199,7 +199,11 @@ function renderPathsala(s) {
 /* ---------------- contact ---------------- */
 function renderContact() {
   const links = [];
-  if (SITE.email) links.push(`<a class="btn primary" href="mailto:${esc(SITE.email)}">✉️ Email me</a>`);
+  if (SITE.email) {
+    const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(SITE.email)}&su=${encodeURIComponent("Hello Diptanil (from your village)")}`;
+    links.push(`<a class="btn primary" href="${gmail}" target="_blank" rel="noopener">✉️ Gmail me</a>`,
+      `<a class="btn ghost" href="mailto:${esc(SITE.email)}">📮 ${esc(SITE.email)}</a>`);
+  }
   if (SITE.whatsapp) links.push(`<a class="btn primary" href="https://wa.me/${esc(SITE.whatsapp)}" target="_blank" rel="noopener">💬 WhatsApp</a>`);
   if (SITE.linkedin) links.push(`<a class="btn ghost" href="${esc(SITE.linkedin)}" target="_blank" rel="noopener">in · LinkedIn</a>`);
   if (SITE.github_user) links.push(`<a class="btn ghost" href="https://github.com/${esc(SITE.github_user)}" target="_blank" rel="noopener">⌥ GitHub</a>`);
@@ -396,13 +400,39 @@ function intro() {
   box.addEventListener("keydown", (e) => { if (["Enter", " ", "Escape"].includes(e.key)) { e.preventDefault(); enter(); } });
 }
 
+/* a soft "sssss": filtered noise with a little flutter */
+function hiss() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    const ctx = music.ctx || (hiss.ctx ||= new AC()); if (ctx.state === "suspended") ctx.resume();
+    const t = ctx.currentTime, len = Math.floor(ctx.sampleRate * 1.3), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 3200;
+    const bp = ctx.createBiquadFilter(); bp.type = "peaking"; bp.frequency.value = 6500; bp.gain.value = 6;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.16, t + 0.12); g.gain.setValueAtTime(0.16, t + 0.7); g.gain.exponentialRampToValueAtTime(0.001, t + 1.25);
+    const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 9; lg.gain.value = 0.04; lfo.connect(lg).connect(g.gain);
+    src.connect(hp).connect(bp).connect(g).connect(ctx.destination);
+    src.start(t); lfo.start(t); src.stop(t + 1.3); lfo.stop(t + 1.3);
+  } catch (e) { /* no sound, no problem */ }
+}
+
 /* ---------------- reveal: my photo, two words, then the village ---------------- */
 function reveal(root) {
   const rv = $("#reveal");
   let stage = 0, lastAt = 0;
   const leave = () => {
-    if (stage === 3) return; stage = 3;
-    dispatchEvent(new Event("village:enter"));   // the 3D camera swoops in while the curtain lifts
+    if (stage === 3) return;
+    const fromPip = stage === 2; stage = 3;
+    if (rv && fromPip && !reduced) {                 // Pip slides down off my neck, then a flash
+      rv.classList.add("pip-down");
+      setTimeout(() => rv.classList.add("flash"), 520);
+      setTimeout(open, 760);
+    } else open();
+  };
+  const open = () => {
+    dispatchEvent(new Event("village:enter"));   // the 3D camera swoops in; Pip is waiting at the gate
     root.classList.remove("intro-on"); onScroll();
     if (rv) { rv.classList.add("leave"); setTimeout(() => rv.remove(), 650); }   // the photo fades, the gate says স্বাগতম
     const guide = $("#scroll-guide");               // then a 1.5 s "scroll this way" hint
@@ -413,7 +443,10 @@ function reveal(root) {
     }, 450);
   };
   if (!rv) return leave();
-  const go = (n) => { stage = n; lastAt = performance.now(); rv.classList.toggle("s1", n === 1); rv.classList.toggle("s2", n === 2); };
+  const go = (n) => {
+    stage = n; lastAt = performance.now(); rv.classList.toggle("s1", n === 1); rv.classList.toggle("s2", n === 2);
+    if (n === 2 && musicPref() !== "off") setTimeout(hiss, 750);   // Pip arrives with a hiss
+  };
   const next = () => {
     if (performance.now() - lastAt < 650) return;  // one tap, one step
     if (stage === 1) go(2); else if (stage === 2) leave();

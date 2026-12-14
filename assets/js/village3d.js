@@ -22,7 +22,7 @@ const VIEW = {
   wide: { cam: new THREE.Vector3(-5, 5.5, 13), look: new THREE.Vector3(-0.5, 2.4, -4), fov: 52 },
   tall: { cam: new THREE.Vector3(3, 8, 25), look: new THREE.Vector3(5, 0.5, -6), fov: 64 },
 };const LINES = {
-  gate: "Namaste! 🙏 I'm Pip, Diptanil's Python. Someone came to his house, so I'm your guide today. Scroll and follow me!",
+  gate: "Namaste! 🙏 I'm Pip, Diptanil's Python. I slid off his neck to wait for you at the gate. Come, let me show you the village! Scroll and follow me!",
   ghar: "This is his ghar. The walls are his education, brick by brick: Moregram High School, Rampurhat High School, then B.Tech CSE with CGPA 8.73. The signboards? That's him: a leader, calm in a crisis, and very hard-working. 💪",
   pond: "My pukur! 🪷 I guard his capabilities here. Python first, always. 🐍",
   khet: "Other fields grow rice, his grow projects! Which one is yours? Tell me what you run in the card and I'll point at the right crop. 🌾",

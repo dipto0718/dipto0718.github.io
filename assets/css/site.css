@@ -594,9 +594,36 @@ main{overflow-x:clip}
 #reveal.s1 .w1{opacity:1;transform:none}
 #reveal.s2 .w1{opacity:0;transform:translateY(-40px) scale(1.04);letter-spacing:.12em;filter:blur(8px)}
 #reveal.s2 .w2{opacity:1;transform:none;transition-delay:.15s}
-.rv-me{position:relative;height:min(80vh,112vw);width:auto;max-width:98vw;object-fit:contain;object-position:50% 100%;display:block;
-  filter:drop-shadow(0 -6px 30px rgba(0,0,0,.35));opacity:0;transform:translateY(40px);transition:opacity 1s ease .2s,transform 1.2s cubic-bezier(.2,.8,.2,1) .2s}
-#reveal.on .rv-me{opacity:1;transform:none}
+.rv-fig{position:absolute;left:50%;bottom:0;margin:0;height:min(80vh,112vw);aspect-ratio:760/856;opacity:0;transform:translate(-50%,40px);
+  transition:opacity .9s ease,transform 1.1s cubic-bezier(.2,.8,.2,1)}
+.rv-fig img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 -6px 30px rgba(0,0,0,.35))}
+#reveal.s1 .f1{opacity:1;transform:translate(-50%,0)}
+#reveal.s2 .f1{opacity:0;transform:translate(-50%,0) scale(.98)}
+#reveal.s2 .f2{opacity:1;transform:translate(-50%,0)}
+/* Pip coils around my neck like Mahadev's serpent */
+.rv-pip{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.rv-pip .pd{fill:none;stroke:#fff;stroke-width:44;stroke-linecap:round;stroke-dasharray:1 1;stroke-dashoffset:1}
+.nk-body{fill:none;stroke:var(--py-blue);stroke-width:28;stroke-linecap:round}
+.nk-tail{fill:none;stroke:var(--py-blue);stroke-width:14;stroke-linecap:round}
+.nk-spots{fill:none;stroke:var(--py-yellow);stroke-width:8;stroke-linecap:round;stroke-dasharray:2 24}
+.pip-coil{filter:drop-shadow(0 4px 3px rgba(0,0,0,.35))}
+.pip-head{transform-box:fill-box;transform-origin:50% 70%;transform:scale(0) rotate(-20deg);filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
+#reveal.s2 .pd0{animation:pipDraw .35s ease-out .5s forwards}
+#reveal.s2 .pd1{animation:pipDraw 1s cubic-bezier(.4,0,.2,1) .8s forwards}
+#reveal.s2 .pip-head{animation:pipPop .45s cubic-bezier(.3,1.6,.5,1) 1.7s forwards}
+@keyframes pipDraw{to{stroke-dashoffset:0}}
+@keyframes pipPop{to{transform:scale(1) rotate(0)}}
+/* last tap: Pip slides down off my neck, a flash, and he is waiting at the gate */
+#reveal.pip-down .rv-pip{transform:translateY(70%);opacity:0;transition:transform .6s cubic-bezier(.5,0,.75,0),opacity .6s ease .15s}
+#reveal::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 50% 60%,#fff 0,#fff8e2 45%,#ffd27a 100%)}
+#reveal.flash::after{animation:rvFlash .7s ease forwards}
+@keyframes rvFlash{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+/* CREATOR: bigger, yellow outline, glowing */
+.rv-word.w2{font-size:min(16vw,30vh);background:none;color:rgba(255,206,74,.1);-webkit-text-stroke:2.5px #ffd24a;
+  filter:drop-shadow(0 0 6px rgba(255,205,70,.95)) drop-shadow(0 0 26px rgba(255,170,40,.65))}
+#reveal.s2 .w2{animation:creatorGlow 2s ease-in-out .9s infinite}
+@keyframes creatorGlow{50%{filter:drop-shadow(0 0 10px rgba(255,220,90,1)) drop-shadow(0 0 40px rgba(255,170,40,.85))}}
 .rv-foot{position:absolute;left:0;right:0;bottom:0;padding:60px 20px 22px;text-align:center;
   background:linear-gradient(rgba(21,19,18,0),rgba(21,19,18,.9) 60%)}
 .rv-name{margin:0;font:700 clamp(1.05rem,2.6vw,1.4rem) var(--f-head);color:#f6ede3;letter-spacing:.01em}
@@ -605,7 +632,8 @@ main{overflow-x:clip}
 .rv-tap{margin:6px 0 0;font:600 .8rem var(--f-mono);letter-spacing:.1em;color:#cdb8a6;animation:hint 1.6s ease-in-out infinite;display:none}
 #reveal.s1 .t1,#reveal.s2 .t2{display:block}
 @media (prefers-reduced-motion:reduce){
-  .rv-word,.rv-me{transition:opacity .4s}
+  .rv-word,.rv-fig{transition:opacity .4s}
+  .rv-pip .pd{stroke-dashoffset:0}#reveal.s2 .pip-head{animation:none;transform:none}#reveal.s2 .w2{animation:none}
   .sg-arrows i{animation:none}
 }
 
@@ -696,7 +724,9 @@ main{overflow-x:clip}
 }
 @media (prefers-reduced-motion:reduce){.pt-el{transition:none}.pt-el[data-n="1"]{animation:none}}
 @media (max-aspect-ratio:3/4){  /* tall phones: a bigger portrait, shoulders may crop at the sides */
-  .rv-me{height:66vh;width:100vw;max-width:none;object-fit:cover;object-position:50% 0}
+  .rv-fig{height:66vh}
+  .rv-fig.f2{left:44%}
+  .rv-word.w2{font-size:15.5vw}
   .rv-words{bottom:calc(66vh * .93)}
   .rv-word{font-size:14vw}
 }
