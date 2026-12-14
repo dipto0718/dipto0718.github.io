@@ -23,10 +23,10 @@ const VIEW = {
   tall: { cam: new THREE.Vector3(3, 8, 25), look: new THREE.Vector3(5, 0.5, -6), fov: 64 },
 };const LINES = {
   gate: "Here we are, the village gate! 🚪 I slid off his neck and got here first. Scroll, the first stop is his ghar. Follow me!",
-  ghar: "This is his ghar. Priti Mom is at the gate to welcome you; you'll meet her again at the pathsala, where she's the warden, Priti Ma'am! Here, take the cycle from his home 🚲, we'll ride through the village! The walls are his education, brick by brick: Moregram High School, Rampurhat High School, then B.Tech CSE with CGPA 8.73. 💪",
+  ghar: "This is his ghar. Meet Priti Mom at the gate, the “Teacher of Discipline” of this house! 📏 Here, take the cycle from his home 🚲, we'll ride through the village! The walls are his education, brick by brick: Moregram High School, Rampurhat High School, then B.Tech CSE with CGPA 8.73. 💪",
   pond: "My pukur! 🪷 I guard his capabilities here. Python first, always. 🐍",
   khet: "Other fields grow rice, his grow projects! Which one is yours? Tell me what you run in the card and I'll point at the right crop. 🌾",
-  pathsala: "Mastermosai-er Pathshala! Akash Master is at the gate, and look, Priti Mom is here again, now as the warden, Priti Ma'am. Told you! The little ones in white uniforms are running about out front. Shh, ride slowly!",
+  pathsala: "The Schoolmaster's Pathshala! Akash Master is waiting at the gate with his book. The little ones in white uniforms are running about out front. Shh, ride slowly!",
   rasta: "The road so far. Every milestone stone is a step of his journey.",
   haat: "The village haat! Every stall is a website he built for a real business.",
   dak: "Last stop, the dak ghar. 📮 Address: Vill + P.O. Moregram, Murshidabad, PIN 742226. Want one of these for your business? Tap the post box and write to him!",
@@ -697,10 +697,10 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     const nb = panel(1024, 200, 7.4, 1.45, (x, w, h) => {
       x.fillStyle = "#7a1f1a"; x.fillRect(0, 0, w, h); x.strokeStyle = "#f4d35e"; x.lineWidth = 10; x.strokeRect(8, 8, w - 16, h - 16);
       x.fillStyle = "#ffe9c2"; x.textAlign = "center"; x.font = `700 84px ${BN}`; x.fillText("মাস্টারমশাইয়ের পাঠশালা", w / 2, 104);
-      x.font = "600 38px Inter, sans-serif"; x.fillStyle = "#f4d35e"; x.fillText("MASTERMOSAI-ER PATHSHALA", w / 2, 168);
+      x.font = "600 38px Inter, sans-serif"; x.fillStyle = "#f4d35e"; x.fillText("SCHOOLMASTER'S PATHSHALA", w / 2, 168);
     });
     nb.mesh.position.set(0, 4.95, 3.62); nb.mesh.rotation.x = -0.05; g.add(nb.mesh);
-    const staff = label("Principal: Akash Master  ·  Warden: Priti Ma'am", 0.6, { bg: "rgba(10,20,48,.85)" }); staff.position.set(0, 8.3, -0.7); g.add(staff);
+    const staff = label("Principal: Akash Master", 0.6, { bg: "rgba(10,20,48,.85)" }); staff.position.set(0, 8.3, -0.7); g.add(staff);
     // bell on a little frame, swings when you arrive
     const bf = new THREE.Group();
     for (const x of [-0.7, 0.7]) { const pp = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 2.6, 6), mat(0x6e4a2a)); pp.position.set(x, 1.3, 0); bf.add(pp); }
@@ -983,8 +983,8 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
   const fireflies = new THREE.Points(ffGeo, new THREE.PointsMaterial({ color: 0xe8ff8a, size: 0.9, map: glowTex, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }));
   scene.add(fireflies);
 
-  /* --- people of the village: Priti Mom at the house gate, Akash Master and Priti Ma'am (warden) at the
-     pathsala gate, children in white uniforms playing out front, and the visitor's cycle from the house --- */
+  /* --- people of the village: Priti Mom (the "Teacher of Discipline") at the house gate, Akash Master at the
+     pathshala gate, children in white uniforms playing out front, and the visitor's cycle from the house --- */
   function person({ h = 1, skin = 0xc68a5e, top = 0xffffff, bottom = 0xffffff, hair = 0x1b1410, sari = 0, border = 0xd63a2f, bun = false, glasses = false, book = false, frock = false } = {}) {
     const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
     const skinM = mat(skin), topM = mat(top), botM = mat(bottom), hairM = mat(hair), shoe = mat(0x2a1a10);
@@ -1021,6 +1021,16 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     g.userData = { legs, arms, body, head };
     return g;
   }
+  const langTags = [];
+  function langTag(s, names, height) { langTags.push({ s, names, height, at: "en" }); }
+  tick.push(() => {
+    const L = document.documentElement.dataset.lang || "en";
+    langTags.forEach((o) => {
+      if (o.at === L) return; o.at = L;
+      const { tex, aspect } = textCanvas(o.names[L] || o.names.en, L === "bng" && o.names.bng ? { bg: "rgba(10,20,48,.85)", font: `800 64px ${BN}` } : { bg: "rgba(10,20,48,.85)" });
+      o.s.material.map?.dispose(); o.s.material.map = tex; o.s.material.needsUpdate = true; o.s.scale.set(o.height * aspect, o.height, 1);
+    });
+  });
   function bicycle(frame = 0x2f6bff) {
     const cyc = new THREE.Group(), steel = mat(0x222831), fr = mat(frame), wheels = [];
     for (const x of [-0.85, 0.85]) {
@@ -1045,9 +1055,44 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3.4, 7), bam); bar.rotation.z = Math.PI / 2; bar.position.set(0, 2.45, 5.2); g.add(bar);
     const mom = person({ h: 1.25, sari: 0x1f8a70, border: 0xd63a2f, bun: true, skin: 0xc48a60 }); mom.position.set(2.4, 0, 5.4); mom.rotation.y = -0.55; g.add(mom);
     const tag = label("Priti Mom", 0.5, { bg: "rgba(10,20,48,.85)" }); tag.position.set(2.4, 3.05, 5.4); g.add(tag);
+    langTag(tag, { en: "Priti Mom", bng: "প্রীতি মা" }, 0.5);
+    const ruler = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.78, 0.11), mat(0xe2b85a)); ruler.position.set(0, -0.98, 0.02); mom.userData.arms[1].add(ruler);
     people.push({ p: mom, stop: 1, wave: true });
+    // her title gets stamped above her when you arrive, holds for a while, then fades (and comes back if you linger)
+    const stamp = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false, opacity: 0 }));
+    stamp.position.set(2.4, 3.95, 5.4); stamp.visible = false; g.add(stamp);
+    let stampLang = "", sw = 1, sh = 0.3, shownAt = -1, inside = false;
+    const drawStamp = (L) => {
+      const text = L === "bng" ? "“শৃঙ্খলার শিক্ষিকা”" : "“Teacher of Discipline”";
+      const c = document.createElement("canvas"), x = c.getContext("2d"), font = L === "bng" ? `700 70px ${BN}` : "italic 700 68px Georgia, 'Times New Roman', serif";
+      x.font = font; const tw = Math.ceil(x.measureText(text).width);
+      c.width = tw + 190; c.height = 150;
+      x.fillStyle = "#fff6dc"; x.beginPath(); x.roundRect(6, 6, c.width - 12, c.height - 12, 22); x.fill();
+      x.lineWidth = 9; x.strokeStyle = "#c62f25"; x.stroke();
+      x.setLineDash([10, 8]); x.lineWidth = 3; x.strokeStyle = "#e0a93a"; x.beginPath(); x.roundRect(20, 20, c.width - 40, c.height - 40, 14); x.stroke(); x.setLineDash([]);
+      x.font = "64px 'Segoe UI Emoji', 'Apple Color Emoji', sans-serif"; x.textBaseline = "middle"; x.fillText("📏", 34, c.height / 2 + 4);
+      x.font = font; x.fillStyle = "#7a1f1a"; x.textAlign = "center"; x.fillText(text, (c.width + 80) / 2, c.height / 2 + 4);
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+      stamp.material.map?.dispose(); stamp.material.map = tex; stamp.material.needsUpdate = true;
+      sh = 0.82; sw = sh * (c.width / c.height);
+    };
+    tick.push((t, dt, cur) => {
+      const L = document.documentElement.dataset.lang || "en";
+      if (L !== stampLang) { stampLang = L; drawStamp(L); }
+      const d = Math.abs(cur - 1);
+      if (d < 0.25 && (!inside || t - shownAt > 30)) { inside = true; shownAt = t; }
+      if (d > 0.7) inside = false;
+      const e = shownAt < 0 ? 99 : t - shownAt - 0.9;          // a beat after you stop, then: thud
+      let sc = 0, op = 0, rot = -0.05;
+      if (e >= 0 && e < 0.4) { const k = e / 0.4, q = 1 - (1 - k) ** 3; sc = 1.9 - 0.9 * q; op = Math.min(1, k * 2.5); rot = -0.05 + (1 - q) * 0.3; }
+      else if (e >= 0.4 && e < 8.5) { sc = 1 + Math.sin((e - 0.4) * 2) * 0.02 + Math.max(0, 0.06 - (e - 0.4) * 0.3) * Math.sin((e - 0.4) * 40); op = 1; }
+      else if (e >= 8.5 && e < 9.3) { const k = (e - 8.5) / 0.8; sc = 1 - k * 0.25; op = 1 - k; stamp.position.y = 3.95 + k * 0.4; }
+      if (e < 8.5) stamp.position.y = 3.95;
+      stamp.visible = op > 0.01; stamp.material.opacity = op; stamp.material.rotation = rot;
+      stamp.scale.set(sw * sc, sh * sc, 1);
+    });
   }
-  // the pathsala gate: Akash Master and the warden, Priti Ma'am; children in white playing in the yard
+  // the pathshala gate: Akash Master with his book; children in white playing in the yard
   { const o = obj(4), g = new THREE.Group(); g.position.copy(o); scene.add(g);
     const brick = mat(0xb4643a), lime = mat(0xf3ead2);
     const GX = -1.3, GZ = 8.2;                        // the gate, in front of the yard
@@ -1058,16 +1103,13 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     const arch = panel(768, 200, 5.6, 1.46, (x, w, h) => {
       x.fillStyle = "#7a1f1a"; x.fillRect(0, 0, w, h); x.strokeStyle = "#f4d35e"; x.lineWidth = 8; x.strokeRect(5, 5, w - 10, h - 10);
       x.fillStyle = "#ffe9c2"; x.textAlign = "center"; x.font = `700 70px ${BN}`; x.fillText("মাস্টারমশাইয়ের পাঠশালা", w / 2, 92);
-      x.fillStyle = "#f4d35e"; x.font = "800 42px Inter, sans-serif"; x.fillText("MASTERMOSAI-ER PATHSHALA", w / 2, 160);
+      x.fillStyle = "#f4d35e"; x.font = "800 42px Inter, sans-serif"; x.fillText("SCHOOLMASTER'S PATHSHALA", w / 2, 160);
     });
     arch.mesh.position.set(GX, 3.95, GZ); g.add(arch.mesh);
     const master = person({ h: 1.3, top: 0xf6f1e3, bottom: 0xe9e2cf, hair: 0x2a2420, glasses: true, book: true, skin: 0xb98058 });
     master.position.set(GX - 2.6, 0, GZ + 0.3); master.rotation.y = -0.45; g.add(master);
-    const warden = person({ h: 1.25, sari: 0x1f8a70, border: 0xd63a2f, bun: true, skin: 0xc48a60 });
-    warden.position.set(GX + 1.2, 0, GZ + 0.7); warden.rotation.y = -0.6; g.add(warden);
     const t1 = label("Akash Master", 0.45, { bg: "rgba(10,20,48,.85)" }); t1.position.set(GX - 2.6, 2.95, GZ + 0.3); g.add(t1);
-    const t2 = label("Priti Ma'am · Warden", 0.45, { bg: "rgba(10,20,48,.85)" }); t2.position.set(GX + 1.2, 2.88, GZ + 0.7); g.add(t2);
-    people.push({ p: master, stop: 4, nod: true }, { p: warden, stop: 4, wave: true });
+    people.push({ p: master, stop: 4, nod: true }); langTag(t1, { en: "Akash Master", bng: "আকাশ মাস্টার" }, 0.45);
     const kids = [];
     const KID_SKIN = [0xc68a5e, 0xb07a52, 0xd29a6c, 0xa86f48, 0xc48a60, 0xbd8458, 0xd6a070, 0xb57c50];
     for (let k = 0; k < 8; k++) {
@@ -1210,11 +1252,13 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
   new ResizeObserver(measure).observe(document.body);
   resize();
 
-  const NAMES = [["Swagat", "স্বাগত"], ["Ghar", "ঘর"], ["Pukur", "পুকুর"], ["Khet", "খেত"], ["Mastermosai-er Pathshala", "মাস্টারমশাইয়ের পাঠশালা"], ["Rasta", "রাস্তা"], ["Haat", "হাট"], ["Dak ghar", "ডাকঘর"]];
+  const NAMES = [["Swagat", "স্বাগত"], ["Ghar", "ঘর"], ["Pukur", "পুকুর"], ["Khet", "খেত"], ["Schoolmaster's Pathshala", "মাস্টারমশাইয়ের পাঠশালা"], ["Rasta", "রাস্তা"], ["Haat", "হাট"], ["Dak ghar", "ডাকঘর"]];
   const flash = document.createElement("div"); flash.className = "stop-flash"; flash.setAttribute("aria-hidden", "true"); document.body.appendChild(flash);
   function showFlash(i) {
     if (i === 0) return;
-    flash.innerHTML = `<small>Stop ${i} / 7</small><b>${NAMES[i][0]}</b><span lang="bn">${NAMES[i][1]}</span><i></i>`;
+    const L = document.documentElement.dataset.lang || "en", local = { bn: "Mastermosai-er Pathshala", hi: "Masterji ki Pathshala" };
+    const big = L === "bng" ? NAMES[i][1] : (i === 4 && local[L]) || NAMES[i][0], small = L === "bng" ? NAMES[i][0] : NAMES[i][1];
+    flash.innerHTML = `<small>Stop ${i} / 7</small><b>${big}</b><span lang="${L === "bng" ? "en" : "bn"}">${small}</span><i></i>`;
     flash.classList.remove("go"); void flash.offsetWidth; flash.classList.add("go");
   }
   let typing = null, autoMin = 0;
