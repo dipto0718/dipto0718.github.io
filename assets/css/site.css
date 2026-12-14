@@ -607,7 +607,12 @@ main{overflow-x:clip}
 .pc-belly{fill:#2a5f9a;opacity:.55}
 .pc-shine{fill:#9cc6f2;opacity:.45}
 .pc-spot{fill:var(--py-yellow);stroke:#c99a12;stroke-width:.8}
-.pip-live{filter:drop-shadow(0 5px 4px rgba(0,0,0,.32))}
+.pip-live,.pip-front{filter:drop-shadow(0 6px 5px rgba(0,0,0,.34))}
+.hood-out{fill:#2b64a3;stroke:#1d4a78;stroke-width:3}
+.hood-in{fill:#4d8fd6}
+.hood-mark{fill:none;stroke:var(--py-yellow);stroke-width:5;stroke-linecap:round}
+.pip-hood{transform-box:fill-box;transform-origin:50% 85%;animation:pipHood 3.2s ease-in-out infinite}
+@keyframes pipHood{50%{transform:scaleX(1.07) scaleY(1.02)}}
 .pip-head{filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
 .pip-tongue{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);animation:pipTongue 2.6s ease-in-out 2.2s infinite}
 .pip-eyes{transform-box:fill-box;transform-origin:50% 50%;animation:pipBlink 4.2s ease-in-out 3s infinite}
@@ -634,7 +639,7 @@ main{overflow-x:clip}
 #reveal.s1 .t1,#reveal.s2 .t2{display:block}
 @media (prefers-reduced-motion:reduce){
   .rv-word,.rv-fig{transition:opacity .4s}
-  .pip-tongue,.pip-eyes{animation:none}#reveal.s2 .w2{animation:none}
+  .pip-tongue,.pip-eyes,.pip-hood{animation:none}#reveal.s2 .w2{animation:none}
   .sg-arrows i{animation:none}
 }
 

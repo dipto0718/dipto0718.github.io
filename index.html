@@ -52,10 +52,16 @@ if(!location.hash)document.documentElement.classList.add("intro-on");</script>
   <figure class="rv-fig f1"><img src="assets/img/me-photo.webp" alt="Diptanil Chakraborty" width="720" height="821" decoding="async"></figure>
   <figure class="rv-fig f2"><img src="assets/img/me-creator.webp" alt="Diptanil Chakraborty with Pip the python around his neck" width="760" height="856" decoding="async">
     <svg class="rv-pip" viewBox="0 0 760 856" aria-hidden="true">
-      <defs><clipPath id="neck-clip"><polygon points="348,290 358,380 372,450 386,488 404,518 425,547 452,520 480,496 506,478 530,455 552,420 572,370 584,290"/></clipPath></defs>
+      <defs><clipPath id="neck-clip"><polygon points="348,290 358,380 372,450 386,488 404,518 425,547 452,520 480,496 506,478 530,455 552,420 572,370 584,290"/></clipPath>
+        <clipPath id="beard-clip"><polygon points="350,290 362,395 380,425 400,442 425,458 450,466 485,470 505,462 522,450 540,432 556,410 572,370 584,290"/></clipPath></defs>
       <g class="pip-fall"><g class="pip-live"></g></g>
       <image class="pip-occ" href="assets/img/me-creator.webp" x="0" y="0" width="760" height="856" clip-path="url(#neck-clip)"/>
+      <g class="pip-fall"><g class="pip-front"></g></g>
+      <image class="pip-occ" href="assets/img/me-creator.webp" x="0" y="0" width="760" height="856" clip-path="url(#beard-clip)"/>
       <g class="pip-fall"><g class="pip-head" opacity="0">
+        <g class="pip-hood"><path class="hood-out" d="M0-30C28-32 56-12 60 14C63 36 42 52 22 62C14 66 12 76 12 90L-12 90C-12 76-14 66-22 62C-42 52-63 36-60 14C-56-12-28-32 0-30Z"/>
+          <path class="hood-in" d="M0-10C22-10 44 4 44 21C44 37 30 48 14 54C8 57 7 66 7 80L-7 80C-7 66-8 57-14 54C-30 48-44 37-44 21C-44 4-22-10 0-10Z"/>
+          <path class="hood-mark" d="M-15 34Q-8 45 0 38Q8 45 15 34"/></g>
         <ellipse rx="36" ry="27" class="sn-skin"/>
         <ellipse cx="0" cy="10" rx="24" ry="12" class="sn-belly-fill"/>
         <g class="pip-eyes"><circle cx="-12" cy="-8" r="10" fill="#fff"/><circle cx="13" cy="-8" r="10" fill="#fff"/>
