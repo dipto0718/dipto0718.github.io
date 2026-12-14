@@ -1372,8 +1372,8 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     let side = -2.4;
     if (atStop > 0) {
       const d = tmpFoc.copy(FOCUS[ns]).sub(rp).dot(tmpSide), want = (ROOM[ns] || 13) - 3;   // d: how far the place is to the side
-      // the pukur: pull over on the pond's own side of the road, past Pip, so Pip (on the road) is never between you and the water
-      const away = ns === 2 ? Math.sign(d || 1) * 3.2 : -Math.sign(d || 1) * Math.min(LAT[ns] || 8, Math.max(2.4, want - Math.abs(d)));
+      // the pukur and the khet: pull over on their own side of the road, past Pip, so Pip (on the road) is never between you and them
+      const away = ns === 2 || ns === 3 ? Math.sign(d || 1) * 3.2 : -Math.sign(d || 1) * Math.min(LAT[ns] || 8, Math.max(2.4, want - Math.abs(d)));
       side = THREE.MathUtils.lerp(side, away, atStop);
     }
     rp.addScaledVector(tmpSide, side);
@@ -1397,8 +1397,8 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     rider.userData.legs[0].rotation.x = -1.1 + Math.sin(pedal) * 0.45; rider.userData.legs[1].rotation.x = -1.1 - Math.sin(pedal) * 0.45;
   }
   const tmpSide = new THREE.Vector3(), tmpFoc = new THREE.Vector3();
-  const ROOM = [0, 0, 0, 16, 22, 12, 14, 17];        // how far back you stop from each place, so all of it fits in your eyes
-  const LAT = [0, 0, 8, 8, 8, 8, 8, 8], AHEAD = [0, 0, 7, 5, 5, 5, 5, 5];
+  const ROOM = [0, 0, 0, 17, 22, 12, 14, 17];        // how far back you stop from each place, so all of it fits in your eyes
+  const LAT = [0, 0, 8, 8, 8, 8, 8, 8], AHEAD = [0, 0, 7, 7, 5, 5, 5, 5];
 
   const pip = new Pip(scene);
   const codeCanvas = document.createElement("canvas"), codeCtx = codeCanvas.getContext("2d");
@@ -1694,7 +1694,7 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
 
   return {
     setNight,
-    enter() { enterAt = clock.elapsedTime; say(0); },
+    enter() { enterAt = clock.elapsedTime; say(Math.max(0, lastStop)); },   // scrolled ahead already? greet with that stop's line
     resay() { say(Math.max(0, lastStop)); },
     setCrops(projects) {                       // keep the 3D field in step with data/projects.json
       const rows = ["1", "4", "2", "3"].map((r) => projects.filter((p) => String(p.row) === r).map((p) => [p.id, p.emoji]));
