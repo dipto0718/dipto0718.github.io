@@ -6,6 +6,7 @@ import { VillageMusic } from "./music.js";
 import { startFireflies } from "./fireflies.js";
 import { PIP, PICK, getLang, applyLang } from "./i18n.js";
 import { renderTable } from "./ptable.js";
+import { startPipCoil } from "./pipcoil.js";
 
 let PROJECTS = [];
 
@@ -421,7 +422,7 @@ function hiss() {
 /* ---------------- reveal: my photo, two words, then the village ---------------- */
 function reveal(root) {
   const rv = $("#reveal");
-  let stage = 0, lastAt = 0;
+  let stage = 0, lastAt = 0, coil = null;
   const leave = () => {
     if (stage === 3) return;
     const fromPip = stage === 2; stage = 3;
@@ -434,7 +435,7 @@ function reveal(root) {
   const open = () => {
     dispatchEvent(new Event("village:enter"));   // the 3D camera swoops in; Pip is waiting at the gate
     root.classList.remove("intro-on"); onScroll();
-    if (rv) { rv.classList.add("leave"); setTimeout(() => rv.remove(), 650); }   // the photo fades, the gate says স্বাগতম
+    if (rv) { rv.classList.add("leave"); setTimeout(() => { coil?.stop(); rv.remove(); }, 650); }   // the photo fades, the gate says স্বাগতম
     const guide = $("#scroll-guide");               // then a 1.5 s "scroll this way" hint
     if (!guide) return;
     setTimeout(() => {
@@ -446,6 +447,7 @@ function reveal(root) {
   const go = (n) => {
     stage = n; lastAt = performance.now(); rv.classList.toggle("s1", n === 1); rv.classList.toggle("s2", n === 2);
     if (n === 2 && musicPref() !== "off") setTimeout(hiss, 750);   // Pip arrives with a hiss
+    if (n === 2 && !coil) coil = startPipCoil($(".rv-pip"), reduced);   // Pip slithers round my neck, and keeps moving
   };
   const next = () => {
     if (performance.now() - lastAt < 650) return;  // one tap, one step

@@ -602,19 +602,20 @@ main{overflow-x:clip}
 #reveal.s2 .f2{opacity:1;transform:translate(-50%,0)}
 /* Pip coils around my neck like Mahadev's serpent */
 .rv-pip{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.rv-pip .pd{fill:none;stroke:#fff;stroke-width:44;stroke-linecap:round;stroke-dasharray:1 1;stroke-dashoffset:1}
-.nk-body{fill:none;stroke:var(--py-blue);stroke-width:28;stroke-linecap:round}
-.nk-tail{fill:none;stroke:var(--py-blue);stroke-width:14;stroke-linecap:round}
-.nk-spots{fill:none;stroke:var(--py-yellow);stroke-width:8;stroke-linecap:round;stroke-dasharray:2 24}
-.pip-coil{filter:drop-shadow(0 4px 3px rgba(0,0,0,.35))}
-.pip-head{transform-box:fill-box;transform-origin:50% 70%;transform:scale(0) rotate(-20deg);filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
-#reveal.s2 .pd0{animation:pipDraw .35s ease-out .5s forwards}
-#reveal.s2 .pd1{animation:pipDraw 1s cubic-bezier(.4,0,.2,1) .8s forwards}
-#reveal.s2 .pip-head{animation:pipPop .45s cubic-bezier(.3,1.6,.5,1) 1.7s forwards}
-@keyframes pipDraw{to{stroke-dashoffset:0}}
-@keyframes pipPop{to{transform:scale(1) rotate(0)}}
+.pc-outline{fill:#1d4a78}
+.pc-body{fill:#3a7cc4}
+.pc-belly{fill:#2a5f9a;opacity:.55}
+.pc-shine{fill:#9cc6f2;opacity:.45}
+.pc-spot{fill:var(--py-yellow);stroke:#c99a12;stroke-width:.8}
+.pip-live{filter:drop-shadow(0 5px 4px rgba(0,0,0,.32))}
+.pip-head{filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
+.pip-tongue{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);animation:pipTongue 2.6s ease-in-out 2.2s infinite}
+.pip-eyes{transform-box:fill-box;transform-origin:50% 50%;animation:pipBlink 4.2s ease-in-out 3s infinite}
+@keyframes pipTongue{0%,70%,100%{transform:scaleY(0)}74%,80%{transform:scaleY(1)}77%{transform:scaleY(.6)}84%{transform:scaleY(0)}}
+@keyframes pipBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
 /* last tap: Pip slides down off my neck, a flash, and he is waiting at the gate */
-#reveal.pip-down .rv-pip{transform:translateY(70%);opacity:0;transition:transform .6s cubic-bezier(.5,0,.75,0),opacity .6s ease .15s}
+.pip-fall{transition:transform .6s cubic-bezier(.5,0,.75,0),opacity .6s ease .15s}
+#reveal.pip-down .pip-fall{transform:translateY(560px);opacity:0}
 #reveal::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;
   background:radial-gradient(circle at 50% 60%,#fff 0,#fff8e2 45%,#ffd27a 100%)}
 #reveal.flash::after{animation:rvFlash .7s ease forwards}
@@ -633,7 +634,7 @@ main{overflow-x:clip}
 #reveal.s1 .t1,#reveal.s2 .t2{display:block}
 @media (prefers-reduced-motion:reduce){
   .rv-word,.rv-fig{transition:opacity .4s}
-  .rv-pip .pd{stroke-dashoffset:0}#reveal.s2 .pip-head{animation:none;transform:none}#reveal.s2 .w2{animation:none}
+  .pip-tongue,.pip-eyes{animation:none}#reveal.s2 .w2{animation:none}
   .sg-arrows i{animation:none}
 }
 

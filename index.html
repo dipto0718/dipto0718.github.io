@@ -52,16 +52,19 @@ if(!location.hash)document.documentElement.classList.add("intro-on");</script>
   <figure class="rv-fig f1"><img src="assets/img/me-photo.webp" alt="Diptanil Chakraborty" width="720" height="821" decoding="async"></figure>
   <figure class="rv-fig f2"><img src="assets/img/me-creator.webp" alt="Diptanil Chakraborty with Pip the python around his neck" width="760" height="856" decoding="async">
     <svg class="rv-pip" viewBox="0 0 760 856" aria-hidden="true">
-      <defs><mask id="pip-draw" maskUnits="userSpaceOnUse" x="0" y="0" width="760" height="856">
-        <path class="pd pd0" pathLength="1" d="M424 744L395 700C365 640 330 540 345 445C365 505 410 532 452 528C500 524 530 490 540 440"/>
-        <path class="pd pd1" pathLength="1" d="M556 430C604 446 628 500 622 556C616 612 676 616 688 548C698 486 676 412 650 372"/>
-      </mask></defs>
-      <g class="pip-coil" mask="url(#pip-draw)">
-        <path class="nk-tail" d="M424 744L395 700"/>
-        <path class="nk-body" d="M395 700C365 640 330 540 345 445C365 505 410 532 452 528C500 524 530 490 540 440"/><path class="nk-spots" d="M395 700C365 640 330 540 345 445C365 505 410 532 452 528C500 524 530 490 540 440"/>
-        <path class="nk-body" d="M556 430C604 446 628 500 622 556C616 612 676 616 688 548C698 486 676 412 650 372"/><path class="nk-spots" d="M556 430C604 446 628 500 622 556C616 612 676 616 688 548C698 486 676 412 650 372"/>
-      </g>
-      <g class="pip-head"><use href="#snakehead" x="603" y="306" width="94" height="106"/></g>
+      <defs><clipPath id="neck-clip"><polygon points="348,290 358,380 372,450 386,488 404,518 425,547 452,520 480,496 506,478 530,455 552,420 572,370 584,290"/></clipPath></defs>
+      <g class="pip-fall"><g class="pip-live"></g></g>
+      <image class="pip-occ" href="assets/img/me-creator.webp" x="0" y="0" width="760" height="856" clip-path="url(#neck-clip)"/>
+      <g class="pip-fall"><g class="pip-head" opacity="0">
+        <ellipse rx="36" ry="27" class="sn-skin"/>
+        <ellipse cx="0" cy="10" rx="24" ry="12" class="sn-belly-fill"/>
+        <g class="pip-eyes"><circle cx="-12" cy="-8" r="10" fill="#fff"/><circle cx="13" cy="-8" r="10" fill="#fff"/>
+          <circle cx="-10" cy="-7" r="5" fill="#1b1b1b"/><circle cx="15" cy="-7" r="5" fill="#1b1b1b"/>
+          <circle cx="-8" cy="-10" r="1.8" fill="#fff"/><circle cx="17" cy="-10" r="1.8" fill="#fff"/></g>
+        <circle cx="-25" cy="6" r="5" fill="#ff9db0" opacity=".55"/><circle cx="26" cy="6" r="5" fill="#ff9db0" opacity=".55"/>
+        <path d="M-10 9Q1 18 12 9" stroke="#1b1b1b" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path class="pip-tongue" d="M1 22V36M1 36L-5 44M1 36L7 44" stroke="#e5484d" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+      </g></g>
     </svg>
   </figure>
   <div class="rv-foot">
