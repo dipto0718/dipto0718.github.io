@@ -8,18 +8,18 @@
    Coordinates are the photo's own pixels (760 x 856). */
 const NS = "http://www.w3.org/2000/svg";
 const STEP = 3;
-const W = 40;
+const W = 48;
 const PTS = [
-  [362, 768], [336, 706], [318, 636], [320, 566], [340, 508], [370, 474],   // tail up the left of the chest
-  [420, 452], [470, 450],                                                    // behind the neck
-  [512, 462], [534, 488], [507, 516], [455, 527], [405, 514], [378, 490], [370, 472],   // round the front of the neck
-  [400, 444], [462, 434],                                                    // behind again
-  [518, 440], [568, 446], [614, 430], [650, 394], [668, 352], [668, 320],   // up over the right shoulder
+  [330, 920], [299, 846], [277, 763], [280, 679], [304, 610], [339, 570],   // tail up the left of the chest
+  [399, 543], [459, 541],                                                    // behind the neck
+  [509, 555], [535, 586], [503, 620], [441, 633], [381, 617], [349, 589], [339, 567],   // round the front of the neck
+  [375, 534], [449, 522],                                                    // behind again
+  [516, 529], [575, 536], [630, 517], [673, 474], [695, 424], [695, 386],   // up over the right shoulder
 ];
 const FRONT = [8, 14];       // control points that bound the front loop
 const TAIL_END = 5;          // where the hanging tail meets the neck
 const RISE = 17;             // where the free end leaves the neck
-const NECK = [[348, 290], [358, 380], [372, 450], [386, 488], [404, 518], [425, 547], [452, 520], [480, 496], [506, 478], [530, 455], [552, 420], [572, 370], [584, 290]];
+const NECK = [[313, 350], [325, 458], [342, 541], [359, 586], [380, 622], [405, 657], [437, 624], [471, 596], [502, 574], [530, 547], [556, 505], [580, 446], [595, 350]];
 
 const smooth = (v) => { v = Math.min(1, Math.max(0, v)); return v * v * (3 - 2 * v); };
 const el = (tag, attrs, parent) => {
@@ -177,7 +177,7 @@ export function startPipCoil(svg, reduced) {
     const a = (Math.atan2(y - py[b], x - px[b]) * 180) / Math.PI + 90;
     const rot = Math.max(-30, Math.min(30, ((a + 540) % 360) - 180)) * (1 - settled * 0.6) + look.r * settled + 1.5 * wob(t, 0.9, 5);
     const flare = 1 + (speaking ? 0.06 : 0) + 0.03 * wob(t, 0.6, 2);
-    head.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(1.22) translate(0 -40)`);
+    head.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(1.45) translate(0 -40)`);
     if (hood) hood.style.transform = `scaleX(${flare.toFixed(3)})`;
     const want = (m - 1) * STEP > 50 && !inside(x, y, NECK) ? 1 : 0;      // hide the head while it is behind the neck
     headOp += (want - headOp) * (reduced ? 1 : 0.2);

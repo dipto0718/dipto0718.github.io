@@ -1358,27 +1358,51 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
   rider.position.set(-0.4, 0.36, 0); rider.rotation.y = Math.PI / 2; rider.userData.legs.forEach((l) => (l.rotation.x = -1.1)); rider.userData.arms.forEach((a) => (a.rotation.x = -1.1)); ride.add(rider);
   scene.add(ride);
   const parked = obj(1).add(new THREE.Vector3(-2.7, 0, 5.4)), rp = new THREE.Vector3(), rt = new THREE.Vector3();
-  let rideDist = 0, lastRide = null, roadLen = 0;
+  let rideDist = 0, lastRide = null, roadLen = 0, haatFwd = -6;
+  const SAME_SIDE = new Set([2, 3, 4, 7]);
+  // at the haat Pip keeps you company on the left of your view: find where to stop so his head sits there
+  const pA = new THREE.Vector3(), pT = new THREE.Vector3(), pS = new THREE.Vector3(), pH = new THREE.Vector3();
+  function pipOnLeft(s) {
+    if (view() === VIEW.wide) return -2;      // wide screens: the card covers the left, stop close so the stalls fill the free side, Pip beside them on the left
+    curve.getPointAt(THREE.MathUtils.clamp(s, 0.0005, 0.9995), pH);
+    const hf = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * camera.aspect);
+    const target = hf * 0.55;
+    let best = -6, bestErr = Infinity;
+    for (let off = -18; off <= 4; off += 1) {
+      const uu = THREE.MathUtils.clamp(s - 0.003 + off / roadLen, 0.0005, 0.9995);
+      curve.getPointAt(uu, pA); curve.getTangentAt(uu, pT); pS.set(-pT.z, 0, pT.x).normalize();
+      const dd = tmpFoc.copy(FOCUS[6]).sub(pA).dot(pS);
+      pA.addScaledVector(pS, -Math.sign(dd || 1) * Math.min(8, Math.max(2.4, (ROOM[6] || 13) - 3 - Math.abs(dd))));
+      const lx = FOCUS[6].x - pA.x, lz = FOCUS[6].z - pA.z, px = pH.x - pA.x, pz = pH.z - pA.z;
+      const a = Math.atan2(px * lz - pz * lx, px * lx + pz * lz);          // + = to the left of where you look
+      // keep Pip a few steps away (not filling the view) and the stalls close enough to see
+      const err = Math.abs(a - target) + (Math.hypot(px, pz) < 8 ? 1 : 0) + (Math.hypot(lx, lz) > 20 ? 1 : 0);
+      if (err < bestErr) { bestErr = err; best = off; }
+    }
+    return best;
+  }
   function rideCycle(s, t, cur) {
     // only in the cycle view does it leave the house; in the drone view it stays parked at the gate
     const k = mode === "cycle" || povMix > 0.02 ? THREE.MathUtils.smoothstep(cur, 1.05, 1.6) : 0;
     // level with Pip's head while riding; at a stop, roll a little past Pip so his long body stays behind you, not across the view
     const ns = Math.min(ROAD.length - 1, Math.round(cur)), atStop = ns > 1 ? 1 - THREE.MathUtils.smoothstep(Math.abs(cur - ns), 0.15, 0.5) : 0;
     roadLen ||= curve.getLength();
-    const u = THREE.MathUtils.clamp(s - 0.003 + ((AHEAD[ns] || 5) / roadLen) * atStop, 0.0005, 0.9995);
+    if (ns === 6 && atStop > 0) haatFwd = THREE.MathUtils.lerp(haatFwd, pipOnLeft(s), 0.08);
+    const fwd = ns === 6 ? haatFwd : AHEAD[ns] || 5;
+    const u = THREE.MathUtils.clamp(s - 0.003 + (fwd / roadLen) * atStop, 0.0005, 0.9995);
     curve.getPointAt(u, rp); curve.getTangentAt(u, rt);
     // ride on the far side of the road; at a stop, pull over to the verge AWAY from the place, so all of it fits in your eyes
     tmpSide.set(-rt.z, 0, rt.x).normalize();
     let side = -2.4;
     if (atStop > 0) {
       const d = tmpFoc.copy(FOCUS[ns]).sub(rp).dot(tmpSide), want = (ROOM[ns] || 13) - 3;   // d: how far the place is to the side
-      // the pukur and the khet: pull over on their own side of the road, past Pip, so Pip (on the road) is never between you and them
-      const away = ns === 2 || ns === 3 ? Math.sign(d || 1) * 3.2 : -Math.sign(d || 1) * Math.min(LAT[ns] || 8, Math.max(2.4, want - Math.abs(d)));
+      // pukur, khet, pathshala, dak ghar: pull over on their own side of the road, so Pip (on the road) is never between you and them
+      const away = SAME_SIDE.has(ns) ? Math.sign(d || 1) * 3.2 : -Math.sign(d || 1) * Math.min(LAT[ns] || 8, Math.max(2.4, want - Math.abs(d)));
       side = THREE.MathUtils.lerp(side, away, atStop);
     }
     rp.addScaledVector(tmpSide, side);
     // still too close to take it all in? brake earlier on the road (the camera stays in your eyes, the cycle just stops sooner)
-    if (atStop > 0) {
+    if (atStop > 0 && ns !== 6) {
       const want = ROOM[ns] || 13; let u2 = u;
       for (let it = 0; it < 4; it++) {
         const dist = Math.hypot(FOCUS[ns].x - rp.x, FOCUS[ns].z - rp.z);
@@ -1398,7 +1422,7 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
   }
   const tmpSide = new THREE.Vector3(), tmpFoc = new THREE.Vector3();
   const ROOM = [0, 0, 0, 17, 22, 12, 14, 17];        // how far back you stop from each place, so all of it fits in your eyes
-  const LAT = [0, 0, 8, 8, 8, 8, 8, 8], AHEAD = [0, 0, 7, 7, 5, 5, 5, 5];
+  const LAT = [0, 0, 8, 8, 8, 8, 8, 8], AHEAD = [0, 0, 7, 7, 5, -8, 5, 5];
 
   const pip = new Pip(scene);
   const codeCanvas = document.createElement("canvas"), codeCtx = codeCanvas.getContext("2d");
