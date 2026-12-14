@@ -231,12 +231,12 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     return p;
   }
   const langTags = [];
-  function langTag(s, names, height) { s.userData.sx = s.scale.x; s.userData.sy = s.scale.y; langTags.push({ s, names, height, at: "en" }); }
+  function langTag(s, names, height, opts = { bg: "rgba(10,20,48,.85)" }) { s.userData.sx = s.scale.x; s.userData.sy = s.scale.y; langTags.push({ s, names, height, opts, at: "en" }); }
   tick.push(() => {
     const L = document.documentElement.dataset.lang || "en";
     langTags.forEach((o) => {
       if (o.at === L) return; o.at = L;
-      const { tex, aspect } = textCanvas(o.names[L] || o.names.en, L === "bng" && o.names.bng ? { bg: "rgba(10,20,48,.85)", font: `800 64px ${BN}` } : { bg: "rgba(10,20,48,.85)" });
+      const { tex, aspect } = textCanvas(o.names[L] || o.names.en, L === "bng" && o.names.bng ? { ...o.opts, font: `800 64px ${BN}` } : o.opts);
       o.s.material.map?.dispose(); o.s.material.map = tex; o.s.material.needsUpdate = true; o.s.scale.set(o.height * aspect, o.height, 1);
       o.s.userData.sx = o.height * aspect; o.s.userData.sy = o.height;
     });
@@ -793,7 +793,7 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     g.position.copy(o); g.rotation.y = -0.4; scene.add(g); }
 
   /* --- the irrigation channel: water always flowing out of the pukur, through a gap in the aal, into the khet.
-     Python (the first skill on the pond's periodic table) rides the current into the project field. --- */
+     All the pond's skills ride the current, by name, into the project field. --- */
   {
     const A = obj(2), kg = khet.g; kg.updateMatrixWorld(true);
     // where it enters the khet: the bund facing the pukur, at the middle of a plot
@@ -867,14 +867,19 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.7, 6), bam); bar.position.y = 1.05; bar.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), across); sl.add(bar);
     scene.add(sl);
     // Python rides the current from the skills pond into the project field
-    const rideTiles = [0, 0.34, 0.67].map((ph) => { const l = label("Py", 0.5, { bg: "#3f7fd8", font: "800 64px 'JetBrains Mono', Consolas, monospace" }); l.userData.ph = ph; scene.add(l); return l; });
+    // every skill from the pond, by its full name, floats down the channel into the khet
+    const SKILLS = [["Python", "পাইথন", "#3f7fd8"], ["AI / ML", "AI / ML", "#2f9e6e"], ["Automation", "অটোমেশন", "#e08a1e"], ["Data & DBMS", "ডেটা ও DBMS", "#7b4fc9"], ["Web", "ওয়েব", "#d6453c"], ["Java · C++", "Java · C++", "#4f5866"]];
+    const rideTiles = SKILLS.map(([en, bng, bg], i) => {
+      const l = label(en, 0.58, { bg }); l.userData.ph = i / SKILLS.length; scene.add(l);
+      langTag(l, { en, bng }, 0.58, { bg }); return l;
+    });
     const leaves = [0.17, 0.5, 0.84].map((ph) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.03, 0.13), mat(0x6fbf4a)); l.userData.ph = ph; scene.add(l); return l; });
-    const sign = label("Python → projects 🌾", 0.48, { bg: "rgba(10,20,48,.85)" });
+    const sign = label("Skills → projects 🌾", 0.48, { bg: "rgba(10,20,48,.85)" });
     const sp = ch.getPointAt(0.45); sign.position.set(sp.x, 1.9, sp.z); scene.add(sign);
-    langTag(sign, { en: "Python → projects 🌾", bng: "পাইথন → প্রজেক্ট 🌾" }, 0.48);
+    langTag(sign, { en: "Skills → projects 🌾", bng: "স্কিল → প্রজেক্ট 🌾" }, 0.48);
     const splash = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.42, 20), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false }));
     splash.rotation.x = -Math.PI / 2; splash.position.copy(end).setY(0.27); splash.userData.noShadow = true; scene.add(splash);
-    const speed = 1.2 / len;                                         // ~1.2 m a second, never stops
+    const speed = 0.9 / len;                                         // ~0.9 m a second, never stops
     tick.push((t, dt) => {
       tex.offset.x -= dt * 0.55;
       const along = (o, lift, wob) => {
@@ -1397,10 +1402,10 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
   const camPos = new THREE.Vector3(), camTgt = new THREE.Vector3(), tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3();
   /* ---- two ways to take the tour: the drone view (default), or riding the cycle from his house beside Pip ---- */
   const VTXT = {
-    en: { q: "How do you want to see the village?", drone: "Drone view", droneS: "fly above, the classic tour", cycle: "Ride beside Pip", cycleS: "first person, on his cycle", hop: "Hop on! 🚲 Tring tring… I slither, you pedal. Stay beside me!", fly: "Back up in the sky! 🚁 I'll keep leading from down here." },
-    bng: { q: "গ্রামটা কীভাবে দেখবে?", drone: "ড্রোন ভিউ", droneS: "উপর থেকে, আগের মতো", cycle: "পিপের পাশে সাইকেলে", cycleS: "নিজের চোখে, সাইকেল চালিয়ে", hop: "উঠে পড়ো! 🚲 ক্রিং ক্রিং… আমি এঁকেবেঁকে চলি, তুমি প্যাডেল করো। আমার পাশে থেকো!", fly: "আবার আকাশে! 🚁 আমি নিচ থেকে পথ দেখাচ্ছি।" },
-    bn: { q: "Gram-ta kibhabe dekhbe?", drone: "Drone view", droneS: "upor theke, aager moto", cycle: "Pip-er pashe cycle-e", cycleS: "nijer chokhe, cycle chaliye", hop: "Uthe poro! 🚲 Kring kring… ami eNkebeNke choli, tumi pedal koro. Amar pashe theko!", fly: "Abar akashe! 🚁 Ami niche theke rasta dekhachhi." },
-    hi: { q: "Gaon kaise dekhna hai?", drone: "Drone view", droneS: "upar se, pehle jaisa", cycle: "Pip ke saath cycle pe", cycleS: "apni aankhon se, cycle chalate hue", hop: "Chalo baitho! 🚲 Tring tring… main reng ke chalunga, tum pedal maaro. Mere saath rehna!", fly: "Phir aasmaan mein! 🚁 Main neeche se raasta dikhata hoon." },
+    en: { q: "How do you want to see the village?", drone: "Drone view", droneS: "fly above, the classic tour", cycle: "Ride beside Pip", cycleS: "first person, on his cycle", hop: "Hop on! 🚲 Tring tring… I slither, you pedal. Stay beside me!", fly: "Back up in the sky! 🚁 I'll keep leading from down here.", scared: "I know you're scared of snakes 🤣", bite: "I don't bite. 😌" },
+    bng: { q: "গ্রামটা কীভাবে দেখবে?", drone: "ড্রোন ভিউ", droneS: "উপর থেকে, আগের মতো", cycle: "পিপের পাশে সাইকেলে", cycleS: "নিজের চোখে, সাইকেল চালিয়ে", hop: "উঠে পড়ো! 🚲 ক্রিং ক্রিং… আমি এঁকেবেঁকে চলি, তুমি প্যাডেল করো। আমার পাশে থেকো!", fly: "আবার আকাশে! 🚁 আমি নিচ থেকে পথ দেখাচ্ছি।", scared: "জানি জানি, তুমি সাপে ভয় পাও 🤣", bite: "আমি কামড়াই না। 😌" },
+    bn: { q: "Gram-ta kibhabe dekhbe?", drone: "Drone view", droneS: "upor theke, aager moto", cycle: "Pip-er pashe cycle-e", cycleS: "nijer chokhe, cycle chaliye", hop: "Uthe poro! 🚲 Kring kring… ami eNkebeNke choli, tumi pedal koro. Amar pashe theko!", fly: "Abar akashe! 🚁 Ami niche theke rasta dekhachhi.", scared: "Jani jani, tumi shap-e bhoy pao 🤣", bite: "Ami kamrai na. 😌" },
+    hi: { q: "Gaon kaise dekhna hai?", drone: "Drone view", droneS: "upar se, pehle jaisa", cycle: "Pip ke saath cycle pe", cycleS: "apni aankhon se, cycle chalate hue", hop: "Chalo baitho! 🚲 Tring tring… main reng ke chalunga, tum pedal maaro. Mere saath rehna!", fly: "Phir aasmaan mein! 🚁 Main neeche se raasta dikhata hoon.", scared: "Pata hai, tumhe saanpon se darr lagta hai 🤣", bite: "Main kaatta nahi. 😌" },
   };
   const vt = () => VTXT[document.documentElement.dataset.lang] || VTXT.en;
   let mode = "drone", viewChosen = false;
@@ -1429,13 +1434,24 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
       for (const f of [2300, 2300 * 1.51, 2300 * 2.2]) { const o = ctx.createOscillator(); o.frequency.value = f; o.connect(g); o.start(t0); o.stop(t0 + 0.62); }
     }
   }
+  // picking the drone view: a cheeky flash, Pip promises he doesn't bite, then the tour goes on
+  const joke = document.createElement("div"); joke.className = "snake-joke"; joke.setAttribute("role", "status"); joke.hidden = true; document.body.appendChild(joke);
+  let jokeTimers = [];
+  function snakeJoke() {
+    jokeTimers.forEach(clearTimeout); jokeTimers = [];
+    joke.textContent = vt().scared; joke.hidden = false; joke.classList.remove("go"); void joke.offsetWidth; joke.classList.add("go");
+    jokeTimers.push(setTimeout(() => { sayText(vt().bite); hopAt = clock.elapsedTime; }, 1700));
+    jokeTimers.push(setTimeout(() => { joke.hidden = true; }, 3000));
+    jokeTimers.push(setTimeout(() => say(Math.max(0, lastStop)), 5200));
+  }
   function setMode(m) {
     viewChosen = true; chooser.hidden = true;
     try { localStorage.setItem("village-view", m); } catch (e) { /* private mode */ }
-    if (m === mode) { drawViewUI(); return; }
+    const changed = m !== mode;
     mode = m; drawViewUI();
-    if (m === "cycle") bell();
-    sayText(m === "cycle" ? vt().hop : vt().fly);
+    if (m === "drone") { snakeJoke(); return; }
+    jokeTimers.forEach(clearTimeout); joke.hidden = true;
+    if (changed) { bell(); sayText(vt().hop); }
   }
   chooser.addEventListener("click", (e) => { const b = e.target.closest("button[data-v]"); if (b) setMode(b.dataset.v); });
   viewBtn.addEventListener("click", () => setMode(mode === "cycle" ? "drone" : "cycle"));
