@@ -431,9 +431,10 @@ function pipIntro(rv, coil) {
   let k = 0, timer = 0;
   box.classList.add("on"); coil?.speak(true);
   if (reduced) { p.textContent = text; coil?.speak(false); return () => {}; }
+  const chars = Array.from(text);                    // whole characters, so emoji never show half-typed
   timer = setInterval(() => {
-    p.textContent = text.slice(0, ++k);
-    if (k >= text.length) { clearInterval(timer); setTimeout(() => coil?.speak(false), 600); }
+    p.textContent = chars.slice(0, ++k).join("");
+    if (k >= chars.length) { clearInterval(timer); setTimeout(() => coil?.speak(false), 600); }
   }, 24);
   return () => clearInterval(timer);
 }

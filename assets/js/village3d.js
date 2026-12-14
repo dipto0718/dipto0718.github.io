@@ -717,12 +717,12 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     const gMat = mat(0xf0d9a0, { side: THREE.DoubleSide });
     for (const x of [-5.5, 5.5]) { const gm = new THREE.Mesh(new THREE.ShapeGeometry(gable), gMat); gm.rotation.y = Math.PI / 2; gm.position.set(x, 4.2, -0.7); g.add(gm); }
     // name board (Bengali + English)
-    const nb = panel(1024, 200, 7.4, 1.45, (x, w, h) => {
+    const nb = panel(1024, 200, 9.8, 1.92, (x, w, h) => {
       x.fillStyle = "#7a1f1a"; x.fillRect(0, 0, w, h); x.strokeStyle = "#f4d35e"; x.lineWidth = 10; x.strokeRect(8, 8, w - 16, h - 16);
       x.fillStyle = "#ffe9c2"; x.textAlign = "center"; x.font = `700 84px ${BN}`; x.fillText("মাস্টারমশাইয়ের পাঠশালা", w / 2, 104);
-      x.font = "600 38px Inter, sans-serif"; x.fillStyle = "#f4d35e"; x.fillText("MASTERMOSAI ER PATHSHALA", w / 2, 168);
+      x.font = "800 46px Inter, sans-serif"; x.fillStyle = "#f4d35e"; x.fillText("MASTERMOSAI ER PATHSHALA", w / 2, 170);
     });
-    nb.mesh.position.set(0, 4.95, 3.62); nb.mesh.rotation.x = -0.05; g.add(nb.mesh);
+    nb.mesh.position.set(0, 5.05, 3.64); nb.mesh.rotation.x = -0.05; g.add(nb.mesh);
     const staff = label("Principal: Akash Master", 0.6, { bg: "rgba(10,20,48,.85)" }); staff.position.set(0, 8.3, -0.7); g.add(staff);
     // bell on a little frame, swings when you arrive
     const bf = new THREE.Group();
@@ -1294,15 +1294,15 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     const brick = mat(0xb4643a), lime = mat(0xf3ead2);
     const GX = -1.3, GZ = 8.2;                        // the gate, in front of the yard
     for (const x of [GX - 2.2, GX + 2.2]) {
-      const p = new THREE.Mesh(new THREE.BoxGeometry(0.6, 3.2, 0.6), brick); p.position.set(x, 1.6, GZ); g.add(p);
-      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.18, 0.8), lime); cap.position.set(x, 3.29, GZ); g.add(cap);
+      const p = new THREE.Mesh(new THREE.BoxGeometry(0.6, 2.5, 0.6), brick); p.position.set(x, 1.25, GZ); g.add(p);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.18, 0.8), lime); cap.position.set(x, 2.59, GZ); g.add(cap);
     }
-    const arch = panel(768, 200, 5.6, 1.46, (x, w, h) => {
+    const arch = panel(768, 200, 6.4, 1.67, (x, w, h) => {
       x.fillStyle = "#7a1f1a"; x.fillRect(0, 0, w, h); x.strokeStyle = "#f4d35e"; x.lineWidth = 8; x.strokeRect(5, 5, w - 10, h - 10);
       x.fillStyle = "#ffe9c2"; x.textAlign = "center"; x.font = `700 70px ${BN}`; x.fillText("মাস্টারমশাইয়ের পাঠশালা", w / 2, 92);
       x.fillStyle = "#f4d35e"; x.font = "800 42px Inter, sans-serif"; x.fillText("MASTERMOSAI ER PATHSHALA", w / 2, 160);
     });
-    arch.mesh.position.set(GX, 3.95, GZ); g.add(arch.mesh);
+    arch.mesh.position.set(GX, 3.4, GZ); g.add(arch.mesh);
     const master = person({ h: 1.3, top: 0xfbfbf8, bottom: 0x16171b, hair: 0x2a2420, glasses: true, book: true, belt: true, skin: 0xb98058 });
     master.position.set(GX - 2.6, 0, GZ + 0.3); master.rotation.y = -0.45; g.add(master);
     const t1 = label("Akash Master", 0.45, { bg: "rgba(10,20,48,.85)" }); t1.position.set(GX - 2.6, 2.95, GZ + 0.3); g.add(t1);
@@ -1467,9 +1467,10 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     clearInterval(typing); el.textContent = "";
     if (reduced) { el.textContent = text; return; }
     bubble.classList.remove("auto-min", "pop"); clearTimeout(autoMin); void bubble.offsetWidth; bubble.classList.add("pop");
+    const chars = Array.from(text);                            // whole characters, so emoji never show half-typed
     let k = 0; typing = setInterval(() => {
-      el.textContent = text.slice(0, ++k);
-      if (k >= text.length) { clearInterval(typing); if (window.innerWidth < 700) autoMin = setTimeout(() => bubble.classList.add("auto-min"), 5000); }
+      el.textContent = chars.slice(0, ++k).join("");
+      if (k >= chars.length) { clearInterval(typing); if (window.innerWidth < 700) autoMin = setTimeout(() => bubble.classList.add("auto-min"), 5000); }
     }, 18);
   }
 
@@ -1534,7 +1535,7 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
   let povMix = 0, pickAt = -1, povInit = false;
   const povPos = new THREE.Vector3(), povLook = new THREE.Vector3(), povAim = new THREE.Vector3(), eye = new THREE.Vector3();
   // where the rider looks when arriving at each stop
-  const STAND = obj(1).add(new THREE.Vector3(-7, 2.6, 13));
+  const STAND_W = obj(1).add(new THREE.Vector3(-7, 2.6, 13)), STAND_T = obj(1).add(new THREE.Vector3(-10, 3.6, 19));
   const FOCUS = [obj(0), obj(1).add(new THREE.Vector3(0, 1.9, 3.5)), obj(2), obj(3), obj(4).add(new THREE.Vector3(-1.5, 2.6, 5)), obj(5), obj(6), obj(7).add(new THREE.Vector3(0, 2.4, 2))].map((v) => (v.y < 1 ? v.setY(2.2) : v));
   function cycleView(s, t, dt) {
     const L = document.documentElement.dataset.lang || "en"; if (L !== vLang) drawViewUI();
@@ -1551,7 +1552,8 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     const m = povMix * povMix * (3 - 2 * povMix), riding = THREE.MathUtils.smoothstep(cur, 1.05, 1.6);
     ride.updateMatrixWorld(true);
     povPos.copy(eye.set(-0.25, 2.3 + Math.sin(rideDist * 4.4) * 0.035 * riding, 0)); ride.localToWorld(povPos);
-    povPos.lerpVectors(STAND, povPos, riding);                 // at the ghar you stand by the gate, then get on the cycle
+    const tall = view() !== VIEW.wide;
+    povPos.lerpVectors(tall ? STAND_T : STAND_W, povPos, riding);                 // at the ghar you stand by the gate, then get on the cycle
     // look down the road while riding, and turn towards each stop as you arrive
     curve.getPointAt(Math.min(0.9995, s + 0.035), povAim); povAim.y = 1.5;
     const near = Math.min(FOCUS.length - 1, Math.round(cur)), w = 1 - THREE.MathUtils.smoothstep(Math.abs(cur - near), 0.12, 0.42);
@@ -1564,12 +1566,15 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
       povPos.y += (near === 4 ? 2.6 : 1.3) * w;
     }
     if (!povInit) { povLook.copy(povAim); povInit = true; } else povLook.lerp(povAim, reduced ? 1 : 1 - Math.exp(-dt * 3));
-    camPos.lerp(povPos, m); camTgt.lerp(povLook, m);
+    // a phone screen is narrow and half covered by the card: at a stop, lean most of the way back to the phone's stop framing
+    if (tall) { const k = 0.65 * (near === 1 ? Math.max(w, 1 - riding) : w); povPos.lerp(camPos, k); eye.copy(povLook).lerp(camTgt, k); } else eye.copy(povLook);
+    camPos.lerp(povPos, m); camTgt.lerp(eye, m);
     camera.position.copy(camPos); camera.lookAt(camTgt);
     rider.visible = rider.visible && m < 0.5;                   // you are the rider now
     // the cards sit on the left on wide screens: nudge the picture right so the stop is not hidden behind them
-    const ox = view() === VIEW.wide ? -Math.round(window.innerWidth * 0.17 * m) : 0;
-    if (ox !== offX) { offX = ox; if (ox) camera.setViewOffset(window.innerWidth, window.innerHeight, ox, 0, window.innerWidth, window.innerHeight); else camera.clearViewOffset(); }
+    // cards cover the left on wide screens and the bottom on phones: nudge the picture right / up so the stop stays in view
+    const ox = tall ? 0 : -Math.round(window.innerWidth * 0.17 * m), oy = tall ? Math.round(window.innerHeight * 0.06 * m) : 0, key = ox * 10000 + oy;
+    if (key !== offX) { offX = key; if (key) camera.setViewOffset(window.innerWidth, window.innerHeight, ox, oy, window.innerWidth, window.innerHeight); else camera.clearViewOffset(); }
   }
 
   let running = true, prevS = 0;
