@@ -560,7 +560,7 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
      the field grows outward from the centre when you arrive, project saplings pop up with a spring. */
   let brickStart = null, growStart = null;
   const fruits = [], field = { time: { value: 0 }, grow: { value: 0 } }, butterflies = [];
-  let plantCrops = () => {}, pickRing = null, picked = null;
+  let plantCrops = () => {}, pickRing = null, picked = null, khet = null;
   let scarecrow, pollen;
   { const o = obj(3), g = new THREE.Group();
     const W = 15, PLOT = 3, BUND = 0.55, ROWS = 4, depth = ROWS * PLOT + (ROWS + 1) * BUND;
@@ -568,12 +568,13 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     // earth bed, paddy water and the raised aal (bunds) between plots
     const bed = new THREE.Mesh(new THREE.BoxGeometry(W + 1.2, 0.3, depth + 0.6), mat(0x6b4423)); bed.position.y = 0.05; g.add(bed);
     const bund = mat(0x8a6236), water = new THREE.MeshPhongMaterial({ color: 0x5f8a78, specular: 0xbfe0ee, shininess: 110, flatShading: false });
+    khet = { g, W, depth, rowZ, bund, rows: [], sides: [] };
     for (let r = 0; r <= ROWS; r++) {
       const b = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, W, 4, 8), bund);
-      b.rotation.z = Math.PI / 2; b.scale.set(1, 1, 0.85); b.position.set(0, 0.32, rowZ(r) - PLOT / 2 - BUND / 2); g.add(b);
+      b.rotation.z = Math.PI / 2; b.scale.set(1, 1, 0.85); b.position.set(0, 0.32, rowZ(r) - PLOT / 2 - BUND / 2); g.add(b); khet.rows.push(b);
     }
     for (const x of [-W / 2 - 0.3, W / 2 + 0.3]) {
-      const b = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, depth, 4, 8), bund); b.rotation.x = Math.PI / 2; b.position.set(x, 0.32, 0); g.add(b);
+      const b = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, depth, 4, 8), bund); b.rotation.x = Math.PI / 2; b.position.set(x, 0.32, 0); g.add(b); khet.sides.push(b);
     }
     for (let r = 0; r < ROWS; r++) {
       const w = new THREE.Mesh(new THREE.PlaneGeometry(W, PLOT), water); w.rotation.x = -Math.PI / 2; w.position.set(0, 0.22, rowZ(r)); g.add(w);
@@ -791,27 +792,60 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     });
     g.position.copy(o); g.rotation.y = -0.4; scene.add(g); }
 
-  /* --- the irrigation channel: water always flowing from the pukur down into the khet --- */
+  /* --- the irrigation channel: water always flowing out of the pukur, through a gap in the aal, into the khet.
+     Python (the first skill on the pond's periodic table) rides the current into the project field. --- */
   {
-    const A = obj(2), B = obj(3), dir = B.clone().sub(A).setY(0).normalize();
-    const tIn = 0.9 / Math.hypot(dir.x / 6.6, dir.z / 4.75);                  // just inside the pond's water edge
-    const start = A.clone().addScaledVector(dir, tIn).setY(0);
-    const lx = dir.x * Math.cos(0.4) - dir.z * Math.sin(0.4), lz = dir.x * Math.sin(0.4) + dir.z * Math.cos(0.4);   // dir in the khet's turned frame
-    const tOut = Math.min(8.1 / Math.max(Math.abs(lx), 1e-3), 7.7 / Math.max(Math.abs(lz), 1e-3)) * 0.98;
-    const end = B.clone().addScaledVector(dir, -tOut).setY(0);
-    const side = new THREE.Vector3(-dir.z, 0, dir.x);
-    const pts = [start];
-    for (const [k, wob] of [[0.25, 1.2], [0.5, -1.4], [0.75, 1]]) pts.push(clearOfRoad(start.clone().lerp(end, k).addScaledVector(side, wob), 5));
-    pts.push(end);
-    const ch = new THREE.CatmullRomCurve3(pts), len = ch.getLength(), N = Math.ceil(len * 3), cp = [], cuv = [], ci = [];
-    const sideAt = (u, v) => { const tg = ch.getTangentAt(u); return v.set(-tg.z, 0, tg.x).normalize(); };
-    const sv = new THREE.Vector3(), bankL = [], bankR = [];
+    const A = obj(2), kg = khet.g; kg.updateMatrixWorld(true);
+    // where it enters the khet: the bund facing the pukur, at the middle of a plot
+    const lp = kg.worldToLocal(A.clone()), d = new THREE.Vector2(lp.x, lp.z).normalize();
+    const SX = khet.W / 2 + 0.3, SZ = khet.depth / 2 - 0.275;
+    const viaSide = SX / Math.max(Math.abs(d.x), 1e-3) < SZ / Math.max(Math.abs(d.y), 1e-3);
+    const inlet = new THREE.Vector3(), inward = new THREE.Vector3();
+    function openGap(old, along, at, span) {                    // swap one bund for two pieces with a gap at `at`
+      kg.remove(old);
+      for (const [from, to] of [[-span / 2, at - 0.75], [at + 0.75, span / 2]]) {
+        if (to - from < 0.2) continue;
+        const piece = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, to - from, 4, 8), khet.bund);
+        piece.rotation.copy(old.rotation); piece.scale.copy(old.scale); piece.position.copy(old.position);
+        piece.position[along] = (from + to) / 2; kg.add(piece);
+      }
+    }
+    if (viaSide) {
+      const sx = Math.sign(d.x) || 1, ty = (SX / Math.abs(d.x)) * d.y;
+      let best = 0; for (let r = 0; r < 4; r++) if (Math.abs(khet.rowZ(r) - ty) < Math.abs(khet.rowZ(best) - ty)) best = r;
+      const gz = khet.rowZ(best);
+      openGap(khet.sides[sx < 0 ? 0 : 1], "z", gz, khet.depth);
+      inlet.set(sx * SX, 0, gz); inward.set(-sx, 0, 0);
+    } else {
+      const sz = Math.sign(d.y) || 1, gx = THREE.MathUtils.clamp((SZ / Math.abs(d.y)) * d.x, -khet.W / 2 + 1.2, khet.W / 2 - 1.2);
+      openGap(khet.rows[sz < 0 ? 0 : khet.rows.length - 1], "x", gx, khet.W);
+      inlet.set(gx, 0, sz * SZ); inward.set(0, 0, -sz);
+    }
+    const toWorld = (v) => kg.localToWorld(v.clone()).setY(0);
+    const outer = toWorld(inlet.clone().addScaledVector(inward, -1.3)), gateW = toWorld(inlet), end = toWorld(inlet.clone().addScaledVector(inward, 1.4));
+    // where it leaves the pukur: towards the khet, but not through one of the skill stones
+    let ang = Math.atan2((outer.z - A.z) / 5.3, (outer.x - A.x) / 7.4);
+    for (let i = 0; i < 6; i++) {
+      const st = (i / 6) * Math.PI * 2 + 0.5, df = Math.atan2(Math.sin(ang - st), Math.cos(ang - st));
+      if (Math.abs(df) < 0.4) ang = st + (df >= 0 ? 0.52 : -0.52);
+    }
+    const ell = (k) => new THREE.Vector3(A.x + Math.cos(ang) * 7.4 * k, 0, A.z + Math.sin(ang) * 5.3 * k);
+    const start = ell(0.72), edge = ell(1.18);
+    const pts = [start, edge];
+    const mid = edge.clone().lerp(outer, 0.5); pts.push(clearOfRoad(mid, 5));
+    pts.push(outer, gateW, end);
+    const ch = new THREE.CatmullRomCurve3(pts), len = ch.getLength(), N = Math.ceil(len * 4), cp = [], cuv = [], ci = [];
+    const sv = new THREE.Vector3(), sideAt = (u, v) => { const tg = ch.getTangentAt(u); return v.set(-tg.z, 0, tg.x).normalize(); };
+    const inPond = (p) => ((p.x - A.x) / 7.0) ** 2 + ((p.z - A.z) / 5.0) ** 2 < 1;
+    const inKhet = (p) => { const l = kg.worldToLocal(p.clone()); return Math.abs(l.x) < SX + 0.2 && Math.abs(l.z) < SZ + 0.2; };
+    const yAt = (p) => 0.14 + 0.11 * (1 - THREE.MathUtils.smoothstep(p.distanceTo(gateW), 1.4, 4.5));   // rises a touch to meet the paddy water
+    const bankL = [], bankR = [];
     for (let k = 0; k <= N; k++) {
-      const u = k / N, p = ch.getPointAt(u); sideAt(u, sv);
-      cp.push(p.x + sv.x * 0.5, 0.16, p.z + sv.z * 0.5, p.x - sv.x * 0.5, 0.16, p.z - sv.z * 0.5);
+      const u = k / N, p = ch.getPointAt(u); sideAt(u, sv); const y = yAt(p);
+      cp.push(p.x + sv.x * 0.55, y, p.z + sv.z * 0.55, p.x - sv.x * 0.55, y, p.z - sv.z * 0.55);
       cuv.push((u * len) / 2.2, 1, (u * len) / 2.2, 0);
       if (k < N) { const a = k * 2; ci.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
-      bankL.push(p.clone().addScaledVector(sv, 0.68).setY(0.12)); bankR.push(p.clone().addScaledVector(sv, -0.68).setY(0.12));
+      if (!inPond(p) && !inKhet(p)) { bankL.push(p.clone().addScaledVector(sv, 0.72).setY(y - 0.03)); bankR.push(p.clone().addScaledVector(sv, -0.72).setY(y - 0.03)); }
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.Float32BufferAttribute(cp, 3)); geo.setAttribute("uv", new THREE.Float32BufferAttribute(cuv, 2));
@@ -822,22 +856,35 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     x.strokeStyle = "rgba(255,255,255,.55)"; x.lineWidth = 3; x.lineCap = "round";
     for (let k = 0; k < 9; k++) { const y = 8 + ((k * 23) % 48), x0 = (k * 61) % 256; x.beginPath(); x.moveTo(x0, y); x.quadraticCurveTo(x0 + 14, y - 4, x0 + 30, y); x.stroke(); }
     const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace;
-    const flow = new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ map: tex, shininess: 120, specular: 0xdff4ff, side: THREE.DoubleSide }));
+    const flow = new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ map: tex, shininess: 120, specular: 0xdff4ff, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 }));
     flow.userData.noShadow = true; flow.receiveShadow = true; scene.add(flow);
     const mud = mat(0x8a6236);
-    for (const b of [bankL, bankR]) scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(b), N, 0.2, 6), mud));
-    // a few leaves riding the current, and a little splash where it pours into the khet
-    const leaves = [0, 0.33, 0.66].map((ph) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.03, 0.14), mat(0x6fbf4a)); l.userData.ph = ph; scene.add(l); return l; });
+    if (bankL.length > 3) for (const bk of [bankL, bankR]) scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(bk), bankL.length * 2, 0.2, 6), mud));
+    // a little bamboo sluice gate where it cuts through the aal
+    const sl = new THREE.Group(), bam = mat(0xc9a86a); sl.position.copy(gateW); kg.getWorldQuaternion(sl.quaternion);
+    const across = new THREE.Vector3(-inward.z, 0, inward.x);
+    for (const sd of [-0.8, 0.8]) { const post = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 1.1, 6), bam); post.position.copy(across).multiplyScalar(sd).setY(0.55); sl.add(post); }
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.7, 6), bam); bar.position.y = 1.05; bar.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), across); sl.add(bar);
+    scene.add(sl);
+    // Python rides the current from the skills pond into the project field
+    const rideTiles = [0, 0.34, 0.67].map((ph) => { const l = label("Py", 0.5, { bg: "#3f7fd8", font: "800 64px 'JetBrains Mono', Consolas, monospace" }); l.userData.ph = ph; scene.add(l); return l; });
+    const leaves = [0.17, 0.5, 0.84].map((ph) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.03, 0.13), mat(0x6fbf4a)); l.userData.ph = ph; scene.add(l); return l; });
+    const sign = label("Python → projects 🌾", 0.48, { bg: "rgba(10,20,48,.85)" });
+    const sp = ch.getPointAt(0.45); sign.position.set(sp.x, 1.9, sp.z); scene.add(sign);
+    langTag(sign, { en: "Python → projects 🌾", bng: "পাইথন → প্রজেক্ট 🌾" }, 0.48);
     const splash = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.42, 20), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false }));
-    splash.rotation.x = -Math.PI / 2; splash.position.copy(end).setY(0.25); splash.userData.noShadow = true; scene.add(splash);
-    const speed = 1.3 / len;                                        // ~1.3 m a second, always on
+    splash.rotation.x = -Math.PI / 2; splash.position.copy(end).setY(0.27); splash.userData.noShadow = true; scene.add(splash);
+    const speed = 1.2 / len;                                         // ~1.2 m a second, never stops
     tick.push((t, dt) => {
-      tex.offset.x -= dt * 0.6;
-      leaves.forEach((l) => {
-        const u = (t * speed + l.userData.ph) % 1, p = ch.getPointAt(u); sideAt(u, sv);
-        l.position.set(p.x + sv.x * Math.sin(t + l.userData.ph * 9) * 0.2, 0.19, p.z + sv.z * Math.sin(t + l.userData.ph * 9) * 0.2);
-        l.rotation.y = t * 0.8 + l.userData.ph * 6;
-      });
+      tex.offset.x -= dt * 0.55;
+      const along = (o, lift, wob) => {
+        const u = (t * speed + o.userData.ph) % 1, p = ch.getPointAt(u); sideAt(u, sv); const w = Math.sin(t * 1.3 + o.userData.ph * 9) * wob;
+        o.position.set(p.x + sv.x * w, yAt(p) + lift, p.z + sv.z * w);
+        const fade = Math.min(1, u * 12, (1 - u) * 12); return fade;
+      };
+      rideTiles.forEach((l) => { const f = along(l, 0.38 + Math.sin(t * 3 + l.userData.ph * 7) * 0.05, 0.15); l.material.opacity = f; });
+      leaves.forEach((l) => { along(l, 0.04, 0.25); l.rotation.y = t * 0.8 + l.userData.ph * 6; });
+      sign.position.y = 1.9 + Math.sin(t * 1.4) * 0.07;
       const k = (t * 1.4) % 1; splash.scale.setScalar(0.6 + k * 1.6); splash.material.opacity = 0.6 * (1 - k);
     });
   }
