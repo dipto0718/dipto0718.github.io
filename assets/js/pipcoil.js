@@ -116,36 +116,77 @@ export function startPipCoil(svg, reduced) {
   const sTail = sp.at[TAIL_END] * STEP, sRise = sp.at[RISE] * STEP;
   const px = new Float32Array(sp.n), py = new Float32Array(sp.n), w = new Float32Array(sp.n);
   const t0 = performance.now();
-  let raf = 0, headOp = 0;
+  const tongue = svg.querySelector(".pip-tongue"), hood = svg.querySelector(".pip-hood");
+  /* organic wobble: a few out-of-step sines, so it never looks like a loop */
+  const wob = (t, f, p = 0) => Math.sin(t * f + p) * 0.6 + Math.sin(t * f * 2.13 + p * 1.7 + 1.3) * 0.28 + Math.sin(t * f * 3.71 + p * 0.6 + 4.1) * 0.12;
+  /* the head: still for a while, then turns to look somewhere else; the neck follows a moment later */
+  const LOOKS = [[0, 0, 0], [-18, -6, -16], [15, -10, 13], [-8, -16, -6], [11, 5, 9], [2, -6, 3], [-12, 4, -10]];
+  const look = { x: 0, y: 0, r: 0 }, vel = { x: 0, y: 0, r: 0 }, target = { x: 0, y: 0, r: 0 };
+  const hist = [];
+  let raf = 0, headOp = 0, last = 0, nextLook = 3.2, lastPick = 0, speaking = false, nextFlick = 2.9;
+  const flick = () => {
+    if (reduced || !tongue?.animate) return;
+    tongue.animate([{ transform: "scaleY(0)" }, { transform: "scaleY(1)", offset: 0.22 }, { transform: "scaleY(.35)", offset: 0.42 },
+      { transform: "scaleY(1)", offset: 0.62 }, { transform: "scaleY(0)" }], { duration: 430, easing: "ease-in-out" });
+  };
+  const delayed = (tt) => {                     // where the head was tt seconds ago
+    for (let k = hist.length - 1; k >= 0; k--) if (hist[k][0] <= tt) return hist[k];
+    return hist[0] || [0, 0, 0];
+  };
   const frame = (now) => {
-    const t = (now - t0) / 1000;
+    const t = (now - t0) / 1000, dt = Math.min(0.05, t - last); last = t;
     const grow = reduced ? 1 : smooth((t - 0.4) / 2.1);          // Pip climbs up and wraps round
+    const settled = reduced ? 0 : smooth((t - 2.5) / 0.9);
     const m = Math.max(4, Math.min(sp.n, Math.round(sp.n * grow)));
-    const breathe = 1 + 0.045 * Math.sin(t * 1.8);
+
+    if (t > nextLook) {                          // pick a new place to look (or face the camera while talking)
+      let k; do { k = (Math.random() * LOOKS.length) | 0; } while (k === lastPick);
+      if (speaking && Math.random() < 0.6) k = 0;
+      lastPick = k; [target.x, target.y, target.r] = LOOKS[k];
+      nextLook = t + 1.3 + Math.random() * 2.8;
+      if (Math.random() < 0.55) nextFlick = Math.min(nextFlick, t + 0.35);
+    }
+    if (t > nextFlick && settled > 0.5) { flick(); nextFlick = t + (speaking ? 0.9 : 1.8) + Math.random() * (speaking ? 1.2 : 3); }
+    for (const k of ["x", "y", "r"]) {           // a spring: quick turn, tiny overshoot, then still
+      const acc = (target[k] - look[k]) * 22 - vel[k] * 7.2;
+      vel[k] += acc * dt; look[k] += vel[k] * dt;
+    }
+    hist.push([t, look.x * settled, look.y * settled]);
+    while (hist.length && hist[0][0] < t - 1.2) hist.shift();
+
+    const breathe = 1 + 0.03 * wob(t, 1.1);      // slow, uneven breathing
     for (let i = 0; i < m; i++) {
       const s = i * STEP;
-      let off = 1.3 * Math.sin((2 * Math.PI * s) / 150 - 2 * t);           // the coil barely ripples
-      const kt = smooth((sTail - s) / 170);                                 // the hanging tail sways
-      off += kt * 9 * Math.sin(2.2 * t - (sTail - s) / 34);
+      let off = 0.9 * wob(t - s / 90, 0.9);                                  // the coil only shifts a little
+      const kt = smooth((sTail - s) / 190);                                  // the hanging tail: a slow wave runs down it
+      off += kt * (5 + 4 * kt) * wob(t - (sTail - s) / 60, 1.25, 2);
       let ox = sp.nx[i] * off, oy = sp.ny[i] * off;
-      const kh = smooth((s - sRise) / 190);                                  // the raised hood sways
-      ox += kh * 12 * Math.sin(1.05 * t); oy += kh * 5 * Math.sin(2.1 * t + 0.7);
+      const kh = smooth((s - sRise) / 210);                                  // the neck follows the head, a beat late
+      if (kh > 0) {
+        const [, hx, hy] = delayed(t - (sp.len - s) / 260);
+        ox += kh * (hx + 3 * wob(t, 0.7, 1)); oy += kh * (hy + 2 * wob(t, 0.8, 3));
+      }
       px[i] = sp.x[i] + ox; py[i] = sp.y[i] + oy;
       const fTail = s / sTail, fHead = (sp.len - s) / 90;
       w[i] = W * breathe * Math.min(1, 0.1 + 0.9 * Math.min(1, fTail) ** 0.8) * (fHead < 1 ? 0.74 + 0.26 * fHead : 1);
     }
-    const phase = (t * 8) % 26;                                              // the pattern creeps: it slithers
+    const phase = (13 + 9 * wob(t, 0.28)) % 26;                              // scales slide back and forth as it grips
     paint(skinBack, px, py, w, 0, m, phase);
     paint(skinFront, px, py, w, sp.at[FRONT[0]], Math.min(m, sp.at[FRONT[1]]), phase);
     const x = px[m - 1], y = py[m - 1], b = Math.max(0, m - 5);
     const a = (Math.atan2(y - py[b], x - px[b]) * 180) / Math.PI + 90;
-    const rot = Math.max(-30, Math.min(30, ((a + 540) % 360) - 180)) + 5 * Math.sin(t * 1.6);
+    const rot = Math.max(-30, Math.min(30, ((a + 540) % 360) - 180)) * (1 - settled * 0.6) + look.r * settled + 1.5 * wob(t, 0.9, 5);
+    const flare = 1 + (speaking ? 0.06 : 0) + 0.03 * wob(t, 0.6, 2);
     head.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(1.22) translate(0 -40)`);
+    if (hood) hood.style.transform = `scaleX(${flare.toFixed(3)})`;
     const want = (m - 1) * STEP > 50 && !inside(x, y, NECK) ? 1 : 0;      // hide the head while it is behind the neck
     headOp += (want - headOp) * (reduced ? 1 : 0.2);
     head.setAttribute("opacity", headOp.toFixed(2));
     if (!reduced) raf = requestAnimationFrame(frame);
   };
   raf = requestAnimationFrame(frame);
-  return { stop() { cancelAnimationFrame(raf); } };
+  return {
+    stop() { cancelAnimationFrame(raf); },
+    speak(on) { speaking = on; if (on) { nextLook = 0; nextFlick = 0; } },
+  };
 }

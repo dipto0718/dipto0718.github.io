@@ -401,6 +401,23 @@ function intro() {
   box.addEventListener("keydown", (e) => { if (["Enter", " ", "Escape"].includes(e.key)) { e.preventDefault(); enter(); } });
 }
 
+const PIP_INTRO = "Namaste! 🙏 I'm Pip, Diptanil's Python. Like Vasuki round Mahadev's neck, I live round his. Today I'm your guide to his village. Tap, and follow me!";
+
+/* Pip speaks from the CREATOR frame, typing like his village bubble */
+function pipIntro(rv, coil) {
+  const box = $(".rv-say", rv), p = box && $("p", box);
+  if (!p) return () => {};
+  const text = (PIP[lang] && PIP[lang].intro) || PIP_INTRO;
+  let k = 0, timer = 0;
+  box.classList.add("on"); coil?.speak(true);
+  if (reduced) { p.textContent = text; coil?.speak(false); return () => {}; }
+  timer = setInterval(() => {
+    p.textContent = text.slice(0, ++k);
+    if (k >= text.length) { clearInterval(timer); setTimeout(() => coil?.speak(false), 600); }
+  }, 24);
+  return () => clearInterval(timer);
+}
+
 /* a soft "sssss": filtered noise with a little flutter */
 function hiss() {
   try {
@@ -422,10 +439,10 @@ function hiss() {
 /* ---------------- reveal: my photo, two words, then the village ---------------- */
 function reveal(root) {
   const rv = $("#reveal");
-  let stage = 0, lastAt = 0, coil = null;
+  let stage = 0, lastAt = 0, coil = null, stopIntro = () => {};
   const leave = () => {
     if (stage === 3) return;
-    const fromPip = stage === 2; stage = 3;
+    const fromPip = stage === 2; stage = 3; stopIntro();
     if (rv && fromPip && !reduced) {                 // Pip slides down off my neck, then a flash
       rv.classList.add("pip-down");
       setTimeout(() => rv.classList.add("flash"), 520);
@@ -447,7 +464,10 @@ function reveal(root) {
   const go = (n) => {
     stage = n; lastAt = performance.now(); rv.classList.toggle("s1", n === 1); rv.classList.toggle("s2", n === 2);
     if (n === 2 && musicPref() !== "off") setTimeout(hiss, 750);   // Pip arrives with a hiss
-    if (n === 2 && !coil) coil = startPipCoil($(".rv-pip"), reduced);   // Pip slithers round my neck, and keeps moving
+    if (n === 2 && !coil) {
+      coil = startPipCoil($(".rv-pip"), reduced);   // Pip slithers round my neck, and keeps moving
+      setTimeout(() => { if (stage === 2) stopIntro = pipIntro(rv, coil); }, reduced ? 200 : 700);   // talks while he wraps round
+    }
   };
   const next = () => {
     if (performance.now() - lastAt < 650) return;  // one tap, one step

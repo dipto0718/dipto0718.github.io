@@ -611,12 +611,10 @@ main{overflow-x:clip}
 .hood-out{fill:#2b64a3;stroke:#1d4a78;stroke-width:3}
 .hood-in{fill:#4d8fd6}
 .hood-mark{fill:none;stroke:var(--py-yellow);stroke-width:5;stroke-linecap:round}
-.pip-hood{transform-box:fill-box;transform-origin:50% 85%;animation:pipHood 3.2s ease-in-out infinite}
-@keyframes pipHood{50%{transform:scaleX(1.07) scaleY(1.02)}}
+.pip-hood{transform-box:fill-box;transform-origin:50% 85%;transition:transform .5s ease}
 .pip-head{filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
-.pip-tongue{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);animation:pipTongue 2.6s ease-in-out 2.2s infinite}
-.pip-eyes{transform-box:fill-box;transform-origin:50% 50%;animation:pipBlink 4.2s ease-in-out 3s infinite}
-@keyframes pipTongue{0%,70%,100%{transform:scaleY(0)}74%,80%{transform:scaleY(1)}77%{transform:scaleY(.6)}84%{transform:scaleY(0)}}
+.pip-tongue{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0)}
+.pip-eyes{transform-box:fill-box;transform-origin:50% 50%;animation:pipBlink 5.3s ease-in-out 3s infinite}
 @keyframes pipBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
 /* last tap: Pip slides down off my neck, a flash, and he is waiting at the gate */
 .pip-fall{transition:transform .6s cubic-bezier(.5,0,.75,0),opacity .6s ease .15s}
@@ -630,6 +628,16 @@ main{overflow-x:clip}
   filter:drop-shadow(0 0 6px rgba(255,205,70,.95)) drop-shadow(0 0 26px rgba(255,170,40,.65))}
 #reveal.s2 .w2{animation:creatorGlow 2s ease-in-out .9s infinite}
 @keyframes creatorGlow{50%{filter:drop-shadow(0 0 10px rgba(255,220,90,1)) drop-shadow(0 0 40px rgba(255,170,40,.85))}}
+/* Pip introduces himself, speaking from the CREATOR frame */
+.rv-say{position:absolute;z-index:3;right:12px;bottom:78px;width:min(270px,42vw);
+  padding:10px 13px 11px;border-radius:16px;background:rgba(28,20,14,.3);color:#fff6e6;border:1px solid rgba(255,210,74,.45);
+  -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);text-shadow:0 1px 3px rgba(0,0,0,.7);
+  font:500 .88rem/1.45 var(--f-body);opacity:0;transform:translateY(10px);transition:opacity .35s,transform .45s ease;pointer-events:none}
+@media (min-width:1100px){.rv-say{right:auto;bottom:auto;left:calc(50% + min(80vh,112vw) * .444 + 14px);top:calc(100% - min(80vh,112vw) * .62);width:min(300px,calc(50vw - min(80vh,112vw) * .444 - 30px))}}
+.rv-say.on{opacity:1;transform:none}
+.rv-say b{display:block;font:700 .76rem var(--f-mono);color:#ffd24a;margin-bottom:2px}
+.rv-say p{margin:0;min-height:2.9em}
+#reveal.pip-down .rv-say{opacity:0;transition:opacity .25s}
 .rv-foot{position:absolute;left:0;right:0;bottom:0;padding:60px 20px 22px;text-align:center;
   background:linear-gradient(rgba(21,19,18,0),rgba(21,19,18,.9) 60%)}
 .rv-name{margin:0;font:700 clamp(1.05rem,2.6vw,1.4rem) var(--f-head);color:#f6ede3;letter-spacing:.01em}
@@ -734,5 +742,7 @@ main{overflow-x:clip}
   .rv-fig.f2{left:44%}
   .rv-word.w2{font-size:15.5vw}
   .rv-words{bottom:calc(66vh * .93)}
+  .rv-say{top:7vh;bottom:auto;left:50%;right:auto;width:min(320px,88vw);transform:translate(-50%,10px);font-size:.84rem;text-align:center}
+  .rv-say.on{transform:translate(-50%,0)}
   .rv-word{font-size:14vw}
 }
