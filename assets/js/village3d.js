@@ -24,7 +24,7 @@ const VIEW = {
 };const LINES = {
   gate: "Here we are, the village gate! 🚪 I slid off his neck and got here first. Scroll, the first stop is his ghar. Follow me!",
   ghar: "This is his ghar. Meet Priti Mom at the gate, the “Teacher of Discipline” of this house! 📏 Here, take the cycle from his home 🚲, we'll ride through the village! The walls are his education, brick by brick: Moregram High School, Rampurhat High School, then B.Tech CSE with CGPA 8.73. 💪",
-  pond: "My pukur! 🪷 I guard his capabilities here. Python first, always. 🐍",
+  pond: "This pukur is my home! 🪷 I guard his capabilities here. Python first, always. 🐍",
   khet: "Other fields grow rice, his grow projects! Which one is yours? Tell me what you run in the card and I'll point at the right crop. 🌾",
   pathsala: "Mastermosai (School Master) er Pathshala! Akash Master is waiting at the gate with his book. The little ones in white uniforms are running about out front. Shh, ride slowly!",
   rasta: "The road so far. Every milestone stone is a step of his journey.",
@@ -1365,14 +1365,15 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     // level with Pip's head while riding; at a stop, roll a little past Pip so his long body stays behind you, not across the view
     const ns = Math.min(ROAD.length - 1, Math.round(cur)), atStop = ns > 1 ? 1 - THREE.MathUtils.smoothstep(Math.abs(cur - ns), 0.15, 0.5) : 0;
     roadLen ||= curve.getLength();
-    const u = THREE.MathUtils.clamp(s - 0.003 + (5 / roadLen) * atStop, 0.0005, 0.9995);
+    const u = THREE.MathUtils.clamp(s - 0.003 + ((AHEAD[ns] || 5) / roadLen) * atStop, 0.0005, 0.9995);
     curve.getPointAt(u, rp); curve.getTangentAt(u, rt);
     // ride on the far side of the road; at a stop, pull over to the verge AWAY from the place, so all of it fits in your eyes
     tmpSide.set(-rt.z, 0, rt.x).normalize();
     let side = -2.4;
     if (atStop > 0) {
       const d = tmpFoc.copy(FOCUS[ns]).sub(rp).dot(tmpSide), want = (ROOM[ns] || 13) - 3;   // d: how far the place is to the side
-      const away = -Math.sign(d || 1) * Math.min(8, Math.max(2.4, want - Math.abs(d)));
+      // the pukur: pull over on the pond's own side of the road, past Pip, so Pip (on the road) is never between you and the water
+      const away = ns === 2 ? Math.sign(d || 1) * 3.2 : -Math.sign(d || 1) * Math.min(LAT[ns] || 8, Math.max(2.4, want - Math.abs(d)));
       side = THREE.MathUtils.lerp(side, away, atStop);
     }
     rp.addScaledVector(tmpSide, side);
@@ -1396,7 +1397,8 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     rider.userData.legs[0].rotation.x = -1.1 + Math.sin(pedal) * 0.45; rider.userData.legs[1].rotation.x = -1.1 - Math.sin(pedal) * 0.45;
   }
   const tmpSide = new THREE.Vector3(), tmpFoc = new THREE.Vector3();
-  const ROOM = [0, 0, 19, 16, 22, 12, 14, 17];        // how far back you stop from each place, so all of it fits in your eyes
+  const ROOM = [0, 0, 0, 16, 22, 12, 14, 17];        // how far back you stop from each place, so all of it fits in your eyes
+  const LAT = [0, 0, 8, 8, 8, 8, 8, 8], AHEAD = [0, 0, 7, 5, 5, 5, 5, 5];
 
   const pip = new Pip(scene);
   const codeCanvas = document.createElement("canvas"), codeCtx = codeCanvas.getContext("2d");
