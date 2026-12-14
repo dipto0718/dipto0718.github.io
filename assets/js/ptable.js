@@ -7,13 +7,13 @@
 
 // group id → colour + names (English · Benglish · Hinglish)
 const GROUPS = {
-  py:    { c: "#3f7fd8", en: "Python family",       bn: "Python poribar",       hi: "Python parivaar" },
-  ai:    { c: "#22a06b", en: "AI / ML",             bn: "AI / ML",              hi: "AI / ML" },
-  auto:  { c: "#e0a526", en: "Automation",          bn: "Automation",           hi: "Automation" },
-  data:  { c: "#8b5cc7", en: "Data & DBMS",         bn: "Data & DBMS",          hi: "Data & DBMS" },
-  web:   { c: "#e2672a", en: "Web",                 bn: "Web",                  hi: "Web" },
-  tools: { c: "#7b8794", en: "Also speaks",         bn: "Aro jani",             hi: "Ye bhi aata hai" },
-  proj:  { c: "#c23b5a", en: "Picked up in projects", bn: "Project-e shikhechi", hi: "Projects mein seekha" },
+  py:    { c: "#3f7fd8", bng: "পাইথন পরিবার", en: "Python family",       bn: "Python poribar",       hi: "Python parivaar" },
+  ai:    { c: "#22a06b", bng: "AI / ML", en: "AI / ML",             bn: "AI / ML",              hi: "AI / ML" },
+  auto:  { c: "#e0a526", bng: "অটোমেশন", en: "Automation",          bn: "Automation",           hi: "Automation" },
+  data:  { c: "#8b5cc7", bng: "ডেটা ও DBMS", en: "Data & DBMS",         bn: "Data & DBMS",          hi: "Data & DBMS" },
+  web:   { c: "#e2672a", bng: "ওয়েব", en: "Web",                 bn: "Web",                  hi: "Web" },
+  tools: { c: "#7b8794", bng: "আরও জানি", en: "Also speaks",         bn: "Aro jani",             hi: "Ye bhi aata hai" },
+  proj:  { c: "#c23b5a", bng: "প্রজেক্টে শিখেছি", en: "Picked up in projects", bn: "Project-e shikhechi", hi: "Projects mein seekha" },
 };
 
 // [symbol, name, group, grid row, grid col, words that match a project's tech list]
@@ -71,6 +71,9 @@ const TXT = {
   bn: { title: "Diptanil-er Periodic Table", key: "Ekta tile kibhabe porbe", num: "number", sym: "chinho", used: "project", tap: "Je kono element-e tap koro, dekho kon kon project-e laglo.",
         none: "Khet-er kono project-e eta ekhono lekha nei, kintu ami eta use kori.", made: "Eta diye bana compound (project)", open: "Khet-e kholo",
         all: "Sob group", fRow: "Project banate banate shikhechi" },
+  bng: { title: "দীপ্তনীলের পর্যায় সারণি", key: "একটা টাইল কীভাবে পড়বে", num: "নম্বর", sym: "চিহ্ন", used: "প্রজেক্ট", tap: "যেকোনো মৌলে ট্যাপ করো, দেখো কোন কোন প্রজেক্টে লেগেছে।",
+        none: "খেতের কোনো প্রজেক্টে এটা এখনও লেখা নেই, কিন্তু আমি এটা ব্যবহার করি।", made: "এটা দিয়ে বানানো যৌগ (প্রজেক্ট)", open: "খেতে খোলো",
+        all: "সব গ্রুপ", fRow: "প্রজেক্ট বানাতে বানাতে শিখেছি" },
   hi: { title: "Diptanil ki Periodic Table", key: "Tile kaise padhein", num: "number", sym: "symbol", used: "projects", tap: "Kisi bhi element pe tap karo, dekho kin projects mein laga.",
         none: "Khet ke kisi project mein ye abhi likha nahi hai, par main ise use karta hoon.", made: "Isse bane compound (projects)", open: "Khet mein kholo",
         all: "Saare groups", fRow: "Projects banate hue seekha" },

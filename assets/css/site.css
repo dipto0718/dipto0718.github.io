@@ -537,6 +537,24 @@ main{overflow-x:clip}
 .lang select{appearance:none;-webkit-appearance:none;border:1.5px solid var(--line);background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%237a6a58' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center/10px;
   color:var(--ink);font:600 .82rem var(--f-body);padding:8px 28px 8px 12px;border-radius:999px;cursor:pointer}
 .lang select:focus-visible{outline:3px solid #2f6bff;outline-offset:2px}
+/* "you can change the language here": a pulsing ring on the picker and a small tag under it */
+.lang{position:relative}
+.lang.hinting select{animation:langRing 1.4s ease-out infinite}
+@keyframes langRing{0%{box-shadow:0 0 0 0 rgba(255,183,40,.75)}100%{box-shadow:0 0 0 12px rgba(255,183,40,0)}}
+.lang-hint{position:absolute;top:calc(100% + 12px);right:-6px;z-index:60;display:block;width:max-content;max-width:62vw;padding:8px 12px 9px;border-radius:12px;
+  background:#1b2a52;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.3);text-align:left;line-height:1.25;cursor:pointer;
+  animation:hintBob 1.6s ease-in-out infinite;transition:opacity .4s}
+.lang-hint::before{content:"";position:absolute;top:-7px;right:26px;border:7px solid transparent;border-top:0;border-bottom-color:#1b2a52}
+.lang-hint b{display:block;font:700 .92rem 'Noto Sans Bengali','Nirmala UI','Vrinda',var(--f-body)}
+.lang-hint small{display:block;font:600 .7rem var(--f-mono);color:#ffd24a;margin-top:2px}
+.lang-hint.out{opacity:0}
+@keyframes hintBob{50%{transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){.lang.hinting select,.lang-hint{animation:none}}
+/* Bengali script reads better in a Bengali face */
+html[lang="bn"] body{font-family:var(--f-body),'Noto Sans Bengali','Nirmala UI','Vrinda','Kohinoor Bangla',sans-serif}
+/* the post office address in the Dak stop */
+.addr{margin:14px 0 4px;padding:10px 14px;border:1.5px dashed #d63a2f;border-radius:12px;background:rgba(214,58,47,.06);font-size:.92rem;line-height:1.5}
+.addr b{display:block;color:#d63a2f;font-size:.86rem;letter-spacing:.02em}
 @media (max-width:640px){.lang select{padding:7px 22px 7px 9px;font-size:.74rem;background-position:right 7px center}}
 
 /* khet chooser: "what do you run?" */

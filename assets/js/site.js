@@ -191,7 +191,7 @@ function renderPathsala(s) {
       : `<div class="room reveal" style="--d:${i * 0.1}s">${inner}<span class="soon">opening soon</span></div>`;
   }).join("");
   const links = [];
-  if (s.site) links.push(`<a class="btn primary" href="${esc(s.site)}" target="_blank" rel="noopener">🏫 Visit the Pathsala</a>`);
+  if (s.site) links.push(`<a class="btn primary" href="${esc(s.site)}" target="_blank" rel="noopener">🏫 Visit Mastermosai-er Pathshala</a>`);
   if (s.channel) links.push(`<a class="btn ghost" href="${esc(s.channel)}" target="_blank" rel="noopener">▶ YouTube channel</a>`);
   if (s.code) links.push(`<a class="btn ghost" href="${esc(s.code)}" target="_blank" rel="noopener">🧑‍🏫 Mastermosai AI · code ↗</a>`);
   $("#school-links").innerHTML = links.join("");
@@ -297,15 +297,30 @@ new MutationObserver(() => jonaki?.setNight(isNight())).observe(document.documen
 new MutationObserver(() => music.setNight(isNight())).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 document.addEventListener("visibilitychange", () => (document.hidden ? music.pause() : music.resume()));
 
-/* ---------------- language: English · Benglish · Hinglish ---------------- */
+/* ---------------- language: English · বাংলা · Benglish · Hinglish ---------------- */
 let lang = applyLang(getLang());
 const langSel = $("#lang");
 if (langSel) {
-  const full = { en: "English", bn: "Benglish", hi: "Hinglish" }, short = { en: "EN", bn: "BN", hi: "HI" };
+  const full = { en: "English", bng: "বাংলা", bn: "Benglish", hi: "Hinglish" }, short = { en: "EN", bng: "বাং", bn: "BN", hi: "HI" };
   const fitLang = () => [...langSel.options].forEach((o) => { o.textContent = (innerWidth < 640 ? short : full)[o.value]; });
   fitLang(); addEventListener("resize", fitLang);
   langSel.value = lang;
-  langSel.addEventListener("change", () => { lang = applyLang(langSel.value); village?.resay(); renderCapabilities(); });
+  // a hint at the picker until the visitor has changed the language once
+  const hintBox = langSel.closest(".lang"), hint = $(".lang-hint");
+  let seen = false; try { seen = localStorage.getItem("village-lang-seen") === "1"; } catch (e) { /* private mode */ }
+  const hideHint = (remember) => {
+    hintBox?.classList.remove("hinting"); hint?.classList.add("out"); setTimeout(() => { if (hint) hint.hidden = true; }, 400);
+    if (remember) try { localStorage.setItem("village-lang-seen", "1"); } catch (e) { /* private mode */ }
+  };
+  const showHint = () => {
+    if (seen || !hint) return;
+    hint.hidden = false; hintBox.classList.add("hinting");
+    setTimeout(() => hideHint(false), 9000);
+  };
+  hint?.addEventListener("click", () => { hideHint(true); langSel.focus(); try { langSel.showPicker(); } catch (e) { /* not supported */ } });
+  if (document.documentElement.classList.contains("intro-on")) addEventListener("village:enter", () => setTimeout(showHint, 2600), { once: true });
+  else setTimeout(showHint, 1500);
+  langSel.addEventListener("change", () => { hideHint(true); lang = applyLang(langSel.value); village?.resay(); renderCapabilities(); });
 }
 
 /* ---------------- 3D village (Three.js) · falls back to the 2D village ---------------- */

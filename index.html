@@ -24,7 +24,7 @@ try{var t=localStorage.getItem("village-theme");if(t)r.dataset.theme=t;}catch(e)
 if(!location.hash)document.documentElement.classList.add("intro-on");</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Diptanil Chakraborty","jobTitle":"Python Developer · AI/ML Developer",
- "address":{"@type":"PostalAddress","addressLocality":"Kolkata","addressRegion":"West Bengal","addressCountry":"IN"},
+ "address":{"@type":"PostalAddress","streetAddress":"Vill + P.O. Moregram","addressLocality":"Moregram, Murshidabad","addressRegion":"West Bengal","postalCode":"742226","addressCountry":"IN"},
  "alumniOf":"Maulana Abul Kalam Azad University of Technology (MAKAUT)","knowsLanguage":["English","Bengali","Hindi"],
  "worksFor":{"@type":"Organization","name":"Aflame-d-Blue"},"url":"https://dipto0718.github.io/","sameAs":["https://www.linkedin.com/in/diptanil-chakraborty-23p","https://github.com/dipto0718"]}
 </script>
@@ -92,13 +92,14 @@ if(!location.hash)document.documentElement.classList.add("intro-on");</script>
     <a href="#ghar" data-stop="ghar"><span aria-hidden="true">🛖</span><b>Ghar</b></a>
     <a href="#pond" data-stop="pond"><span aria-hidden="true">🐍</span><b>Python</b></a>
     <a href="#khet" data-stop="khet"><span aria-hidden="true">🌾</span><b>Khet</b></a>
-    <a href="#pathsala" data-stop="pathsala"><span aria-hidden="true">🏫</span><b>Pathsala</b></a>
+    <a href="#pathsala" data-stop="pathsala"><span aria-hidden="true">🏫</span><b>Pathshala</b></a>
     <a href="#rasta" data-stop="rasta"><span aria-hidden="true">🛤️</span><b>Rasta</b></a>
     <a href="#haat" data-stop="haat"><span aria-hidden="true">🏪</span><b>Haat</b></a>
     <a href="#dak" data-stop="dak"><span aria-hidden="true">📮</span><b>Dak</b></a>
   </nav>
   <label class="lang"><span class="sr-only">Language</span>
-    <select id="lang" aria-label="Language"><option value="en">English</option><option value="bn">Benglish</option><option value="hi">Hinglish</option></select>
+    <select id="lang" aria-label="Language"><option value="en">English</option><option value="bng">বাংলা</option><option value="bn">Benglish</option><option value="hi">Hinglish</option></select>
+    <span class="lang-hint" aria-hidden="true" hidden><b>🌐 ভাষা বদলাও</b><small>Change language · Bhasha badlo</small></span>
   </label>
   <button class="music" type="button" aria-pressed="false" aria-label="Village music" title="Play village music">
     <span class="note-i" aria-hidden="true">🎵</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -182,7 +183,7 @@ if(!location.hash)document.documentElement.classList.add("intro-on");</script>
       <a class="btn primary" href="#ghar" data-i18n="hero.cta1">Start the village tour ↓</a>
       <a class="btn ghost" href="#khet" data-i18n="hero.cta2">See the crops 🌾</a>
     </div>
-    <p class="loc">📍 Kolkata, West Bengal · English · বাংলা · हिन्दी</p>
+    <p class="loc" data-i18n="hero.loc">📍 Moregram, Murshidabad, West Bengal · English · বাংলা · हिन्दी</p>
   </div>
 
   <button class="snake peek" type="button" aria-label="Talk to Pip the Python">
@@ -209,14 +210,14 @@ if(!location.hash)document.documentElement.classList.add("intro-on");</script>
         <div class="brick-row"><span class="brick b-deg">B.Tech · CSE</span><span class="door2" aria-hidden="true"></span><span class="brick b-deg">MAKAUT</span></div>
       </div>
       <div class="found">10th · Moregram High School &nbsp;·&nbsp; 12th · Rampurhat High School</div>
-      <figcaption>My home is built from education, brick by brick.</figcaption>
+      <figcaption data-i18n="ghar.cap">My home is built from education, brick by brick.</figcaption>
     </figure>
     <div class="copy">
       <h2 id="ghar-h" data-i18n="ghar.h">From a village, with <span class="py">Python</span> ❤️</h2>
-      <p>I'm <b>Diptanil Chakraborty</b>, a Computer Science &amp; Engineering graduate (B.Tech, MAKAUT · CGPA 8.73) from a village, now building in Kolkata. I work across <b>Python, web development, AI/ML and IT support</b>, and I've done client-facing technical coordination too.</p>
-      <p>Where I come from, the best businesses are small: the clinic on the main road, the biryani shop near the station, the coaching centre above the market. They work hard, but they lose customers to missed calls, late replies and forgotten follow-ups. <b>So I write code that remembers for them.</b></p>
-      <p><b class="brand-inline">Aflame<i>-d-</i>Blue</b> is my studio. A blue flame is the hottest part of a fire, and every bot, website and reel I build carries a small blue flame.</p>
-      <ul class="facts">
+      <p data-i18n="ghar.p1">I'm <b>Diptanil Chakraborty</b>, a Computer Science &amp; Engineering graduate (B.Tech, MAKAUT · CGPA 8.73) from a village, now building in Kolkata. I work across <b>Python, web development, AI/ML and IT support</b>, and I've done client-facing technical coordination too.</p>
+      <p data-i18n="ghar.p2">Where I come from, the best businesses are small: the clinic on the main road, the biryani shop near the station, the coaching centre above the market. They work hard, but they lose customers to missed calls, late replies and forgotten follow-ups. <b>So I write code that remembers for them.</b></p>
+      <p data-i18n="ghar.p3"><b class="brand-inline">Aflame<i>-d-</i>Blue</b> is my studio. A blue flame is the hottest part of a fire, and every bot, website and reel I build carries a small blue flame.</p>
+      <ul class="facts" data-i18n="ghar.facts">
         <li><b>B.Tech CSE</b><span>MAKAUT · 2023 · CGPA 8.73</span></li>
         <li><b>School</b><span>12th · Rampurhat High School · 10th · Moregram High School</span></li>
         <li><b>Jadavpur University</b><span>Specialized Training in AI &amp; Data Science · project: AI Interior Designer (Stable Diffusion XL)</span></li>
@@ -225,7 +226,7 @@ if(!location.hash)document.documentElement.classList.add("intro-on");</script>
         <li><b>Languages</b><span>English · Bengali · Hindi</span></li>
       </ul>
       <h3 class="q-h" data-i18n="ghar.q">Key qualities</h3>
-      <ul class="qualities">
+      <ul class="qualities" data-i18n="ghar.quals">
         <li><b>🧭 Leader</b><span>2× Best Opponent Leader, Mock Youth Parliament</span></li>
         <li><b>🧯 Situation handler</b><span>Kept 10+ live brand activations running across 3 zones of West Bengal</span></li>
         <li><b>💪 Hard-working</b><span>From a village school to B.Tech CSE with CGPA 8.73</span></li>
@@ -285,8 +286,8 @@ if(!location.hash)document.documentElement.classList.add("intro-on");</script>
 
 <!-- ============ STOP 4 · PATHSALA (school) ============ -->
 <section id="pathsala" class="stop pathsala-stop" aria-labelledby="pathsala-h">
-  <div class="stop-tag" data-i18n="tag.pathsala">Stop 4 · <b>Pathsala</b> (the village school)</div>
-  <h2 id="pathsala-h">Mastermosai er Pathsala <span class="bn" lang="bn">মাস্টারমশাইয়ের পাঠশালা</span></h2>
+  <div class="stop-tag" data-i18n="tag.pathsala">Stop 4 · <b>Mastermosai-er Pathshala</b> (the village school)</div>
+  <h2 id="pathsala-h">Mastermosai-er Pathshala <span class="bn" lang="bn">মাস্টারমশাইয়ের পাঠশালা</span></h2>
   <p class="sub" id="pathsala-about"></p>
   <div class="school" id="school">
     <div class="school-roof"><span class="bell" aria-hidden="true">🔔</span><b>PATHSALA</b></div>
@@ -342,14 +343,15 @@ if(!location.hash)document.documentElement.classList.add("intro-on");</script>
     <div class="copy">
       <h2 id="dak-h" data-i18n="dak.h">Want this for your business?</h2>
       <p data-i18n="dak.p">Clinic, gym, restaurant, salon, coaching centre or real-estate office: tell me where customers slip away and I'll grow you an automation for it.</p>
-      <div class="services">
+      <div class="services" data-i18n="dak.svc">
         <div class="svc"><span aria-hidden="true">💬</span><div><b>WhatsApp bots</b><small>Replies in 2 seconds, bookings, reminders, reviews and a daily owner report</small></div></div>
         <div class="svc"><span aria-hidden="true">🌐</span><div><b>Websites</b><small>Fast, mobile-first business sites and online stores with a WhatsApp button</small></div></div>
         <div class="svc"><span aria-hidden="true">🎬</span><div><b>AI explainer reels</b><small>Story reels for your business, with captions and Hindi voice</small></div></div>
         <div class="svc free"><span aria-hidden="true">🔍</span><div><b>Free missed-customer audit</b><small>I test how fast your business replies, then show you a live demo. No charge.</small></div></div>
       </div>
+      <p class="addr" data-i18n="dak.addr"><b>Write to me by post 📮</b>Vill + P.O. Moregram, Dist. Murshidabad, West Bengal, India · PIN 742226</p>
       <div class="cta" id="contact"></div>
-      <p class="small">Or comment <b>AUTOMATE</b> on any Aflame-d-Blue reel.</p>
+      <p class="small" data-i18n="dak.small">Or comment <b>AUTOMATE</b> on any Aflame-d-Blue reel.</p>
     </div>
   </div>
 </section>
@@ -357,8 +359,8 @@ if(!location.hash)document.documentElement.classList.add("intro-on");</script>
 
 <footer class="foot">
   <svg viewBox="0 0 100 120" aria-hidden="true"><use href="#flame"/></svg>
-  <p>Hand-drawn village, hand-written code.<br>© <span id="yr">2026</span> <b>Diptanil Chakraborty</b> · <b class="brand-inline">Aflame<i>-d-</i>Blue</b> · code under MIT license</p>
-  <a href="#gate" class="up">Back to the gate ↑</a>
+  <p data-i18n="foot.p">Hand-drawn village, hand-written code.<br>© <span id="yr">2026</span> <b>Diptanil Chakraborty</b> · <b class="brand-inline">Aflame<i>-d-</i>Blue</b> · code under MIT license</p>
+  <a href="#gate" class="up" data-i18n="foot.up">Back to the gate ↑</a>
 </footer>
 
 <dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
