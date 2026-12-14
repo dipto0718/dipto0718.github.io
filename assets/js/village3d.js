@@ -1358,13 +1358,34 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
   rider.position.set(-0.4, 0.36, 0); rider.rotation.y = Math.PI / 2; rider.userData.legs.forEach((l) => (l.rotation.x = -1.1)); rider.userData.arms.forEach((a) => (a.rotation.x = -1.1)); ride.add(rider);
   scene.add(ride);
   const parked = obj(1).add(new THREE.Vector3(-2.7, 0, 5.4)), rp = new THREE.Vector3(), rt = new THREE.Vector3();
-  let rideDist = 0, lastRide = null;
+  let rideDist = 0, lastRide = null, roadLen = 0;
   function rideCycle(s, t, cur) {
     // only in the cycle view does it leave the house; in the drone view it stays parked at the gate
     const k = mode === "cycle" || povMix > 0.02 ? THREE.MathUtils.smoothstep(cur, 1.05, 1.6) : 0;
-    const u = THREE.MathUtils.clamp(s - 0.003, 0.0005, 0.9995);       // level with Pip's head
+    // level with Pip's head while riding; at a stop, roll a little past Pip so his long body stays behind you, not across the view
+    const ns = Math.min(ROAD.length - 1, Math.round(cur)), atStop = ns > 1 ? 1 - THREE.MathUtils.smoothstep(Math.abs(cur - ns), 0.15, 0.5) : 0;
+    roadLen ||= curve.getLength();
+    const u = THREE.MathUtils.clamp(s - 0.003 + (5 / roadLen) * atStop, 0.0005, 0.9995);
     curve.getPointAt(u, rp); curve.getTangentAt(u, rt);
-    rp.add(tmpSide.set(-rt.z, 0, rt.x).normalize().multiplyScalar(-2.4));   // the far side of the road, so the stops are in view
+    // ride on the far side of the road; at a stop, pull over to the verge AWAY from the place, so all of it fits in your eyes
+    tmpSide.set(-rt.z, 0, rt.x).normalize();
+    let side = -2.4;
+    if (atStop > 0) {
+      const d = tmpFoc.copy(FOCUS[ns]).sub(rp).dot(tmpSide), want = (ROOM[ns] || 13) - 3;   // d: how far the place is to the side
+      const away = -Math.sign(d || 1) * Math.min(8, Math.max(2.4, want - Math.abs(d)));
+      side = THREE.MathUtils.lerp(side, away, atStop);
+    }
+    rp.addScaledVector(tmpSide, side);
+    // still too close to take it all in? brake earlier on the road (the camera stays in your eyes, the cycle just stops sooner)
+    if (atStop > 0) {
+      const want = ROOM[ns] || 13; let u2 = u;
+      for (let it = 0; it < 4; it++) {
+        const dist = Math.hypot(FOCUS[ns].x - rp.x, FOCUS[ns].z - rp.z);
+        if (dist >= want - 0.3) break;
+        u2 = THREE.MathUtils.clamp(u2 - ((want - dist) * 1.2 / roadLen) * atStop, 0.0005, 0.9995);
+        curve.getPointAt(u2, rp); curve.getTangentAt(u2, rt); tmpSide.set(-rt.z, 0, rt.x).normalize(); rp.addScaledVector(tmpSide, side);
+      }
+    }
     rp.lerpVectors(parked, rp, k);
     const heading = Math.atan2(-rt.z, rt.x);
     ride.position.copy(rp); ride.rotation.set(0, THREE.MathUtils.lerp(-0.75, heading, k), k < 0.02 ? 0.12 : 0);
@@ -1374,7 +1395,8 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     const pedal = rideDist * 2.2;
     rider.userData.legs[0].rotation.x = -1.1 + Math.sin(pedal) * 0.45; rider.userData.legs[1].rotation.x = -1.1 - Math.sin(pedal) * 0.45;
   }
-  const tmpSide = new THREE.Vector3();
+  const tmpSide = new THREE.Vector3(), tmpFoc = new THREE.Vector3();
+  const ROOM = [0, 0, 19, 16, 22, 12, 14, 17];        // how far back you stop from each place, so all of it fits in your eyes
 
   const pip = new Pip(scene);
   const codeCanvas = document.createElement("canvas"), codeCtx = codeCanvas.getContext("2d");
@@ -1535,8 +1557,9 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
   let povMix = 0, pickAt = -1, povInit = false;
   const povPos = new THREE.Vector3(), povLook = new THREE.Vector3(), povAim = new THREE.Vector3(), eye = new THREE.Vector3();
   // where the rider looks when arriving at each stop
-  const STAND_W = obj(1).add(new THREE.Vector3(-7, 2.6, 13)), STAND_T = obj(1).add(new THREE.Vector3(-10, 3.6, 19));
-  const FOCUS = [obj(0), obj(1).add(new THREE.Vector3(0, 1.9, 3.5)), obj(2), obj(3), obj(4).add(new THREE.Vector3(-1.5, 2.6, 5)), obj(5), obj(6), obj(7).add(new THREE.Vector3(0, 2.4, 2))].map((v) => (v.y < 1 ? v.setY(2.2) : v));
+  // at the ghar the visitor stands on the road at eye height, looking at the gate, before getting on the cycle
+  const STAND_W = obj(1).add(new THREE.Vector3(-7, 1.75, 13)), STAND_T = obj(1).add(new THREE.Vector3(-11, 1.75, 21));
+  const FOCUS = [obj(0), obj(1).add(new THREE.Vector3(0, 1.9, 3.5)), obj(2), obj(3), obj(4).add(new THREE.Vector3(-1.5, 4.2, 5)), obj(5), obj(6), obj(7).add(new THREE.Vector3(0, 2.4, 2))].map((v) => (v.y < 1 ? v.setY(2.2) : v));
   function cycleView(s, t, dt) {
     const L = document.documentElement.dataset.lang || "en"; if (L !== vLang) drawViewUI();
     // offer the choice once you have reached the ghar (and Pip has said his line)
@@ -1558,22 +1581,16 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     curve.getPointAt(Math.min(0.9995, s + 0.035), povAim); povAim.y = 1.5;
     const near = Math.min(FOCUS.length - 1, Math.round(cur)), w = 1 - THREE.MathUtils.smoothstep(Math.abs(cur - near), 0.12, 0.42);
     povAim.lerp(FOCUS[near], w * 0.9);
-    // stopping at a stop: put a foot down and lean back a little, so the whole place fits in view
-    if (near > 1 || riding > 0.99) {
-      eye.copy(povPos).sub(FOCUS[near]).setY(0); const dist = eye.length();
-      const want = near === 4 ? 23 : 15;                       // the pathshala is a big place
-      if (dist < want) povPos.addScaledVector(eye.normalize(), (want - dist) * w);
-      povPos.y += (near === 4 ? 2.6 : 1.3) * w;
-    }
     if (!povInit) { povLook.copy(povAim); povInit = true; } else povLook.lerp(povAim, reduced ? 1 : 1 - Math.exp(-dt * 3));
-    // a phone screen is narrow and half covered by the card: at a stop, lean most of the way back to the phone's stop framing
-    if (tall) { const k = 0.65 * (near === 1 ? Math.max(w, 1 - riding) : w); povPos.lerp(camPos, k); eye.copy(povLook).lerp(camTgt, k); } else eye.copy(povLook);
-    camPos.lerp(povPos, m); camTgt.lerp(eye, m);
+    camPos.lerp(povPos, m); camTgt.lerp(povLook, m);           // always the visitor's own eyes: only the head turns
+    // human eyes see wide: a phone's narrow screen gets a wider lens in this view
+    const fov = THREE.MathUtils.lerp(view().fov, tall ? 82 : 64, m);
+    if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); }
     camera.position.copy(camPos); camera.lookAt(camTgt);
     rider.visible = rider.visible && m < 0.5;                   // you are the rider now
     // the cards sit on the left on wide screens: nudge the picture right so the stop is not hidden behind them
     // cards cover the left on wide screens and the bottom on phones: nudge the picture right / up so the stop stays in view
-    const ox = tall ? 0 : -Math.round(window.innerWidth * 0.17 * m), oy = tall ? Math.round(window.innerHeight * 0.06 * m) : 0, key = ox * 10000 + oy;
+    const ox = tall ? 0 : -Math.round(window.innerWidth * 0.17 * m), oy = tall ? Math.round(window.innerHeight * 0.2 * m) : 0, key = ox * 10000 + oy;
     if (key !== offX) { offX = key; if (key) camera.setViewOffset(window.innerWidth, window.innerHeight, ox, oy, window.innerWidth, window.innerHeight); else camera.clearViewOffset(); }
   }
 
