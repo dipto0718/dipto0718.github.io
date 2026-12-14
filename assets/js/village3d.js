@@ -869,9 +869,19 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     // Python rides the current from the skills pond into the project field
     // every skill from the pond, by its full name, floats down the channel into the khet
     const SKILLS = [["Python", "পাইথন", "#3f7fd8"], ["AI / ML", "AI / ML", "#2f9e6e"], ["Automation", "অটোমেশন", "#e08a1e"], ["Data & DBMS", "ডেটা ও DBMS", "#7b4fc9"], ["Web", "ওয়েব", "#d6453c"], ["Java · C++", "Java · C++", "#4f5866"]];
+    // a soft rounded glow the shape of a tile (the tile covers the middle; the blur spills out around it)
+    const haloTex = (() => {
+      const c = document.createElement("canvas"); c.width = 256; c.height = 128; const x = c.getContext("2d");
+      x.shadowColor = "#fff"; x.shadowBlur = 34; x.fillStyle = "#fff";
+      for (let k = 0; k < 3; k++) { x.beginPath(); x.roundRect(64, 40, 128, 48, 22); x.fill(); }
+      return new THREE.CanvasTexture(c);
+    })();
     const rideTiles = SKILLS.map(([en, bng, bg], i) => {
-      const l = label(en, 0.58, { bg }); l.userData.ph = i / SKILLS.length; scene.add(l);
-      langTag(l, { en, bng }, 0.58, { bg }); return l;
+      const l = label(en, 0.58, { bg }); l.userData.ph = i / SKILLS.length; l.renderOrder = 2; scene.add(l);
+      langTag(l, { en, bng }, 0.58, { bg });
+      const halo = lampGlow(1); halo.material.map = haloTex; halo.material.color.set(bg).lerp(new THREE.Color(0xffffff), 0.25); halo.renderOrder = 1;   // shows at night only
+      scene.add(halo); l.userData.halo = halo;
+      return l;
     });
     const leaves = [0.17, 0.5, 0.84].map((ph) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.03, 0.13), mat(0x6fbf4a)); l.userData.ph = ph; scene.add(l); return l; });
     const sign = label("Skills → projects 🌾", 0.48, { bg: "rgba(10,20,48,.85)" });
@@ -887,10 +897,76 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
         o.position.set(p.x + sv.x * w, yAt(p) + lift, p.z + sv.z * w);
         const fade = Math.min(1, u * 12, (1 - u) * 12); return fade;
       };
-      rideTiles.forEach((l) => { const f = along(l, 0.38 + Math.sin(t * 3 + l.userData.ph * 7) * 0.05, 0.15); l.material.opacity = f; });
+      rideTiles.forEach((l) => {
+        const f = along(l, 0.38 + Math.sin(t * 3 + l.userData.ph * 7) * 0.05, 0.15); l.material.opacity = f;
+        const h = l.userData.halo; h.position.copy(l.position); h.scale.set(l.scale.x * 2, l.scale.y * 2.67, 1);
+        h.material.opacity = f * (0.85 + Math.sin(t * 2.4 + l.userData.ph * 11) * 0.15);
+      });
       leaves.forEach((l) => { along(l, 0.04, 0.25); l.rotation.y = t * 0.8 + l.userData.ph * 6; });
       sign.position.y = 1.9 + Math.sin(t * 1.4) * 0.07;
       const k = (t * 1.4) % 1; splash.scale.setScalar(0.6 + k * 1.6); splash.material.opacity = 0.6 * (1 - k);
+    });
+  }
+
+  /* --- two books at a time leave the pathshala's flock, fly to the khet and sprinkle glowing dust on the crops --- */
+  {
+    const home = obj(4).add(new THREE.Vector3(0, 9, 0)), K = obj(3), over = K.clone().add(new THREE.Vector3(5.5, 4.6, 0));
+    const pageGlow = new THREE.MeshStandardMaterial({ color: 0xfffaf0, emissive: 0xffd36b, emissiveIntensity: 0.55 });
+    function courier(color) {
+      const b = new THREE.Group(), cm = mat(color), L = new THREE.Group(), R = new THREE.Group();
+      const lc = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.05, 0.95), cm); lc.position.x = -0.35; L.add(lc);
+      const lp = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.06, 0.88), pageGlow); lp.position.set(-0.33, 0.05, 0); L.add(lp);
+      const rc = lc.clone(); rc.position.x = 0.35; R.add(rc); const rp = lp.clone(); rp.position.x = 0.33; R.add(rp);
+      const aura = lampGlow(2.2); aura.visible = true; lampGlows.splice(lampGlows.indexOf(aura), 1);   // a warm glow, day and night
+      aura.material.color.set(0xffd36b); aura.material.opacity = 0.55; b.add(L, R, aura);
+      b.scale.setScalar(1.25); b.userData = { L, R }; scene.add(b); return b;
+    }
+    const PAIRS = [[0x2f6bff, 0xe3b04b], [0xd63a2f, 0x16a085], [0x8e44ad, 0xff7a2f]];
+    const pair = [courier(PAIRS[0][0]), courier(PAIRS[0][1])];
+    // glowing sprinkles: a small pool of points that fall, settle on the paddy and twinkle out
+    const NP = 420, pp = new Float32Array(NP * 3), pc = new Float32Array(NP * 3), pv = new Float32Array(NP * 3), born = new Float32Array(NP).fill(-99);
+    const pg = new THREE.BufferGeometry(); pg.setAttribute("position", new THREE.BufferAttribute(pp, 3)); pg.setAttribute("color", new THREE.BufferAttribute(pc, 3));
+    const dust = new THREE.Points(pg, new THREE.PointsMaterial({ size: 0.8, map: glowTex, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    dust.frustumCulled = false; scene.add(dust);
+    let pi = 0, trip = -1;
+    const P = 20, bez = (a, c, b, u, out) => out.copy(a).multiplyScalar((1 - u) ** 2).addScaledVector(c, 2 * u * (1 - u)).addScaledVector(b, u * u);
+    const ctrlOut = home.clone().lerp(over, 0.5).add(new THREE.Vector3(0, 7, 0)), ctrlBack = ctrlOut.clone().add(new THREE.Vector3(-4, 2, 0));
+    const pos = new THREE.Vector3(), prev = [new THREE.Vector3(), new THREE.Vector3()], ease = (u) => u * u * (3 - 2 * u);
+    tick.push((t, dt) => {
+      const T = t % P, n = Math.floor(t / P);
+      if (n !== trip) {                                           // a new pair of colours every trip
+        trip = n; const cols = PAIRS[n % PAIRS.length];
+        pair.forEach((b, j) => [b.userData.L.children[0], b.userData.R.children[0]].forEach((m) => (m.material = mat(cols[j]))));
+      }
+      pair.forEach((b, j) => {
+        const sd = j ? 1.3 : -1.3;
+        let scale = 1.25, sprinkling = false;
+        if (T < 5) bez(home, ctrlOut, over, ease(T / 5), pos);                          // out from the flock
+        else if (T < 12) {                                                             // figure-eights over the field
+          const w = ((T - 5) / 7) * Math.PI * 2;
+          pos.set(K.x + Math.cos(w) * 5.5, K.y + 4.6 + Math.sin(w * 2) * 0.4, K.z + Math.sin(w * 2) * 3.6 * (j ? -1 : 1)); sprinkling = true;
+        } else if (T < 17) bez(over, ctrlBack, home, ease((T - 12) / 5), pos);            // back home
+        else { pos.copy(home); scale = 0.001; }                                        // rejoin the flock for a bit
+        pos.y += Math.sin(t * 1.6 + j) * 0.25; pos.x += T < 17 && !sprinkling ? sd * 0.6 : 0;
+        b.position.copy(pos); b.scale.setScalar(scale);
+        const v = pos.clone().sub(prev[j]); prev[j].copy(pos);
+        if (v.lengthSq() > 1e-6) b.rotation.y = Math.atan2(v.x, v.z);
+        b.rotation.z = Math.sin(t * 1.3 + j) * 0.15;
+        const f = 0.25 + Math.abs(Math.sin(t * 6 + j * 1.7)) * 0.9; b.userData.L.rotation.z = f; b.userData.R.rotation.z = -f;
+        if (sprinkling) for (let e = Math.random() < (dt * 55) % 1 ? Math.ceil(dt * 55) : Math.floor(dt * 55); e > 0; e--) {
+          const i = pi++ % NP; born[i] = t;
+          pp[i * 3] = pos.x + (Math.random() - 0.5) * 0.5; pp[i * 3 + 1] = pos.y - 0.2; pp[i * 3 + 2] = pos.z + (Math.random() - 0.5) * 0.5;
+          pv[i * 3] = (Math.random() - 0.5) * 0.9; pv[i * 3 + 1] = -0.9 - Math.random() * 0.8; pv[i * 3 + 2] = (Math.random() - 0.5) * 0.9;
+        }
+      });
+      for (let i = 0; i < NP; i++) {
+        const age = t - born[i];
+        if (age > 3.2) { pc[i * 3] = pc[i * 3 + 1] = pc[i * 3 + 2] = 0; continue; }
+        if (pp[i * 3 + 1] > 0.55) { pp[i * 3] += pv[i * 3] * dt; pp[i * 3 + 1] += pv[i * 3 + 1] * dt; pp[i * 3 + 2] += pv[i * 3 + 2] * dt; pv[i * 3] *= 0.985; pv[i * 3 + 2] *= 0.985; }
+        const k = (1 - age / 3.2) * (0.65 + 0.35 * Math.sin(age * 18 + i));               // twinkle as it fades
+        pc[i * 3] = 1 * k; pc[i * 3 + 1] = 0.84 * k; pc[i * 3 + 2] = 0.38 * k;
+      }
+      pg.attributes.position.needsUpdate = true; pg.attributes.color.needsUpdate = true;
     });
   }
 
