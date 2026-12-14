@@ -44,6 +44,7 @@ const T = {
   "rasta.h": { bn: "Amar gramer rastar protiti milestone", hi: "Mere gaon ki sadak ka har milestone" },
   "haat.h": { bn: "Amar banano website", hi: "Maine banayi websites" },
   "haat.sub": { bn: "Protiti dokan ekta live site. Notun banale notun dokan khole.", hi: "Har stall ek live site hai. Jaise jaise banata hoon, nayi stalls khulti hain." },
+  "dak.post": { bn: "✉️ Post box-e tap koro, amake chithi lekho", hi: "✉️ Post box pe tap karo, mujhe chitthi likho" },
   "dak.h": { bn: "Tomar byabshar jonno eta chao?", hi: "Apne business ke liye yeh chahiye?" },
   "dak.p": {
     bn: "Clinic, gym, restaurant, salon, coaching ba real-estate office: bolo customer kothay hariye jacche, ami tar jonno ekta automation folabo.",

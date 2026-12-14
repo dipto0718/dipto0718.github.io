@@ -221,6 +221,9 @@ code{font-family:var(--f-mono);font-size:.92em}
 
 /* ---------- dak ---------- */
 .post{fill:#6e4a2a}.pbox{fill:#d63a2f}.slot{fill:#5a1410}.plate{fill:#f4d35e}.plate-t{font:800 20px var(--f-mono);fill:#5a1410;letter-spacing:3px}
+.post-link{display:block;text-decoration:none;color:inherit;cursor:pointer;border-radius:16px;outline-offset:4px}
+.post-link:hover .pbox,.post-link:focus-visible .pbox{filter:brightness(1.12)}
+.post-hint{display:block;text-align:center;margin-top:6px;font:700 .85rem var(--f-mono);color:var(--accent,#d63a2f)}
 .letter{animation:letter 4s ease-in-out infinite}
 .letter rect{fill:#fffaf0;stroke:#c9a46a;stroke-width:2}.letter path{fill:none;stroke:#c9a46a;stroke-width:2}
 .small{font-size:.9rem;color:var(--muted);margin-top:14px}

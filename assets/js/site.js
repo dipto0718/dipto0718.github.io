@@ -198,10 +198,13 @@ function renderPathsala(s) {
 }
 
 /* ---------------- contact ---------------- */
+const gmailLink = () => `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(SITE.email)}&su=${encodeURIComponent("Hello Diptanil (from your village)")}`;
+
 function renderContact() {
   const links = [];
   if (SITE.email) {
-    const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(SITE.email)}&su=${encodeURIComponent("Hello Diptanil (from your village)")}`;
+    const gmail = gmailLink();
+    const box = $(".box-art a.post-link"); if (box) box.href = gmail;
     links.push(`<a class="btn primary" href="${gmail}" target="_blank" rel="noopener">✉️ Gmail me</a>`,
       `<a class="btn ghost" href="mailto:${esc(SITE.email)}">📮 ${esc(SITE.email)}</a>`);
   }
@@ -343,14 +346,16 @@ async function start3D() {
       return village.pickAt(e.clientX, e.clientY);
     };
     const onPip = (e) => !e.target.closest(".stop, .hero, header, .pip-guide, dialog, footer, a, button, input, select, .tour") && village.pickPip(e.clientX, e.clientY);
+    const onMail = (e) => SITE.email && !e.target.closest(".stop, .hero, header, .pip-guide, dialog, footer, a, button, input, select, .tour") && village.pickMail(e.clientX, e.clientY);
     addEventListener("click", (e) => {
       if (onPip(e)) { pokePip(); return; }
+      if (onMail(e)) { window.open(gmailLink(), "_blank", "noopener"); return; }   // post box: write to me in Gmail
       const id = crop3D(e); const p = id && PROJECTS.find((x) => x.id === id); if (p) openProject(p);
     });
     let hoverT = 0;
     addEventListener("pointermove", (e) => {
       if (e.pointerType !== "mouse" || performance.now() - hoverT < 80) return; hoverT = performance.now();
-      document.body.style.cursor = crop3D(e) || onPip(e) ? "pointer" : "";
+      document.body.style.cursor = crop3D(e) || onPip(e) || onMail(e) ? "pointer" : "";
     }, { passive: true });
   } catch (err) {
     document.documentElement.classList.remove("three-on");

@@ -855,15 +855,19 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
 
   /* --- dak ghar (stop 7): post office, the red post box, the postman's cycle, letters flying out --- */
   const letter = new THREE.Group();
+  const mailables = [];                         // tap these to write to me
   { const o = obj(7), g = new THREE.Group(), red = mat(0xd63a2f);
     const office = hut(-2.5, -3.2, 1.05, litWindows); g.add(office);
-    const ob = panel(512, 128, 3.2, 0.8, (x, w, h) => { x.fillStyle = "#d63a2f"; x.fillRect(0, 0, w, h); x.fillStyle = "#fff"; x.textAlign = "center"; x.font = `800 56px Inter, ${BN}`; x.fillText("DAK GHAR · ডাকঘর", w / 2, 84); });
-    ob.mesh.position.set(-2.5, 3.1, -1.38); g.add(ob.mesh);
+    const ob = panel(768, 160, 4.8, 1, (x, w, h) => {
+      x.fillStyle = "#d63a2f"; x.fillRect(0, 0, w, h); x.strokeStyle = "#ffd24a"; x.lineWidth = 10; x.strokeRect(5, 5, w - 10, h - 10);
+      x.fillStyle = "#fff"; x.textAlign = "center"; x.font = `900 78px Inter, ${BN}`; x.fillText("DAK GHAR · ডাকঘর", w / 2, 108); });
+    ob.mesh.position.set(-2.5, 3.6, -1.3); g.add(ob.mesh);
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.3, 2, 8), mat(0x6e4a2a)); post.position.y = 1; g.add(post);
     const box = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 2.6, 18), red); box.position.y = 3.3; g.add(box);
     const top = new THREE.Mesh(new THREE.SphereGeometry(1.2, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), red); top.position.y = 4.6; g.add(top);
     const slot = new THREE.Mesh(new THREE.BoxGeometry(1, 0.12, 0.2), mat(0x2a0d0a)); slot.position.set(0, 4.15, 1.15); g.add(slot);
-    const plate = label("DAK", 0.6, { bg: "#f4d35e", color: "#5a1410" }); plate.position.set(0, 3.1, 1.3); g.add(plate);
+    const plate = label("DAK ✉", 0.75, { bg: "#f4d35e", color: "#5a1410" }); plate.position.set(0, 3.1, 1.3); g.add(plate);
+    mailables.push(post, box, top, slot, plate);
     const cyc = new THREE.Group(), steel = mat(0x222831);
     for (const x of [-0.85, 0.85]) { const w = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.05, 6, 24), steel); w.position.set(x, 0.55, 0); cyc.add(w); }
     const fr1 = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.6, 5), mat(0x2f6bff)); fr1.rotation.z = Math.PI / 2; fr1.position.set(0, 0.95, 0); cyc.add(fr1);
@@ -871,9 +875,12 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     const seat = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.08, 0.15), steel); seat.position.set(-0.4, 1.2, 0); cyc.add(seat);
     const hbar = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.6, 5), steel); hbar.rotation.x = Math.PI / 2; hbar.position.set(0.75, 1.3, 0); cyc.add(hbar);
     const bag = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.4, 0.3), mat(0x8a5a2b)); bag.position.set(-0.75, 1.15, 0.25); cyc.add(bag);
-    cyc.position.set(2.1, 0, 0.6); cyc.rotation.set(0, -0.4, 0.08); g.add(cyc);
-    const env = (c) => { const e = new THREE.Group(); e.add(new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.6, 0.04), mat(c)));
-      const fl = new THREE.Mesh(new THREE.ConeGeometry(0.52, 0.3, 3), mat(0xf1e4c8)); fl.rotation.set(Math.PI / 2, 0, Math.PI); fl.scale.z = 0.05; fl.position.set(0, 0.16, 0.03); e.add(fl); return e; };
+    cyc.position.set(-5.4, 0, 1.6); cyc.rotation.set(0, 0.3, 0.08); g.add(cyc);
+    const env = (c) => { const e = new THREE.Group(); e.add(new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.92, 0.05), mat(c)));
+      const fl = new THREE.Mesh(new THREE.ConeGeometry(0.8, 0.46, 3), mat(0xe9d6ae)); fl.rotation.set(Math.PI / 2, 0, Math.PI); fl.scale.z = 0.05; fl.position.set(0, 0.24, 0.04); e.add(fl);
+      const stamp = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.3, 0.02), mat(0xd63a2f)); stamp.position.set(0.48, 0.24, 0.04); e.add(stamp);
+      const edge = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.08, 0.06), mat(0x2f6bff)); edge.position.set(0, -0.42, 0); e.add(edge);
+      return e; };
     letter.add(env(0xfffaf0)); letter.position.set(0, 5.6, 0.6); g.add(letter);
     const flying = Array.from({ length: 6 }, (_, k) => { const e = env([0xfffaf0, 0xffe9c2, 0xe8f1ff][k % 3]); e.userData.k = k; g.add(e); return e; });
     tick.push((t, dt, cur) => {
@@ -881,13 +888,13 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
       flying.forEach((e) => {
         e.visible = near; if (!near) return;
         const k = e.userData.k, life = (t * 0.28 + k / 6) % 1, a = k * 1.05, r = life * 9;
-        e.position.set(Math.cos(a) * r, 4.2 + Math.sin(life * Math.PI) * 4 + life * 2, 1.2 + Math.sin(a) * r * 0.5 + life * 2);
-        e.rotation.set(life * 4 + k, life * 6, Math.sin(life * 8) * 0.6);
+        e.position.set(Math.cos(a) * r * 0.8, 4.4 + Math.sin(life * Math.PI) * 3.4 + life * 1.6, 1.6 + Math.sin(a) * r * 0.4 + life * 2.4);
+        e.rotation.set(Math.sin(life * 5 + k) * 0.5, Math.sin(life * 4 + k) * 0.9, Math.sin(life * 8) * 0.4);   // flutter, mostly face-on
         e.scale.setScalar(Math.max(0.001, Math.min(1, life * 6) * (1 - life * 0.4)));
       });
     });
     // a giant envelope that opens when you arrive; the letter inside rises up as the invitation
-    const envBig = new THREE.Group(); envBig.position.set(5.2, 0, -1.2); envBig.rotation.y = -0.35; g.add(envBig);
+    const envBig = new THREE.Group(); envBig.position.set(2.9, 0, 3.4); envBig.rotation.y = -0.55; envBig.scale.setScalar(1.25); g.add(envBig);
     const easel = mat(0x6e4a2a);
     for (const x of [-1.2, 1.2]) { const lg = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.2, 0.12), easel); lg.position.set(x, 1.1, -0.2); lg.rotation.x = -0.12; envBig.add(lg); }
     const E = new THREE.Group(); E.position.y = 3.2; envBig.add(E);
@@ -899,12 +906,12 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
       x.fillStyle = "#d63a2f"; x.font = "40px 'Segoe UI Emoji', sans-serif"; x.textAlign = "center"; x.fillText("🔥", w - 58, 76);
       x.strokeStyle = "rgba(20,30,80,.45)"; x.lineWidth = 3; x.beginPath(); x.arc(w - 120, 92, 34, 0, 7); x.stroke();
       x.textAlign = "left"; x.fillStyle = "#1b2a52";
-      x.font = `700 34px ${BN}`; x.fillText("প্রিয় অতিথি,", 34, 62);
-      x.font = "600 27px Inter, sans-serif"; x.fillText("Want a bot or a website", 34, 126); x.fillText("for your business?", 34, 162);
-      x.font = "800 30px Inter, sans-serif"; x.fillStyle = "#d63a2f"; x.fillText("Write to Diptanil ✉️", 34, 230);
+      x.font = `800 40px ${BN}`; x.fillText("প্রিয় অতিথি,", 30, 64);
+      x.font = "700 33px Inter, sans-serif"; x.fillText("Want a bot or a", 30, 124); x.fillText("website for your shop?", 30, 164);
+      x.font = "900 36px Inter, sans-serif"; x.fillStyle = "#d63a2f"; x.fillText("Tap to write ✉️", 30, 232);
       x.font = "italic 600 22px Inter, sans-serif"; x.fillStyle = "#7a6a55"; x.fillText("— Aflame-d-Blue", 300, 276);
     });
-    note.mesh.position.set(0, -0.2, 0); E.add(note.mesh);
+    note.mesh.position.set(0, -0.2, 0); E.add(note.mesh); mailables.push(E);
     const pocket = panel(512, 300, 3.4, 1.5, (x, w, h) => {
       x.fillStyle = "#f1e4c8"; x.fillRect(0, 0, w, h);
       x.strokeStyle = "rgba(120,90,50,.35)"; x.lineWidth = 4; x.beginPath(); x.moveTo(0, 0); x.lineTo(w / 2, h * 0.55); x.lineTo(w, 0); x.stroke();
@@ -1185,6 +1192,11 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
       if (!hit) return null;
       let o = hit.object; while (o && !o.userData.fruit) o = o.parent;
       return o ? o.userData.fruit.userData.id : null;
+    },
+    pickMail(x, y) {                           // the post box or the open letter under this screen point?
+      ndc.set((x / window.innerWidth) * 2 - 1, -(y / window.innerHeight) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      return ray.intersectObjects(mailables, true).length > 0;
     },
     pickPip(x, y) {                            // is Pip under this screen point?
       ndc.set((x / window.innerWidth) * 2 - 1, -(y / window.innerHeight) * 2 + 1);
