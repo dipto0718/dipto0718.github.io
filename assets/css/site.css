@@ -655,11 +655,16 @@ html[lang="bn"] body{font-family:var(--f-body),'Noto Sans Bengali','Nirmala UI',
 #reveal.s2 .f2{opacity:1;transform:translate(-50%,0)}
 /* Pip coils around my neck like Mahadev's serpent */
 .rv-pip{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.pc-outline{fill:#1d4a78}
-.pc-body{fill:#3a7cc4}
-.pc-belly{fill:#2a5f9a;opacity:.55}
-.pc-shine{fill:#9cc6f2;opacity:.45}
-.pc-spot{fill:var(--py-yellow);stroke:#c99a12;stroke-width:.8}
+.pc-shadow{fill:#0b0806;opacity:.42}
+.pc-outline{fill:#163c66}
+.pc-body{fill:#3b7dc5}
+.pc-belly{fill:#2a5f9a;opacity:.45}
+.pc-dark{fill:#0f2f55;opacity:.55}
+.pc-rows{fill:none;stroke:#0f2f55;stroke-width:.9;opacity:.28}
+.pc-light{fill:#8fc0f2;opacity:.55}
+.pc-spec{fill:#f4fbff;opacity:.75}
+.pc-headshine{fill:#fff;opacity:.35}
+.pc-spot{fill:var(--py-yellow);stroke:#b98a0c;stroke-width:.8}
 .pip-live,.pip-front{filter:drop-shadow(0 6px 5px rgba(0,0,0,.34))}
 .hood-out{fill:#2b64a3;stroke:#1d4a78;stroke-width:3}
 .hood-in{fill:#4d8fd6}

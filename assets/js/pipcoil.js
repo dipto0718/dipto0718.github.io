@@ -71,50 +71,99 @@ function spine(pts) {
   return { x, y, nx, ny, n, len: (n - 1) * STEP, at };
 }
 
-function makeSkin(parent) {
+/* Light comes from the upper left. Each slice of the body is a little cylinder:
+   bright where it faces the light, a tight shine, dark at the far edge, and a soft shadow on the skin below. */
+const LX = -0.45, LY = -0.89;
+
+function makeSkin(parent, withShadow) {
   const g = el("g", { class: "pc-skin" }, parent);
   return {
+    shadow: withShadow ? el("path", { class: "pc-shadow", filter: "url(#pcBlurL)" }, g) : null,
     outline: el("path", { class: "pc-outline" }, g),
     body: el("path", { class: "pc-body" }, g),
     belly: el("path", { class: "pc-belly" }, g),
-    shine: el("path", { class: "pc-shine" }, g),
+    darkA: el("path", { class: "pc-dark", filter: "url(#pcBlurM)" }, g),
+    darkB: el("path", { class: "pc-dark", filter: "url(#pcBlurM)" }, g),
+    rows: el("path", { class: "pc-rows" }, g),
     spots: Array.from({ length: 64 }, () => el("ellipse", { class: "pc-spot" }, g)),
+    light: el("path", { class: "pc-light", filter: "url(#pcBlurM)" }, g),
+    spec: el("path", { class: "pc-spec", filter: "url(#pcBlurS)" }, g),
   };
 }
 
-function ribbon(px, py, w, i0, i1, from, to) {   // a band between two fractions of the width (-.5 .. .5)
+/* a band between two fractions of the width (-.5 .. .5); from / to may change along the body */
+function ribbon(px, py, nx, ny, w, i0, i1, from, to, dx = 0, dy = 0) {
   const L = [], R = [];
   for (let i = i0; i < i1; i++) {
-    const a = Math.max(i0, i - 1), b = Math.min(i1 - 1, i + 1);
-    const tx = px[b] - px[a], ty = py[b] - py[a], l = Math.hypot(tx, ty) || 1, nx = -ty / l, ny = tx / l;
-    L.push(`${(px[i] + nx * w[i] * from).toFixed(1)} ${(py[i] + ny * w[i] * from).toFixed(1)}`);
-    R.push(`${(px[i] + nx * w[i] * to).toFixed(1)} ${(py[i] + ny * w[i] * to).toFixed(1)}`);
+    const f = typeof from === "function" ? from(i) : from, g = typeof to === "function" ? to(i) : to;
+    L.push(`${(px[i] + nx[i] * w[i] * f + dx).toFixed(1)} ${(py[i] + ny[i] * w[i] * f + dy).toFixed(1)}`);
+    R.push(`${(px[i] + nx[i] * w[i] * g + dx).toFixed(1)} ${(py[i] + ny[i] * w[i] * g + dy).toFixed(1)}`);
   }
   return L.length > 1 ? `M${L.join("L")}L${R.reverse().join("L")}Z` : "";
 }
 
-function paint(skin, px, py, w, i0, i1, phase) {
-  skin.outline.setAttribute("d", ribbon(px, py, w.map((v) => v + 4), i0, i1, -0.5, 0.5));
-  skin.body.setAttribute("d", ribbon(px, py, w, i0, i1, -0.5, 0.5));
-  skin.belly.setAttribute("d", ribbon(px, py, w, i0, i1, 0.16, 0.5));
-  skin.shine.setAttribute("d", ribbon(px, py, w, i0, i1, -0.38, -0.12));
+function paint(skin, px, py, nx, ny, lit, w, i0, i1, phase) {
+  if (skin.shadow) skin.shadow.setAttribute("d", ribbon(px, py, nx, ny, w, i0, i1, -0.55, 0.55, 6, 11));
+  skin.outline.setAttribute("d", ribbon(px, py, nx, ny, w.map((v) => v + 3.5), i0, i1, -0.5, 0.5));
+  skin.body.setAttribute("d", ribbon(px, py, nx, ny, w, i0, i1, -0.5, 0.5));
+  skin.belly.setAttribute("d", ribbon(px, py, nx, ny, w, i0, i1, 0.22, 0.5));
+  // the edges turned away from the light go dark (the side facing it only a little)
+  skin.darkA.setAttribute("d", ribbon(px, py, nx, ny, w, i0, i1, -0.5, (i) => -0.4 + 0.3 * Math.max(0, lit[i])));
+  skin.darkB.setAttribute("d", ribbon(px, py, nx, ny, w, i0, i1, (i) => 0.4 - 0.3 * Math.max(0, -lit[i]), 0.5));
+  // a soft lit stripe and a tight wet-looking shine, both sliding to whichever side faces the light
+  skin.light.setAttribute("d", ribbon(px, py, nx, ny, w, i0, i1, (i) => 0.27 * lit[i] - 0.15, (i) => 0.27 * lit[i] + 0.11));
+  skin.spec.setAttribute("d", ribbon(px, py, nx, ny, w, i0, i1, (i) => 0.31 * lit[i] - 0.045, (i) => 0.31 * lit[i] + 0.03));
+  // rows of scales across the body, creeping along with it
+  let d = "";
+  for (let s0 = (phase % 6) + i0 * STEP; s0 < (i1 - 2) * STEP; s0 += 6) {
+    const i = Math.round(s0 / STEP); if (i <= i0 + 1) continue;
+    const a = 0.42, k = w[i] * a, bow = 2.2;           // a slight bow, like overlapping scales
+    d += `M${(px[i] - nx[i] * k).toFixed(1)} ${(py[i] - ny[i] * k).toFixed(1)}Q${(px[i] - (ny[i]) * -bow).toFixed(1)} ${(py[i] + nx[i] * -bow).toFixed(1)} ${(px[i] + nx[i] * k).toFixed(1)} ${(py[i] + ny[i] * k).toFixed(1)}`;
+  }
+  skin.rows.setAttribute("d", d);
   skin.spots.forEach((e, k) => {
     const s = phase + k * 26, i = Math.round(s / STEP);
     if (i < i0 + 2 || i >= i1 - 3) { e.setAttribute("rx", 0); return; }
-    const tx = px[i + 1] - px[i - 1], ty = py[i + 1] - py[i - 1], l = Math.hypot(tx, ty) || 1;
-    const ang = (Math.atan2(ty, tx) * 180) / Math.PI, side = (k % 2 ? 0.16 : -0.16) * w[i];
-    e.setAttribute("rx", (w[i] * 0.2 + 0.8).toFixed(1)); e.setAttribute("ry", (w[i] * 0.13 + 0.6).toFixed(1));
-    e.setAttribute("transform", `translate(${(px[i] - (ty / l) * side).toFixed(1)} ${(py[i] + (tx / l) * side).toFixed(1)}) rotate(${ang.toFixed(0)})`);
+    const sideF = k % 2 ? 0.17 : -0.17, side = sideF * w[i];
+    const facing = Math.sign(sideF) * lit[i];                 // spots on the shaded side are darker and foreshortened
+    const ang = (Math.atan2(nx[i], -ny[i]) * 180) / Math.PI;
+    e.setAttribute("rx", (w[i] * 0.2 + 0.8).toFixed(1)); e.setAttribute("ry", ((w[i] * 0.13 + 0.6) * (0.75 + 0.25 * Math.max(0, facing))).toFixed(1));
+    e.setAttribute("opacity", (0.62 + 0.38 * (0.5 + 0.5 * facing)).toFixed(2));
+    e.setAttribute("transform", `translate(${(px[i] + nx[i] * side).toFixed(1)} ${(py[i] + ny[i] * side).toFixed(1)}) rotate(${ang.toFixed(0)})`);
   });
+}
+
+/* blur filters and the head's rounded shading, added once */
+function addDefs(svg) {
+  if (svg.querySelector("#pcBlurM")) return;
+  const defs = svg.querySelector("defs") || el("defs", {}, svg);
+  const blur = (id, sd) => { const f = el("filter", { id, x: "-30%", y: "-30%", width: "160%", height: "160%" }, defs); el("feGaussianBlur", { stdDeviation: sd }, f); };
+  blur("pcBlurS", 0.9); blur("pcBlurM", 2.2); blur("pcBlurL", 6);
+  const rg = el("radialGradient", { id: "pcHeadG", cx: "0.36", cy: "0.3", r: "0.78" }, defs);
+  [["0", "#7fb6ee"], ["0.45", "#3f82c9"], ["1", "#1a4c84"]].forEach(([o, c]) => el("stop", { offset: o, "stop-color": c }, rg));
+  const hg = el("radialGradient", { id: "pcHoodG", cx: "0.4", cy: "0.25", r: "0.85" }, defs);
+  [["0", "#5d9ce0"], ["0.6", "#2f6fb2"], ["1", "#173f6e"]].forEach(([o, c]) => el("stop", { offset: o, "stop-color": c }, hg));
 }
 
 export function startPipCoil(svg, reduced) {
   if (!svg) return { stop() {} };
   const back = svg.querySelector(".pip-live"), front = svg.querySelector(".pip-front"), head = svg.querySelector(".pip-head");
   back.replaceChildren(); front.replaceChildren();
-  const sp = spine(PTS), skinBack = makeSkin(back), skinFront = makeSkin(front);
+  addDefs(svg);
+  const sp = spine(PTS), skinBack = makeSkin(back, true), skinFront = makeSkin(front, true);
   const sTail = sp.at[TAIL_END] * STEP, sRise = sp.at[RISE] * STEP;
   const px = new Float32Array(sp.n), py = new Float32Array(sp.n), w = new Float32Array(sp.n);
+  const nxA = new Float32Array(sp.n), nyA = new Float32Array(sp.n), lit = new Float32Array(sp.n);
+  // the head: rounded shading, a shine, and the eyes on their own layer so they can turn with the head
+  head.querySelector(".sn-skin")?.setAttribute("style", "fill:url(#pcHeadG)");
+  head.querySelector(".hood-out")?.setAttribute("style", "fill:url(#pcHoodG)");
+  if (!head.querySelector(".pc-headshine")) {
+    const sk = head.querySelector(".sn-skin");
+    sk.after(el("ellipse", { class: "pc-headshine", cx: -12, cy: -15, rx: 15, ry: 7, filter: "url(#pcBlurM)" }));
+  }
+  const eyes = head.querySelector(".pip-eyes");
+  let eyeWrap = eyes?.parentNode?.classList?.contains("pc-eyewrap") ? eyes.parentNode : null;
+  if (eyes && !eyeWrap) { eyeWrap = el("g", { class: "pc-eyewrap" }); eyes.before(eyeWrap); eyeWrap.appendChild(eyes); }
   const t0 = performance.now();
   const tongue = svg.querySelector(".pip-tongue"), hood = svg.querySelector(".pip-hood");
   /* organic wobble: a few out-of-step sines, so it never looks like a loop */
@@ -168,17 +217,27 @@ export function startPipCoil(svg, reduced) {
       }
       px[i] = sp.x[i] + ox; py[i] = sp.y[i] + oy;
       const fTail = s / sTail, fHead = (sp.len - s) / 90;
-      w[i] = W * breathe * Math.min(1, 0.1 + 0.9 * Math.min(1, fTail) ** 0.8) * (fHead < 1 ? 0.74 + 0.26 * fHead : 1);
+      const ripple = 1 + 0.045 * Math.sin(s / 34 - t * 1.9) * settled;      // a slow squeeze runs along the coil, like it is gripping
+      w[i] = W * breathe * ripple * Math.min(1, 0.1 + 0.9 * Math.min(1, fTail) ** 0.8) * (fHead < 1 ? 0.74 + 0.26 * fHead : 1);
     }
-    const phase = (13 + 9 * wob(t, 0.28)) % 26;                              // scales slide back and forth as it grips
-    paint(skinBack, px, py, w, 0, m, phase);
-    paint(skinFront, px, py, w, sp.at[FRONT[0]], Math.min(m, sp.at[FRONT[1]]), phase);
+    for (let i = 0; i < m; i++) {                                            // which way each slice faces, and how much light it gets
+      const a = Math.max(0, i - 2), b = Math.min(m - 1, i + 2);
+      const tx = px[b] - px[a], ty = py[b] - py[a], l = Math.hypot(tx, ty) || 1;
+      nxA[i] = -ty / l; nyA[i] = tx / l; lit[i] = nxA[i] * LX + nyA[i] * LY;
+    }
+    const phase = ((reduced ? 0 : t * 2.4) + 13 + 7 * wob(t, 0.28)) % 26 + 26; // the body slowly glides along itself, gripping as it goes
+    paint(skinBack, px, py, nxA, nyA, lit, w, 0, m, phase);
+    paint(skinFront, px, py, nxA, nyA, lit, w, sp.at[FRONT[0]], Math.min(m, sp.at[FRONT[1]]), phase);
     const x = px[m - 1], y = py[m - 1], b = Math.max(0, m - 5);
     const a = (Math.atan2(y - py[b], x - px[b]) * 180) / Math.PI + 90;
     const rot = Math.max(-30, Math.min(30, ((a + 540) % 360) - 180)) * (1 - settled * 0.6) + look.r * settled + 1.5 * wob(t, 0.9, 5);
     const flare = 1 + (speaking ? 0.06 : 0) + 0.03 * wob(t, 0.6, 2);
-    head.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(1.45) translate(0 -40)`);
-    if (hood) hood.style.transform = `scaleX(${flare.toFixed(3)})`;
+    // turning the head left / right: it narrows, the eyes slide towards the turn and the hood the other way (a 3D turn)
+    const yaw = Math.max(-1, Math.min(1, (look.x * settled) / 18 + 0.12 * wob(t, 0.5, 7)));
+    const bob = 2.2 * wob(t, 1.1) * settled;                                  // breathing lifts the head a little
+    head.setAttribute("transform", `translate(${x.toFixed(1)} ${(y + bob).toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${(1.45 * (1 - 0.14 * Math.abs(yaw))).toFixed(3)} 1.45) translate(0 -40)`);
+    if (eyeWrap) eyeWrap.setAttribute("transform", `translate(${(yaw * 6).toFixed(1)} 0)`);
+    if (hood) hood.style.transform = `translateX(${(-yaw * 4).toFixed(1)}px) scaleX(${(flare * (1 - 0.1 * Math.abs(yaw))).toFixed(3)})`;
     const want = (m - 1) * STEP > 50 && !inside(x, y, NECK) ? 1 : 0;      // hide the head while it is behind the neck
     headOp += (want - headOp) * (reduced ? 1 : 0.2);
     head.setAttribute("opacity", headOp.toFixed(2));

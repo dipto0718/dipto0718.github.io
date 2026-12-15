@@ -1482,10 +1482,12 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     });
   }
   function progress() {
-    const y = window.scrollY + window.innerHeight / 2;
+    const y = window.scrollY + window.innerHeight / 2, vh = window.innerHeight;
     for (let i = 0; i < centers.length - 1; i++) {
-      if (y < leaves[i]) return i;
-      if (y < centers[i + 1]) return i + THREE.MathUtils.clamp((y - leaves[i]) / (centers[i + 1] - leaves[i]), 0, 1);
+      // on the cycle you park at each place and look around: ride on only when the next place is close
+      const lv = mode === "cycle" && i > 0 ? Math.max(leaves[i], centers[i + 1] - vh * 0.42) : leaves[i];
+      if (y < lv) return i;
+      if (y < centers[i + 1]) return i + THREE.MathUtils.clamp((y - lv) / (centers[i + 1] - lv), 0, 1);
     }
     return STOPS.length - 1;
   }
