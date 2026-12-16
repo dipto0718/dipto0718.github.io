@@ -971,7 +971,7 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
   }
 
   /* --- rasta: milestones (stop 5) --- */
-  [["10th · Moregram", -36, "দশম · মোরগ্রাম"], ["12th · Rampurhat", -27, "দ্বাদশ · রামপুরহাট"], ["2023 · B.Tech", -18, "২০২৩ · বি.টেক"], ["JU · AI & DS training", -9, "যাদবপুর · AI ও ডেটা সায়েন্স"], ["2023 · Eden Media × Mahindra", 0, "২০২৩ · Eden Media × Mahindra"], ["2025–26 · SAS (OPC)", 9, "২০২৫–২৬ · SAS (OPC)"]].forEach(([t, dz, tb], i) => {
+  [["10th · Moregram", -36, "দশম · মোরগ্রাম"], ["12th · Rampurhat", -27, "দ্বাদশ · রামপুরহাট"], ["2023 · B.Tech", -18, "২০২৩ · বি.টেক"], ["JU · AI & DS training", -9, "যাদবপুর · AI ও ডেটা সায়েন্স"], ["2023 · Eden Media × Mahindra", 0, "২০২৩ · Eden Media × Mahindra"], ["2025–26 · SAS", 9, "২০২৫–২৬ · SAS"]].forEach(([t, dz, tb], i) => {
     const p = curve.getPointAt(THREE.MathUtils.clamp(stopS[5] + dz / 400, 0, 1));
     const st = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.6, 0.6), mat(0xffffff)); st.position.set(p.x + 4, 0.8, p.z); scene.add(st);
     const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.6, 12, 1, false, 0, Math.PI), mat(0xff7a2f)); cap.rotation.z = Math.PI / 2; cap.rotation.y = Math.PI / 2; cap.position.set(p.x + 4, 1.6, p.z); scene.add(cap);
