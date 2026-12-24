@@ -457,6 +457,21 @@ function hiss() {
   } catch (e) { /* no sound, no problem */ }
 }
 
+/* Pip on my neck: the 3D one (pipneck.js), built quietly while my first photo shows; without WebGL, the flat one (pipcoil.js) */
+function pipOnNeck() {
+  let live = null, talking = false, gone = false, begin;
+  const go = new Promise((ok) => { begin = ok; });
+  (async () => {
+    try { live = await (await import("./pipneck.js")).startPipNeck($(".rv-fig.f2"), reduced, go); }
+    catch (e) {
+      $(".rv-fig.f2")?.classList.remove("has-pip3d"); document.querySelectorAll(".pip3d,.pip3d-front").forEach((n) => n.remove());
+      await go; if (!gone) live = startPipCoil($(".rv-pip"), reduced);
+    }
+    if (gone) live?.stop(); else if (talking) live?.speak(true);
+  })();
+  return { begin, stop() { gone = true; begin(); live?.stop(); }, speak(on) { talking = on; live?.speak(on); } };
+}
+
 /* ---------------- reveal: my photo, two words, then the village ---------------- */
 function reveal(root) {
   const rv = $("#reveal");
@@ -485,8 +500,9 @@ function reveal(root) {
   const go = (n) => {
     stage = n; lastAt = performance.now(); rv.classList.toggle("s1", n === 1); rv.classList.toggle("s2", n === 2);
     if (n === 2 && musicPref() !== "off") setTimeout(hiss, 750);   // Pip arrives with a hiss
-    if (n === 2 && !coil) {
-      coil = startPipCoil($(".rv-pip"), reduced);   // Pip slithers round my neck, and keeps moving
+    if (n === 1) coil = pipOnNeck();
+    if (n === 2) {
+      coil.begin();   // Pip slithers round my neck, and keeps moving
       setTimeout(() => { if (stage === 2) stopIntro = pipIntro(rv, coil); }, reduced ? 200 : 700);   // talks while he wraps round
     }
   };

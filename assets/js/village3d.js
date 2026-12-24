@@ -1623,9 +1623,17 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
   }
 
   let running = true, prevS = 0;
+  // while my photo fills the screen the village is hidden: rest, so Pip on the neck stays smooth
+  const rv = document.getElementById("reveal"); let coveredAt = 0;
+  const covered = () => {
+    const on = rv?.isConnected && rv.classList.contains("s2") && !rv.classList.contains("pip-down") && !rv.classList.contains("leave");
+    if (!on) { coveredAt = 0; return false; }
+    coveredAt ||= performance.now(); return performance.now() - coveredAt > 300;
+  };
   function frame() {
     if (!running) return;
     requestAnimationFrame(frame);
+    if (covered()) return;
     const dt = Math.min(0.1, clock.getDelta()), t = clock.elapsedTime;
     target = progress();
     cur += (target - cur) * (reduced ? 1 : 1 - Math.exp(-dt * 4));     // same feel at 30 or 144 fps

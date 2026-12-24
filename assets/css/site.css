@@ -645,7 +645,7 @@ html[lang="bn"] body{font-family:var(--f-body),'Noto Sans Bengali','Nirmala UI',
   filter:drop-shadow(0 2px 0 rgba(255,235,215,.06)) drop-shadow(0 18px 40px rgba(0,0,0,.45));
   opacity:0;transform:translateY(46px) scale(.96);transition:opacity .8s ease,transform 1s cubic-bezier(.2,.8,.2,1),letter-spacing 1s ease,filter .8s}
 #reveal.s1 .w1{opacity:1;transform:none}
-#reveal.s2 .w1{opacity:0;transform:translateY(-40px) scale(1.04);letter-spacing:.12em;filter:blur(8px)}
+#reveal.s2 .w1{opacity:0;visibility:hidden;transform:translateY(-40px) scale(1.04);letter-spacing:.12em;filter:blur(8px);transition:opacity .8s ease,transform 1s cubic-bezier(.2,.8,.2,1),letter-spacing 1s ease,filter .8s,visibility 0s 1s}
 #reveal.s2 .w2{opacity:1;transform:none;transition-delay:.15s}
 .rv-fig{position:absolute;left:50%;bottom:0;margin:0;height:min(80vh,112vw);aspect-ratio:760/856;opacity:0;transform:translate(-50%,40px);
   transition:opacity .9s ease,transform 1.1s cubic-bezier(.2,.8,.2,1)}
@@ -655,6 +655,11 @@ html[lang="bn"] body{font-family:var(--f-body),'Noto Sans Bengali','Nirmala UI',
 #reveal.s2 .f2{opacity:1;transform:translate(-50%,0)}
 /* Pip coils around my neck like Mahadev's serpent */
 .rv-pip{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+/* the 3D Pip (pipneck.js): canvas over the photo, then the beard and hand on top */
+.pip3d{position:absolute;top:0;height:100%;left:calc(-60 / 760 * 100%);width:calc(880 / 760 * 100%);pointer-events:none}
+.pip3d canvas{display:block;width:100%;height:100%}
+.rv-fig img.pip3d-front{position:absolute;left:calc(290 / 760 * 100%);top:calc(250 / 856 * 100%);width:calc(330 / 760 * 100%);height:calc(340 / 856 * 100%);object-fit:fill;filter:none;pointer-events:none}
+.has-pip3d .rv-pip{display:none}
 .pc-shadow{fill:#0b0806;opacity:.42}
 .pc-outline{fill:#163c66}
 .pc-body{fill:#3b7dc5}
@@ -683,9 +688,9 @@ html[lang="bn"] body{font-family:var(--f-body),'Noto Sans Bengali','Nirmala UI',
 @keyframes rvFlash{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
 /* CREATOR: bigger, yellow outline, glowing */
 .rv-word.w2{font-size:min(16vw,30vh);background:none;color:rgba(255,206,74,.1);-webkit-text-stroke:2.5px #ffd24a;
-  filter:drop-shadow(0 0 6px rgba(255,205,70,.95)) drop-shadow(0 0 26px rgba(255,170,40,.65))}
+  filter:drop-shadow(0 0 8px rgba(255,212,80,1)) drop-shadow(0 0 32px rgba(255,170,40,.78));will-change:opacity}
 #reveal.s2 .w2{animation:creatorGlow 2s ease-in-out .9s infinite}
-@keyframes creatorGlow{50%{filter:drop-shadow(0 0 10px rgba(255,220,90,1)) drop-shadow(0 0 40px rgba(255,170,40,.85))}}
+@keyframes creatorGlow{50%{opacity:.72}}
 /* Pip introduces himself, speaking from the CREATOR frame */
 .rv-say{position:absolute;z-index:3;right:12px;bottom:78px;width:min(270px,42vw);
   padding:10px 13px 11px;border-radius:16px;background:rgba(28,20,14,.3);color:#fff6e6;border:1px solid rgba(255,210,74,.45);
@@ -797,7 +802,7 @@ html[lang="bn"] body{font-family:var(--f-body),'Noto Sans Bengali','Nirmala UI',
 @media (prefers-reduced-motion:reduce){.pt-el{transition:none}.pt-el[data-n="1"]{animation:none}}
 @media (max-aspect-ratio:3/4){  /* tall phones: a bigger portrait, shoulders may crop at the sides */
   .rv-fig{height:66vh}
-  .rv-fig.f2{left:44%}
+  .rv-fig.f2{left:39%}
   .rv-word.w2{font-size:15.5vw}
   .rv-words{bottom:calc(66vh * .93)}
   .rv-say{top:7vh;bottom:auto;left:50%;right:auto;width:min(320px,88vw);transform:translate(-50%,10px);font-size:.84rem;text-align:center}
