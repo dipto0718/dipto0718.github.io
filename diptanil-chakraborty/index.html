@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diptanil Chakraborty</title>
+<meta name="description" content="Diptanil Chakraborty: Python, AI/ML and web developer from Kolkata. Follow one dot through my work.">
+<meta name="theme-color" content="#f4f4f2">
+<link rel="canonical" href="https://dipto0718.github.io/diptanil-chakraborty/">
+<meta property="og:title" content="Diptanil Chakraborty">
+<meta property="og:description" content="Python, AI/ML and web developer. Follow one dot through my work.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dipto0718.github.io/diptanil-chakraborty/">
+<meta property="og:image" content="https://dipto0718.github.io/diptanil-chakraborty/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Poppins:wght@400;500;600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#work">Skip to my work</a>
+
+<header class="top">
+  <a href="#film" class="me">Diptanil Chakraborty</a>
+  <nav aria-label="Main"><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+</header>
+
+<h1 class="sr">Diptanil Chakraborty, Python, AI/ML and web developer</h1>
+
+<!-- The film: every frame is a function of time, and scrolling is the clock -->
+<section id="film" aria-label="Animated introduction">
+  <div id="stage">
+    <canvas id="ink" aria-hidden="true"></canvas>
+
+    <div class="scene hero" data-s="hero" aria-hidden="true">
+      <div class="big">
+        <p class="hi" data-t=".35">Hi, I'm</p>
+        <p class="name" data-t=".5" id="n1">D&#305;ptan&#305;l</p>
+        <p class="name" data-t=".75">Chakraborty</p>
+        <p class="role" data-t="1.7">Python Developer · AI/ML Developer · Web Developer</p>
+      </div>
+    </div>
+
+    <div class="scene" data-s="village" aria-hidden="true">
+      <div class="head"><p class="k" data-t=".1">I come from a</p><p class="h" data-t=".2">village</p><p class="s" data-t=".4">And I took the long road to code</p></div>
+      <div class="viz" data-a="road"><div class="swap low">
+        <div data-w="0"><b>Moregram</b><span>School, up to 10th</span></div>
+        <div data-w="1"><b>Rampurhat</b><span>School, 12th</span></div>
+        <div data-w="2"><b>Kolkata</b><span>Where I build now</span></div>
+      </div></div>
+    </div>
+
+    <div class="scene" data-s="build" aria-hidden="true">
+      <div class="head"><p class="k" data-t=".1">I build</p><p class="h" data-t=".2">automations</p><p class="s" data-t=".4">WhatsApp bots · Python · FastAPI</p></div>
+      <div class="viz">
+        <div class="card" id="card">
+          <div class="face" data-w="0">
+            <div class="msg in">Pick a slot for your trial</div>
+            <div class="chips"><i>7 AM</i><i id="chip" data-a="chip">7 PM</i><i>8 PM</i></div>
+            <div class="msg out" id="booked">Booked for 7 PM ✓</div>
+          </div>
+          <div class="face" data-w="1">
+            <div class="row"><span class="ph" data-a="call">✕</span><span><b>Missed call</b><small>Reception was busy</small></span></div>
+            <div class="bar" data-a="bar"><i id="fill"></i></div>
+            <div class="row" id="replied"><span class="ph ok" data-a="reply">✓</span><span><b>WhatsApp sent</b><small>2 seconds later</small></span></div>
+          </div>
+          <div class="face" data-w="2">
+            <small>Tonight's report · demo data</small>
+            <div class="bars"><i data-a="b0"></i><i data-a="b1"></i><i data-a="b2"></i><i data-a="b3"></i><i data-a="b4"></i></div>
+          </div>
+        </div>
+        <div class="swap">
+          <div data-w="0"><b>Gym</b><span>Free-trial booking bot</span></div>
+          <div data-w="1"><b>Clinic</b><span>Missed-call bot</span></div>
+          <div data-w="2"><b>Restaurant</b><span>Orders and a daily owner report</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="scene dark" data-s="ai" aria-hidden="true">
+      <div class="head"><p class="k" data-t=".1">I train in</p><p class="h" data-t=".2">AI &amp; ML</p><p class="s" data-t=".4">Jadavpur University · 2025</p></div>
+      <div class="viz" data-a="net"><div class="swap low" data-a="low"><div data-w="0"><b>AI Interior Designer</b><span>Redesigns a room from a photo</span></div></div></div>
+    </div>
+
+    <div class="scene dark" data-s="study" aria-hidden="true">
+      <div class="head"><p class="k" data-t=".1">I studied</p><p class="h" data-t=".2">engineering</p><p class="s" data-t=".4">B.Tech, Computer Science · MAKAUT</p></div>
+      <div class="viz" data-a="gauge"><div class="num" id="num"><b>0.00</b><span>CGPA, out of 10</span></div></div>
+    </div>
+
+    <div class="scene dark" data-s="made" aria-hidden="true">
+      <div class="head"><p class="k" data-t=".1">Things I've</p><p class="h" data-t=".2">built</p><p class="s" data-t=".4">Apps, tools &amp; websites</p></div>
+      <div class="viz">
+        <div class="card term" data-a="term"><pre id="pre"></pre></div>
+        <div class="swap">
+          <div data-w="0"><b>PAWST</b><span>A social world for pets</span></div>
+          <div data-w="1"><b>Mastermosai AI</b><span>A free AI tutor</span></div>
+          <div data-w="2"><b>Flow engine</b><span>One JSON flow, two engines</span></div>
+          <div data-w="3"><b>Dear Bro</b><span>Online clothing store</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="scene dark" data-s="grow" aria-hidden="true"><p class="grow" data-t=".5">and growing</p></div>
+
+    <div class="scene dark end" data-s="end">
+      <div class="face-box" data-a="face"></div>
+      <div class="who" aria-hidden="true">
+        <p class="nm" data-t=".2">Diptanil Chakraborty</p>
+        <p class="s" data-t=".5">Python · AI/ML · Web</p>
+        <p class="next"><span data-t="1.3">The next one is yours</span><i data-a="stop"></i></p>
+      </div>
+      <div class="cta"><a class="btn" href="#work">See my work</a><a class="btn line" href="#contact">Talk to me</a></div>
+    </div>
+
+    <div class="play"><button id="play" type="button"><i aria-hidden="true"></i><span>Play with sound</span></button><p>or scroll and follow the dot</p></div>
+  </div>
+</section>
+
+<main>
+  <section id="work" class="dark">
+    <h2>Selected work<i class="stop"></i></h2>
+    <ol class="work">
+      <li><a href="https://dipto0718.github.io/#khet"><h3>WhatsApp automations</h3><p>Six bots for clinics, gyms, restaurants, salons, coaching and real estate. Each one has a live demo you can chat with.</p><small>Python · FastAPI · encrypted SQLite</small></a></li>
+      <li><a href="https://github.com/dipto0718/pawst"><h3>PAWST</h3><p>A social platform for pets: feed, matching, first-aid AI, vet video calls and Lost Paw SOS.</p><small>Node.js · JavaScript · Claude API</small><img src="../assets/img/sites/pawst.jpg" alt="PAWST home screen" loading="lazy"></a></li>
+      <li><a href="https://github.com/dipto0718/Mastermosai"><h3>Mastermosai AI</h3><p>A free AI tutor. One teacher guides the student, another explains and draws on a chalkboard.</p><small>Next.js · TypeScript · Supabase</small></a></li>
+      <li><a href="https://www.dearbro.in/"><h3>Dear Bro</h3><p>An online clothing store from Kolkata, with a winter catalogue and an automatic sales tracker.</p><small>E-commerce · Python automation</small><img src="../assets/img/sites/dearbro.jpg" alt="Dear Bro store home page" loading="lazy"></a></li>
+      <li><a href="https://dipto0718.github.io/#crop-interior"><h3>AI Interior Designer</h3><p>Redesigns a room from a photo and a text prompt. My project at Jadavpur University.</p><small>Stable Diffusion XL · Gradio</small></a></li>
+      <li><a href="https://github.com/dipto0718/dipto0718.github.io/tree/main/reel-engine"><h3>Reel engine</h3><p>A script goes in, a finished vertical video with AI voice and word-by-word captions comes out.</p><small>Python · Playwright · FFmpeg</small></a></li>
+    </ol>
+  </section>
+
+  <section id="about">
+    <h2>About me<i class="stop"></i></h2>
+    <p class="lead">I'm a Python developer from a village in West Bengal, now building in Kolkata. I like finding the place where a small business loses customers, and writing the code that fixes it.</p>
+    <div class="cols">
+      <div>
+        <h3>Experience</h3>
+        <dl>
+          <dt>Web Developer &amp; Digital Marketing Manager</dt><dd>SAS Pvt. Ltd. · Apr 2025 – Mar 2026</dd>
+          <dd>Business websites, Shopify and Wix stores, campaign dashboards in Power BI and Tableau.</dd>
+          <dt>Client Service &amp; BTL Coordinator</dt><dd>Eden Media Pvt. Ltd. · May – Dec 2023</dd>
+          <dd>10+ brand activations for the Mahindra Group across 3 zones of West Bengal.</dd>
+        </dl>
+      </div>
+      <div>
+        <h3>Education</h3>
+        <dl>
+          <dt>Specialized Training in AI &amp; Data Science</dt><dd>Jadavpur University · 2025</dd>
+          <dt>B.Tech, Computer Science &amp; Engineering</dt><dd>MCKV Institute of Engineering (MAKAUT) · 2023 · CGPA 8.73</dd>
+          <dt>School</dt><dd>Rampurhat High School (12th) · Moregram High School (10th)</dd>
+        </dl>
+      </div>
+      <div>
+        <h3>Skills</h3>
+        <dl>
+          <dt>Languages</dt><dd>Python, JavaScript, SQL, Java, C, HTML, CSS</dd>
+          <dt>AI / ML</dt><dd>TensorFlow, PyTorch, OpenCV, NLP, Stable Diffusion XL</dd>
+          <dt>Web &amp; data</dt><dd>Node.js, React, Three.js, Flask, FastAPI, SQLite, Power BI, Tableau</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="dark">
+    <h2>Let's talk<i class="stop"></i></h2>
+    <p class="lead"><a href="mailto:diptanilchakraborty1@gmail.com">diptanilchakraborty1@gmail.com</a></p>
+    <p class="links"><a href="https://www.linkedin.com/in/diptanil-chakraborty-23p">LinkedIn</a><a href="https://github.com/dipto0718">GitHub</a><a href="../assets/cv/Diptanil-Chakraborty-CV.pdf">Download CV</a><a href="https://dipto0718.github.io/">My 3D village</a></p>
+    <footer>© 2026 Diptanil Chakraborty. Designed and coded from scratch. The one-dot idea is inspired by <a href="https://www.instagram.com/hammad.dezign/">@hammad.dezign</a> and <a href="https://www.instagram.com/tohidgolkar/">@tohidgolkar</a>.</footer>
+  </section>
+</main>
+<canvas id="dot" aria-hidden="true"></canvas>
+<script type="module" src="film.js"></script>
+</body>
+</html>
