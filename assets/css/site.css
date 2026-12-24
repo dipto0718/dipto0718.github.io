@@ -802,10 +802,11 @@ html[lang="bn"] body{font-family:var(--f-body),'Noto Sans Bengali','Nirmala UI',
 @media (prefers-reduced-motion:reduce){.pt-el{transition:none}.pt-el[data-n="1"]{animation:none}}
 @media (max-aspect-ratio:3/4){  /* tall phones: a bigger portrait, shoulders may crop at the sides */
   .rv-fig{height:66vh}
-  .rv-fig.f2{left:39%}
+  .rv-fig.f2{left:44%}
   .rv-word.w2{font-size:15.5vw}
   .rv-words{bottom:calc(66vh * .93)}
   .rv-say{top:7vh;bottom:auto;left:50%;right:auto;width:min(320px,88vw);transform:translate(-50%,10px);font-size:.84rem;text-align:center}
   .rv-say.on{transform:translate(-50%,0)}
   .rv-word{font-size:14vw}
 }
+@media (max-aspect-ratio:62/100){.rv-fig.f2{left:39%}}  /* narrow phones: leave room for Pip on the right */
