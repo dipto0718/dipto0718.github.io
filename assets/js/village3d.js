@@ -3,6 +3,7 @@
  * Every object here is built from code (low-poly primitives + canvas text). No external models.
  */
 import * as THREE from "three";
+import { VillagePip } from "./pipvillage.js";
 
 // what Pip mutters while slithering (and when you tap him)
 const CODE_LINES = [
@@ -22,7 +23,7 @@ const VIEW = {
   wide: { cam: new THREE.Vector3(-5, 5.5, 13), look: new THREE.Vector3(-0.5, 2.4, -4), fov: 52 },
   tall: { cam: new THREE.Vector3(3, 8, 25), look: new THREE.Vector3(5, 0.5, -6), fov: 64 },
 };const LINES = {
-  gate: "Here we are, the village gate! 🚪 I slid off his neck and got here first. Scroll, the first stop is his ghar. Follow me!",
+  gate: "Here we are, the village gate! 🚪 I slid off his neck and wound round it. Scroll, the first stop is his ghar. Follow me!",
   ghar: "This is his ghar. Meet Priti Mom at the gate, the “Teacher of Discipline” of this house! 📏 Here, take the cycle from his home 🚲, we'll ride through the village! The walls are his education, brick by brick: Moregram High School, Rampurhat High School, then B.Tech CSE with CGPA 8.73. 💪",
   pond: "This pukur is my home! 🪷 I guard his capabilities here. Python first, always. 🐍",
   khet: "Other fields grow rice, his grow projects! Which one is yours? Tell me what you run in the card and I'll point at the right crop. 🌾",
@@ -103,48 +104,6 @@ function hut(x, z, s = 1, lit = []) {
   const win = new THREE.Mesh(new THREE.BoxGeometry(0.8 * s, 0.7 * s, 0.1), new THREE.MeshLambertMaterial({ color: 0xfff1c1, emissive: 0x000000 }));
   win.position.set(-1 * s, 1.5 * s, 1.72 * s); g.add(win); lit.push(win.material);
   g.position.set(x, 0, z); return g;
-}
-
-/* ------------------------------------------------------------ Pip */
-class Pip {
-  constructor(scene) {
-    this.group = new THREE.Group(); scene.add(this.group);
-    this.n = 30;
-    const blue = mat(0x3f7fd8), yellow = mat(0xffd84d);
-    this.segs = [];
-    for (let i = 0; i < this.n; i++) {
-      const r = 0.42 * (1 - i / (this.n * 1.25));
-      const m = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), i % 4 === 2 ? yellow : blue);
-      this.group.add(m); this.segs.push(m);
-    }
-    const head = (this.head = new THREE.Group());
-    const skull = new THREE.Mesh(new THREE.SphereGeometry(0.62, 16, 12), blue); skull.scale.set(1.15, 0.85, 1.25); head.add(skull);
-    const white = new THREE.MeshBasicMaterial({ color: 0xffffff }), black = new THREE.MeshBasicMaterial({ color: 0x111111 });
-    for (const sx of [-0.28, 0.28]) {
-      const e = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), white); e.position.set(sx, 0.28, 0.5); head.add(e);
-      const p = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), black); p.position.set(sx, 0.3, 0.66); head.add(p);
-    }
-    const cheek = new THREE.MeshBasicMaterial({ color: 0xff9db0, transparent: true, opacity: 0.6 });
-    for (const sx of [-0.5, 0.5]) { const c = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), cheek); c.position.set(sx, -0.02, 0.5); head.add(c); }
-    this.tongue = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.04, 0.6), new THREE.MeshBasicMaterial({ color: 0xe5484d }));
-    this.tongue.position.set(0, -0.15, 0.8); head.add(this.tongue);
-    this.group.add(head);
-  }
-  update(curve, s, t, speed, camera) {
-    const len = 0.022, wig = Math.min(1, 0.25 + speed * 60);
-    for (let i = 0; i < this.n; i++) {
-      const u = THREE.MathUtils.clamp(s - (i / this.n) * len, 0.0005, 0.9995);
-      const p = curve.getPointAt(u), tg = curve.getTangentAt(u);
-      const side = new THREE.Vector3(-tg.z, 0, tg.x);
-      const off = Math.sin(t * 5 - i * 0.55) * 0.55 * wig * (0.3 + i / this.n);
-      this.segs[i].position.set(p.x + side.x * off, 0.35, p.z + side.z * off);
-    }
-    const hp = curve.getPointAt(THREE.MathUtils.clamp(s, 0.0005, 0.9995));
-    this.head.position.set(hp.x, 1.1 + Math.sin(t * 2) * 0.12, hp.z);
-    const look = speed > 0.0004 ? curve.getPointAt(Math.min(0.9995, s + 0.01)).setY(1.1) : camera.position.clone();
-    this.head.lookAt(look.x, this.head.position.y + (speed > 0.0004 ? 0 : 0.5), look.z);
-    this.tongue.scale.z = (t % 3.2) > 2.6 ? 1 : 0.01;
-  }
 }
 
 /* ------------------------------------------------------------ world */
@@ -1058,16 +1017,19 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
   const letter = new THREE.Group();
   const mailables = [];                         // tap these to write to me
   { const o = obj(7), g = new THREE.Group(), red = mat(0xd63a2f);
-    const office = hut(-2.5, -3.2, 1.05, litWindows); g.add(office);
+    const office = hut(-4.6, -1.6, 1.5, litWindows); office.rotation.y = 0.22; g.add(office);      // the room stands alone on the left, everything else is on the right
+    const door = new THREE.Mesh(new THREE.BoxGeometry(1.35, 2.6, 0.1), mat(0x7a3b1e)); door.position.set(0.95, 1.3, 2.58); office.add(door);
+    const step = new THREE.Mesh(new THREE.BoxGeometry(2, 0.22, 0.8), mat(0xcbb892)); step.position.set(0.95, 0.11, 2.95); office.add(step);
     const ob = panel(768, 160, 4.8, 1, (x, w, h) => {
       x.fillStyle = "#d63a2f"; x.fillRect(0, 0, w, h); x.strokeStyle = "#ffd24a"; x.lineWidth = 10; x.strokeRect(5, 5, w - 10, h - 10);
       x.fillStyle = "#fff"; x.textAlign = "center"; x.font = `900 78px Inter, ${BN}`; x.fillText("DAK GHAR · ডাকঘর", w / 2, 108); });
-    ob.mesh.position.set(-2.5, 3.6, -1.3); g.add(ob.mesh);
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.3, 2, 8), mat(0x6e4a2a)); post.position.y = 1; g.add(post);
-    const box = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 2.6, 18), red); box.position.y = 3.3; g.add(box);
-    const top = new THREE.Mesh(new THREE.SphereGeometry(1.2, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), red); top.position.y = 4.6; g.add(top);
-    const slot = new THREE.Mesh(new THREE.BoxGeometry(1, 0.12, 0.2), mat(0x2a0d0a)); slot.position.set(0, 4.15, 1.15); g.add(slot);
-    const plate = label("DAK ✉", 0.75, { bg: "#f4d35e", color: "#5a1410" }); plate.position.set(0, 3.1, 1.3); g.add(plate);
+    ob.mesh.scale.setScalar(1.2); ob.mesh.position.set(0, 4.35, 3.95);      // on the edge of the roof
+     office.add(ob.mesh);
+    const PX = 1.5, post = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.3, 2, 8), mat(0x6e4a2a)); post.position.set(PX, 1, 0); g.add(post);
+    const box = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 2.6, 18), red); box.position.set(PX, 3.3, 0); g.add(box);
+    const top = new THREE.Mesh(new THREE.SphereGeometry(1.2, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), red); top.position.set(PX, 4.6, 0); g.add(top);
+    const slot = new THREE.Mesh(new THREE.BoxGeometry(1, 0.12, 0.2), mat(0x2a0d0a)); slot.position.set(PX, 4.15, 1.15); g.add(slot);
+    const plate = label("DAK ✉", 0.75, { bg: "#f4d35e", color: "#5a1410" }); plate.position.set(PX, 3.1, 1.3); g.add(plate);
     mailables.push(post, box, top, slot, plate);
     const cyc = new THREE.Group(), steel = mat(0x222831);
     for (const x of [-0.85, 0.85]) { const w = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.05, 6, 24), steel); w.position.set(x, 0.55, 0); cyc.add(w); }
@@ -1076,26 +1038,26 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     const seat = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.08, 0.15), steel); seat.position.set(-0.4, 1.2, 0); cyc.add(seat);
     const hbar = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.6, 5), steel); hbar.rotation.x = Math.PI / 2; hbar.position.set(0.75, 1.3, 0); cyc.add(hbar);
     const bag = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.4, 0.3), mat(0x8a5a2b)); bag.position.set(-0.75, 1.15, 0.25); cyc.add(bag);
-    cyc.position.set(-5.4, 0, 1.6); cyc.rotation.set(0, 0.3, 0.08); g.add(cyc);
+    cyc.position.set(2.1, 0, 2.6); cyc.rotation.set(0, 0.2, 0.08); g.add(cyc);
     const env = (c) => { const e = new THREE.Group(); e.add(new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.92, 0.05), mat(c)));
       const fl = new THREE.Mesh(new THREE.ConeGeometry(0.8, 0.46, 3), mat(0xe9d6ae)); fl.rotation.set(Math.PI / 2, 0, Math.PI); fl.scale.z = 0.05; fl.position.set(0, 0.24, 0.04); e.add(fl);
       const stamp = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.3, 0.02), mat(0xd63a2f)); stamp.position.set(0.48, 0.24, 0.04); e.add(stamp);
       const edge = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.08, 0.06), mat(0x2f6bff)); edge.position.set(0, -0.42, 0); e.add(edge);
       return e; };
-    letter.add(env(0xfffaf0)); letter.position.set(0, 5.6, 0.6); g.add(letter);
+    letter.add(env(0xfffaf0)); letter.position.set(PX, 6.3, 0.6); g.add(letter);
     const flying = Array.from({ length: 6 }, (_, k) => { const e = env([0xfffaf0, 0xffe9c2, 0xe8f1ff][k % 3]); e.userData.k = k; g.add(e); return e; });
     tick.push((t, dt, cur) => {
       const near = Math.abs(cur - 7) < 1.3;
       flying.forEach((e) => {
         e.visible = near; if (!near) return;
         const k = e.userData.k, life = (t * 0.28 + k / 6) % 1, a = k * 1.05, r = life * 9;
-        e.position.set(Math.cos(a) * r * 0.8, 4.4 + Math.sin(life * Math.PI) * 3.4 + life * 1.6, 1.6 + Math.sin(a) * r * 0.4 + life * 2.4);
+        e.position.set(PX + Math.cos(a) * r * 0.8, 4.4 + Math.sin(life * Math.PI) * 3.4 + life * 1.6, 1.6 + Math.sin(a) * r * 0.4 + life * 2.4);
         e.rotation.set(Math.sin(life * 5 + k) * 0.5, Math.sin(life * 4 + k) * 0.9, Math.sin(life * 8) * 0.4);   // flutter, mostly face-on
         e.scale.setScalar(Math.max(0.001, Math.min(1, life * 6) * (1 - life * 0.4)));
       });
     });
     // a giant envelope that opens when you arrive; the letter inside rises up as the invitation
-    const envBig = new THREE.Group(); envBig.position.set(2.9, 0, 3.4); envBig.rotation.y = -0.55; envBig.scale.setScalar(1.25); g.add(envBig);
+    const envBig = new THREE.Group(); envBig.position.set(6.6, 0.55, 0.4); envBig.rotation.y = -0.35; envBig.scale.setScalar(1.25); g.add(envBig);
     const easel = mat(0x6e4a2a);
     for (const x of [-1.2, 1.2]) { const lg = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.2, 0.12), easel); lg.position.set(x, 1.1, -0.2); lg.rotation.x = -0.12; envBig.add(lg); }
     const E = new THREE.Group(); E.position.y = 3.2; envBig.add(E);
@@ -1186,7 +1148,7 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
 
   /* --- people of the village: Priti Mom (the "Teacher of Discipline") at the house gate, Akash Master at the
      pathshala gate, children in white uniforms playing out front, and the visitor's cycle from the house --- */
-  function person({ h = 1, skin = 0xc68a5e, top = 0xffffff, bottom = 0xffffff, hair = 0x1b1410, sari = 0, border = 0xd63a2f, bun = false, glasses = false, book = false, frock = false, belt = false } = {}) {
+  function person({ h = 1, skin = 0xc68a5e, top = 0xffffff, bottom = 0xffffff, hair = 0x1b1410, sari = 0, border = 0xd63a2f, bun = false, smile = false, book = false, frock = false, belt = false } = {}) {
     const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
     const skinM = mat(skin), topM = mat(top), botM = mat(bottom), hairM = mat(hair), shoe = mat(0x2a1a10);
     const legs = [-0.12, 0.12].map((sx) => {
@@ -1220,12 +1182,24 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     if (book) { const bk = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.34, 0.07), mat(0x7a1f1a)); bk.position.set(0, -0.6, 0.12); arms[0].add(bk); arms[0].rotation.x = -0.7; }
     const head = new THREE.Group(); head.position.y = 1.86; body.add(head);
     head.add(new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), skinM));
-    const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.215, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), hairM); hairCap.position.y = 0.02; hairCap.rotation.x = -0.25; head.add(hairCap);
+    const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.215, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), hairM); hairCap.position.y = 0.02; hairCap.rotation.x = smile ? -0.72 : -0.25; head.add(hairCap);
     if (bun) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), hairM); b.position.set(0, 0.02, -0.21); head.add(b); }
     if (sari) { const bindi = new THREE.Mesh(new THREE.SphereGeometry(0.025, 6, 4), mat(0xc4161c)); bindi.position.set(0, 0.07, 0.195); head.add(bindi); }
-    if (glasses) for (const sx of [-0.075, 0.075]) { const gl = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 4, 10), mat(0x222222)); gl.position.set(sx, 0.04, 0.19); head.add(gl); }
+    let face = null;
+    if (smile) {                                                   // bright eyes, brows, and a smile that keeps coming back
+      const ink = new THREE.MeshBasicMaterial({ color: 0x1a1210 }), white = new THREE.MeshBasicMaterial({ color: 0xffffff }), lip = new THREE.MeshBasicMaterial({ color: 0xa8443c });
+      const eyes = [-1, 1].map((sx) => { const e = new THREE.Group(); e.position.set(sx * 0.074, 0.03, 0.176); head.add(e);
+        const w = new THREE.Mesh(new THREE.SphereGeometry(0.04, 12, 10), white); w.scale.z = 0.5; e.add(w); const p = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 8), ink); p.position.set(0, -0.002, 0.011); e.add(p);
+        const b = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.014, 0.02), hairM); b.position.set(sx * 0.076, 0.094, 0.176); b.rotation.z = sx * -0.2; head.add(b); return e; });
+      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 8), skinM); nose.position.set(0, 0, 0.205); head.add(nose);
+      const half = new THREE.Shape(); half.moveTo(-0.082, 0); half.absarc(0, 0, 0.082, Math.PI, Math.PI * 2, false); half.lineTo(-0.082, 0);
+      const mouth = new THREE.Group(); mouth.position.set(0, -0.055, 0.203); mouth.rotation.x = 0.28; head.add(mouth);
+      const m1 = new THREE.Mesh(new THREE.ShapeGeometry(half, 16), lip); mouth.add(m1);
+      const teeth = new THREE.Mesh(new THREE.PlaneGeometry(0.118, 0.022), white); teeth.position.set(0, -0.013, 0.004); mouth.add(teeth);
+      face = { eyes, mouth, teeth };
+    }
     g.scale.setScalar(h);
-    g.userData = { legs, arms, body, head };
+    g.userData = { legs, arms, body, head, face };
     return g;
   }
   function bicycle(frame = 0x2f6bff) {
@@ -1297,15 +1271,9 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
       const p = new THREE.Mesh(new THREE.BoxGeometry(0.6, 2.5, 0.6), brick); p.position.set(x, 1.25, GZ); g.add(p);
       const cap = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.18, 0.8), lime); cap.position.set(x, 2.59, GZ); g.add(cap);
     }
-    const arch = panel(768, 200, 6.4, 1.67, (x, w, h) => {
-      x.fillStyle = "#7a1f1a"; x.fillRect(0, 0, w, h); x.strokeStyle = "#f4d35e"; x.lineWidth = 8; x.strokeRect(5, 5, w - 10, h - 10);
-      x.fillStyle = "#ffe9c2"; x.textAlign = "center"; x.font = `700 70px ${BN}`; x.fillText("মাস্টারমশাইয়ের পাঠশালা", w / 2, 92);
-      x.fillStyle = "#f4d35e"; x.font = "800 42px Inter, sans-serif"; x.fillText("MASTERMOSAI ER PATHSHALA", w / 2, 160);
-    });
-    arch.mesh.position.set(GX, 3.4, GZ); g.add(arch.mesh);
-    const master = person({ h: 1.3, top: 0xfbfbf8, bottom: 0x16171b, hair: 0x2a2420, glasses: true, book: true, belt: true, skin: 0xb98058 });
-    master.position.set(GX - 2.6, 0, GZ + 0.3); master.rotation.y = -0.45; g.add(master);
-    const t1 = label("Akash Master", 0.45, { bg: "rgba(10,20,48,.85)" }); t1.position.set(GX - 2.6, 2.95, GZ + 0.3); g.add(t1);
+    const master = person({ h: 1.6, top: 0xfbfbf8, bottom: 0x16171b, hair: 0x2a2420, smile: true, book: true, belt: true, skin: 0xb98058 });
+    master.position.set(GX - 0.7, 0, GZ + 1.7); master.rotation.y = -0.35; g.add(master);
+    const t1 = label("Akash Master", 0.45, { bg: "rgba(10,20,48,.85)" }); t1.position.set(GX - 0.7, 0.32, GZ + 2.7); g.add(t1);
     people.push({ p: master, stop: 4, nod: true }); langTag(t1, { en: "Akash Master", bng: "আকাশ মাস্টার" }, 0.45);
     const kids = [];
     const KID_SKIN = [0xc68a5e, 0xb07a52, 0xd29a6c, 0xa86f48, 0xc48a60, 0xbd8458, 0xd6a070, 0xb57c50];
@@ -1333,13 +1301,20 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
       });
     });
   }
+  const tmpFace = new THREE.Vector3();
   // grown-ups: small idle sway, a wave when you arrive at their stop, the master nods over his book
   tick.push((t, dt, cur) => {
     people.forEach(({ p, stop, wave, nod }, k) => {
       const u = p.userData, near = Math.abs(cur - stop) < 0.6;
       u.body.rotation.z = Math.sin(t * 0.9 + k) * 0.025;
       if (wave) { const target = near ? 2.5 + Math.sin(t * 6 + k) * 0.35 : 0.08; u.arms[1].rotation.z += (target - u.arms[1].rotation.z) * Math.min(1, dt * 6); }
-      if (nod) u.head.rotation.x = 0.15 + Math.sin(t * 1.3) * 0.1;
+      if (nod) {                                               // he looks down at his book, looks up at you, and smiles; again and again
+        const c = (t % 4.2) / 4.2, on = THREE.MathUtils.smoothstep(c, 0.12, 0.3) * (1 - THREE.MathUtils.smoothstep(c, 0.82, 0.97)), giggle = on * Math.sin(t * 9) * 0.03;
+        tmpFace.setFromMatrixPosition(p.matrixWorld); const yaw = Math.atan2(camera.position.x - tmpFace.x, camera.position.z - tmpFace.z) - p.rotation.y, turn = Math.atan2(Math.sin(yaw), Math.cos(yaw));
+        u.head.rotation.x = 0.22 * (1 - on) - 0.06 * on + giggle; u.head.rotation.y = THREE.MathUtils.clamp(turn, -1.1, 1.1) * (0.35 + 0.65 * on); u.head.rotation.z = Math.sin(t * 1.5) * 0.08 * on;
+        const { eyes, mouth, teeth } = u.face, blink = (t % 3.1) < 0.13 ? 0.1 : 1;
+        mouth.scale.set(0.62 + 0.5 * on, 0.14 + 0.72 * on + giggle * 3, 1); teeth.visible = on > 0.3; eyes.forEach((e) => { e.scale.set(1, blink * (1 - 0.18 * on), 1); });
+      }
     });
   });
   // the post office address, on a little signboard by the post box
@@ -1347,11 +1322,12 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     const sb = panel(768, 230, 4.4, 1.32, (x, w, h) => {
       x.fillStyle = "#fffaf0"; x.fillRect(0, 0, w, h); x.strokeStyle = "#d63a2f"; x.lineWidth = 12; x.strokeRect(6, 6, w - 12, h - 12);
       x.textAlign = "center"; x.fillStyle = "#d63a2f"; x.font = "900 50px Inter, sans-serif"; x.fillText("VILL + P.O. MOREGRAM", w / 2, 66);
-      x.fillStyle = "#1b2a52"; x.font = "700 36px Inter, sans-serif"; x.fillText("Dist. Murshidabad · West Bengal · PIN 742226", w / 2, 124);
-      x.font = `700 38px ${BN}`; x.fillText("গ্রাম ও পোঃ মোরগ্রাম, মুর্শিদাবাদ · ৭৪২২২৬", w / 2, 186);
+      x.fillStyle = "#1b2a52"; x.font = "700 32px Inter, sans-serif"; x.fillText("Dist. Murshidabad · West Bengal · PIN 742226", w / 2, 124);
+      x.font = `700 33px ${BN}`; x.fillText("গ্রাম ও পোঃ মোরগ্রাম, মুর্শিদাবাদ · ৭৪২২২৬", w / 2, 186);
     });
-    sb.mesh.position.set(-2.2, 2.3, 3.2); sb.mesh.rotation.y = -0.4; sb.mesh.scale.setScalar(1.25); g.add(sb.mesh);
-    for (const dx of [-1.8, 1.8]) { const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 2.1, 6), mat(0x6e4a2a)); lg.position.set(-2.2 + dx * Math.cos(0.4), 1.05, 3.2 + dx * Math.sin(0.4) - 0.05); g.add(lg); }
+    // low, on the right, under the big letter: it hides nothing
+    sb.mesh.position.set(6.9, 1.15, 2.7); sb.mesh.rotation.y = -0.35; g.add(sb.mesh);
+    for (const dx of [-1.7, 1.7]) { const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 1, 6), mat(0x6e4a2a)); lg.position.set(6.9 + dx * Math.cos(0.35), 0.5, 2.62 + dx * Math.sin(0.35)); g.add(lg); }
   }
   // the visitor's cycle: parked at the house gate; in the cycle view it rides beside Pip for the rest of the tour
   const ride = bicycle(0xd63a2f), rider = person({ h: 0.95, top: 0x3f7fd8, bottom: 0x2b2f3a, skin: 0xc68a5e });
@@ -1421,10 +1397,10 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     rider.userData.legs[0].rotation.x = -1.1 + Math.sin(pedal) * 0.45; rider.userData.legs[1].rotation.x = -1.1 - Math.sin(pedal) * 0.45;
   }
   const tmpSide = new THREE.Vector3(), tmpFoc = new THREE.Vector3();
-  const ROOM = [0, 0, 0, 17, 22, 12, 14, 17];        // how far back you stop from each place, so all of it fits in your eyes
-  const LAT = [0, 0, 8, 8, 8, 8, 8, 8], AHEAD = [0, 0, 7, 7, 5, -8, 5, 5];
+  const ROOM = [0, 0, 0, 17, 18, 12, 14, 17];         // how far back you stop from each place, so all of it fits in your eyes
+  const LAT = [0, 0, 8, 8, 8, 8, 8, 8], AHEAD = [0, 0, 7, 7, 5, -8, 5, 5]; if (window.innerWidth < window.innerHeight) { ROOM[7] = 21; ROOM[3] = 27; AHEAD[2] = -9; AHEAD[3] = -16; }      // a narrow screen: stop a little earlier, so the place and Pip both fit
 
-  const pip = new Pip(scene);
+  const pip = new VillagePip(scene, curve, stopS[0] + 0.012, renderer.capabilities.maxTextureSize >= 4096, Math.min(window.innerWidth, window.innerHeight) < 700);
   const codeCanvas = document.createElement("canvas"), codeCtx = codeCanvas.getContext("2d");
   codeCanvas.width = 1024; codeCanvas.height = 120;
   const codeTex = new THREE.CanvasTexture(codeCanvas); codeTex.colorSpace = THREE.SRGBColorSpace;
@@ -1485,12 +1461,13 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     const y = window.scrollY + window.innerHeight / 2, vh = window.innerHeight;
     for (let i = 0; i < centers.length - 1; i++) {
       // on the cycle you park at each place and look around: ride on only when the next place is close
-      const lv = mode === "cycle" && i > 0 ? Math.max(leaves[i], centers[i + 1] - vh * 0.42) : leaves[i];
+      const lv = mode === "cycle" && i > 0 ? Math.max(leaves[i], centers[i + 1] - vh * 0.5) : leaves[i];
       if (y < lv) return i;
       if (y < centers[i + 1]) return i + THREE.MathUtils.clamp((y - lv) / (centers[i + 1] - lv), 0, 1);
     }
     return STOPS.length - 1;
   }
+  const rv0 = document.querySelector("#reveal .f2 img");
   const view = () => (window.innerWidth >= 1000 || window.innerWidth > window.innerHeight * 1.15 ? VIEW.wide : VIEW.tall);
   function resize() {
     const w = window.innerWidth, h = window.innerHeight;
@@ -1499,6 +1476,8 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
   window.addEventListener("resize", resize);
   new ResizeObserver(measure).observe(document.body);
   resize();
+  pip.build(view() === VIEW.tall, view().fov);
+  if (rv0) pip.loadMe(rv0.getAttribute("src"), renderer).catch(() => { pip.noMe = true; });
 
   const NAMES = [["Swagat", "স্বাগত"], ["Ghar", "ঘর"], ["Pukur", "পুকুর"], ["Khet", "খেত"], ["Mastermosai er Pathshala", "মাস্টারমশাইয়ের পাঠশালা"], ["Rasta", "রাস্তা"], ["Haat", "হাট"], ["Dak ghar", "ডাকঘর"]];
   const flash = document.createElement("div"); flash.className = "stop-flash"; flash.setAttribute("aria-hidden", "true"); document.body.appendChild(flash);
@@ -1510,7 +1489,7 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     flash.classList.remove("go"); void flash.offsetWidth; flash.classList.add("go");
   }
   let typing = null, autoMin = 0;
-  function say(i) { sayText(((lines && lines()) || LINES)[STOPS[i]]); }
+  function say(i) { if (mode === "cycle" && i > 0) { bubble?.querySelector(".pip-text").replaceChildren(); clearInterval(typing); return; } sayText(((lines && lines()) || LINES)[STOPS[i]]); }
   function sayText(text) {
     if (!bubble) return;
     const el = bubble.querySelector(".pip-text");
@@ -1535,8 +1514,62 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     hi: { q: "Gaon kaise dekhna hai?", drone: "Drone view", droneS: "upar se, pehle jaisa", cycle: "Pip ke saath cycle pe", cycleS: "apni aankhon se, cycle chalate hue", hop: "Chalo baitho! 🚲 Tring tring… main reng ke chalunga, tum pedal maaro. Mere saath rehna!", fly: "Phir aasmaan mein! 🚁 Main neeche se raasta dikhata hoon.", scared: "Pata hai, tumhe saanpon se darr lagta hai 🤣", bite: "Main kaatta nahi. 😌" },
   };
   const vt = () => VTXT[document.documentElement.dataset.lang] || VTXT.en;
+  const TIPS = {
+    en: { more: "Read more", close: "Back to the village", s: ["", "His ghar! 🏠 Priti Mom keeps the discipline here. The walls are his education.", "My home, the pukur! 🪷 His skills float here. Python first.", "His khet grows projects, not rice. 🌾 Tap any plant!", "Akash Master is smiling at you! 😄 Each room here teaches a subject.", "Every milestone here is one step of his journey. 🛤️", "The haat! 🛍️ Every stall is a website he built.", "Dak ghar, last stop! 📮 Tap the red box and write to him."] },
+    bng: { more: "আরও পড়ো", close: "গ্রামে ফিরি", s: ["", "এটা ওর ঘর! 🏠 প্রীতি মা এখানে শৃঙ্খলা সামলান। দেয়ালগুলো ওর পড়াশোনা।", "এই পুকুর আমার ঘর! 🪷 ওর দক্ষতা এখানে ভাসে। সবার আগে পাইথন।", "ওর খেতে ধান নয়, প্রজেক্ট ফলে। 🌾 যে কোনো গাছে ট্যাপ করো!", "আকাশ মাস্টার তোমায় দেখে হাসছে! 😄 এখানে এক এক ঘরে এক এক বিষয়।", "প্রতিটা মাইলফলক ওর পথচলার এক একটা ধাপ। 🛤️", "গ্রামের হাট! 🛍️ প্রতিটা দোকান ওর বানানো ওয়েবসাইট।", "ডাকঘর, শেষ স্টপ! 📮 লাল বাক্সে ট্যাপ করে ওকে চিঠি লেখো।"] },
+    bn: { more: "Aro poro", close: "Gram-e phiri", s: ["", "Eta oor ghar! 🏠 Priti Mom ekhane discipline dekhen. Deyal gulo oor porashona.", "Ei pukur amar ghor! 🪷 Oor skill gulo ekhane bhashe. Shobar age Python.", "Oor khet-e dhaan noy, project phole. 🌾 Je kono gachh-e tap koro!", "Akash Master tomay dekhe hashchhe! 😄 Ekhane ek ek ghor-e ek ek bishoy.", "Protiti milestone oor journey-r ek ek ta dhaap. 🛤️", "Gramer haat! 🛍️ Protiti dokan oor banano website.", "Dak ghar, shesh stop! 📮 Lal box-e tap kore oke chithi lekho."] },
+    hi: { more: "Aur padho", close: "Gaon mein wapas", s: ["", "Yeh uska ghar! 🏠 Discipline Priti Mom sambhalti hain. Deewarein uski padhai hain.", "Ye pukur mera ghar hai! 🪷 Uski skills yahan tairti hain. Sabse pehle Python.", "Iske khet mein dhaan nahi, project ugte hain. 🌾 Kisi bhi paudhe pe tap karo!", "Akash Master aapko dekh ke muskura rahe hain! 😄 Yahan har kamre mein ek vishay.", "Har milestone uske safar ka ek kadam hai. 🛤️", "Gaon ka haat! 🛍️ Har stall uski banayi website hai.", "Dak ghar, aakhri stop! 📮 Laal box pe tap karke use chitthi likho."] },
+  };
+  const tips = () => TIPS[document.documentElement.dataset.lang] || TIPS.en, page = document.documentElement;
+  const pop = document.createElement("div"); pop.className = "pip-pop"; pop.setAttribute("role", "status"); pop.hidden = true;
+  pop.innerHTML = '<p></p><button type="button"></button>';
+  const shut = document.createElement("button"); shut.type = "button"; shut.className = "card-shut"; shut.hidden = true;
+  document.body.append(pop, shut);
+  let stillFor = 0, popStop = -1, popTimer = null, popUntil = 0, openCard = null, lastY = -1;
+  function showPop(text, stop = -1, secs = 0) {
+    const p = pop.querySelector("p"), b = pop.querySelector("button"), chars = Array.from(text); let k = 0;
+    clearInterval(popTimer); popStop = stop; popUntil = secs ? clock.elapsedTime + secs : 0; b.hidden = stop < 1; b.textContent = tips().more + " ›"; pop.hidden = false; pop.classList.remove("in"); pip.speaking = true;
+    p.textContent = text; pop.style.width = p.style.height = ""; pop.style.width = `${Math.ceil(pop.getBoundingClientRect().width / (parseFloat(getComputedStyle(pop).scale) || 1)) + 1}px`; p.style.height = `${p.offsetHeight}px`; if (!reduced) p.textContent = ""; pop.classList.add("in");      // the bubble keeps its size while he "types"
+    if (!reduced) popTimer = setInterval(() => { p.textContent = chars.slice(0, ++k).join(""); if (k >= chars.length) { clearInterval(popTimer); pip.speaking = false; } }, 22); else pip.speaking = false;
+  }
+  function hidePop() { if (pop.hidden) return; clearInterval(popTimer); pop.hidden = true; popStop = -1; pip.speaking = false; }
+  function closeCard(stay = true) {
+    if (!openCard) return; const id = openCard.id; openCard.classList.remove("card-open"); openCard = null; shut.hidden = true; stillFor = 0; page.classList.remove("card-on"); measure();
+    if (stay) { window.scrollTo({ top: centers[STOPS.indexOf(id)] - window.innerHeight / 2 + 4, behavior: "instant" }); lastY = window.scrollY; }
+  }
+  pop.querySelector("button").addEventListener("click", (e) => {
+    e.stopPropagation(); const el = document.getElementById(STOPS[popStop]); hidePop(); if (!el) return;
+    closeCard(false); openCard = el; el.classList.add("card-open"); page.classList.add("card-on"); measure(); shut.textContent = "✕ " + tips().close; shut.hidden = false;
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 118, behavior: "smooth" }); shut.focus({ preventScroll: true });
+  });
+  shut.addEventListener("click", (e) => { e.stopPropagation(); closeCard(); });
+  // the page is shorter without the cards: keep standing at the same stop when they come and go
+  function setCards(cycle) {
+    const at = Math.round(cur); closeCard(false); hidePop(); page.classList.toggle("cycle-on", cycle); measure();
+    if (at > 0) window.scrollTo({ top: centers[at] - window.innerHeight / 2 + 4, behavior: "instant" });
+  }
+  const popAt = new THREE.Vector3(), navA = STOPS.map((id) => document.querySelector(`.nav nav a[data-stop="${id}"]`));
+  function guidePops(t, dt) {
+    bubble?.classList.toggle("at-gate", cur < 0.6);
+    if (mode !== "cycle" || enterAt !== null) { hidePop(); return; }
+    const y = window.scrollY, moved = Math.abs(y - lastY) > 2; lastY = y;
+    const near = Math.round(cur), parked = near > 0 && Math.abs(cur - near) < 0.03 && povMix > 0.6 && !page.classList.contains("intro-on");
+    if (parked && navA[near] && !navA[near].classList.contains("on")) navA.forEach((a) => a?.classList.toggle("on", a === navA[near]));
+    stillFor = moved || !parked || openCard ? 0 : stillFor + dt;
+    if (openCard && near !== STOPS.indexOf(openCard.id) && Math.abs(cur - near) < 0.3) closeCard(false);      // rode on: the card folds away
+    if (popUntil ? t > popUntil || (moved && stillFor === 0 && t > popUntil - 1.5) : popStop >= 0 && (moved || !parked)) hidePop();
+    if (stillFor > 1.5 && pop.hidden && !openCard && chooser.hidden && popStop !== near) showPop(tips().s[near], near);
+    if (pop.hidden) return;
+    // beside his head, inside the screen
+    popAt.copy(pip.head.position).project(camera); const w = window.innerWidth, h = window.innerHeight, bw = pop.offsetWidth, bh = pop.offsetHeight, on = popAt.z < 1 && Math.abs(popAt.x) < 1.05 && Math.abs(popAt.y) < 1.05;
+    const hx = on ? ((popAt.x + 1) / 2) * w : w / 2, hy = on ? ((1 - popAt.y) / 2) * h : h * 0.8;
+    const x = THREE.MathUtils.clamp(hx - bw * (w > 700 ? 0.86 : 0.6), 10, w - bw - 10), under = h > w * 1.1;      // on a phone he speaks from below, over the grass, so the place stays in view
+    const top = THREE.MathUtils.clamp(under ? Math.max(hy + h * 0.1, h * 0.68) : hy - bh - Math.max(46, h * 0.07), 70, h - bh - 16);
+    pop.style.transform = `translate(${x.toFixed(1)}px,${top.toFixed(1)}px)`; pop.style.setProperty("--tail", `${THREE.MathUtils.clamp(hx - x, 22, bw - 22).toFixed(0)}px`); pop.classList.toggle("under", under); pop.classList.toggle("no-tail", !on || (!under && hy < top + bh));
+  }
   let mode = "drone", viewChosen = false;
   try { const v = localStorage.getItem("village-view"); if (v === "cycle" || v === "drone") { mode = v; viewChosen = true; } } catch (e) { /* private mode */ }
+  if (mode === "cycle") { page.classList.add("cycle-on"); measure(); }
   const chooser = document.createElement("div"); chooser.className = "view-pick"; chooser.hidden = true; chooser.setAttribute("role", "group");
   const viewBtn = document.createElement("button"); viewBtn.type = "button"; viewBtn.className = "view-toggle"; viewBtn.hidden = true;
   document.body.append(chooser, viewBtn);
@@ -1575,19 +1608,33 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     viewChosen = true; chooser.hidden = true;
     try { localStorage.setItem("village-view", m); } catch (e) { /* private mode */ }
     const changed = m !== mode;
-    mode = m; drawViewUI();
+    mode = m; drawViewUI(); if (changed) setCards(m === "cycle");
     if (m === "drone") { snakeJoke(); return; }
     jokeTimers.forEach(clearTimeout); joke.hidden = true;
-    if (changed) { bell(); sayText(vt().hop); }
+    if (changed) { bell(); showPop(vt().hop, -1, 5); }
   }
   chooser.addEventListener("click", (e) => { const b = e.target.closest("button[data-v]"); if (b) setMode(b.dataset.v); });
   viewBtn.addEventListener("click", () => setMode(mode === "cycle" ? "drone" : "cycle"));
-  let povMix = 0, pickAt = -1, povInit = false;
+  let cardMix = 0, povMix = 0, pickAt = -1, povInit = false;
   const povPos = new THREE.Vector3(), povLook = new THREE.Vector3(), povAim = new THREE.Vector3(), eye = new THREE.Vector3();
   // where the rider looks when arriving at each stop
   // at the ghar the visitor stands on the road at eye height, looking at the gate, before getting on the cycle
   const STAND_W = obj(1).add(new THREE.Vector3(-7, 1.75, 13)), STAND_T = obj(1).add(new THREE.Vector3(-11, 1.75, 21));
-  const FOCUS = [obj(0), obj(1).add(new THREE.Vector3(0, 1.9, 3.5)), obj(2), obj(3), obj(4).add(new THREE.Vector3(-1.5, 4.2, 5)), obj(5), obj(6), obj(7).add(new THREE.Vector3(0, 2.4, 2))].map((v) => (v.y < 1 ? v.setY(2.2) : v));
+  const FOCUS = [obj(0), obj(1).add(new THREE.Vector3(0, 1.9, 3.5)), obj(2), obj(3), obj(4).add(new THREE.Vector3(-1.5, 4.2, 5)), obj(5), obj(6), obj(7).add(new THREE.Vector3(0, 2.4, 2))].map((v) => (v.y < 1 ? v.setY(2.2) : v)); if (window.innerWidth < window.innerHeight) FOCUS[3].x -= 3;      // phones: look at the near half of the field, Pip stands beside it
+  /* your guide has to be where you can see him: at each stop, find the spot on the road a little to the left of what you look at */
+  const guideAt = STOPS.map((_, i) => (i > 1 ? 8 : 0)), gSpot = new THREE.Vector3(); let guideTurn = 0;
+  function guideSpot(ns, dt) {
+    const tall = view() !== VIEW.wide, hf = Math.atan(Math.tan(THREE.MathUtils.degToRad(tall ? 82 : 64) / 2) * camera.aspect), lx = FOCUS[ns].x - povPos.x, lz = FOCUS[ns].z - povPos.z;
+    let best = 8, err = Infinity, ang = 0;
+    for (let off = -22; off <= 32; off += 1) {
+      curve.getPointAt(THREE.MathUtils.clamp(stopS[ns] + 0.012 + off / roadLen, 0.0005, 0.9995), gSpot);
+      const px = gSpot.x - povPos.x, pz = gSpot.z - povPos.z, d = Math.hypot(px, pz), a = Math.atan2(px * lz - pz * lx, px * lx + pz * lz);      // + = to the left
+      const e = Math.abs(a - hf * 0.55) + Math.max(0, 8.5 - d) * 0.16 + Math.max(0, hf * 0.4 - a) * 1.5 + Math.max(0, d - 15) * 0.05 + Math.max(0, Math.abs(a) - hf * 0.7 - 0.3) * 6;      // never where you cannot see him
+      if (e < err) { err = e; best = off; ang = a; }
+    }
+    guideAt[ns] += (best - guideAt[ns]) * (1 - Math.exp(-dt * 2.5));
+    const over = THREE.MathUtils.clamp(ang - hf * 0.8, 0, 0.38) + Math.min(0, THREE.MathUtils.clamp(ang + hf * 0.7, -0.3, 0)); guideTurn += (over - guideTurn) * (1 - Math.exp(-dt * 2.5));      // still at the edge? turn your eyes a little towards him
+  }
   function cycleView(s, t, dt) {
     const L = document.documentElement.dataset.lang || "en"; if (L !== vLang) drawViewUI();
     // offer the choice once you have reached the ghar (and Pip has said his line)
@@ -1609,6 +1656,8 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     curve.getPointAt(Math.min(0.9995, s + 0.035), povAim); povAim.y = 1.5;
     const near = Math.min(FOCUS.length - 1, Math.round(cur)), w = 1 - THREE.MathUtils.smoothstep(Math.abs(cur - near), 0.12, 0.42);
     povAim.lerp(FOCUS[near], w * 0.9);
+    if (near > 1 && Math.abs(cur - near) < 0.08) guideSpot(near, dt); else guideTurn *= Math.exp(-dt * 3);
+    if (Math.abs(guideTurn) > 0.002) { const x = povAim.x - povPos.x, z = povAim.z - povPos.z, cs = Math.cos(guideTurn), sn = Math.sin(guideTurn); povAim.x = povPos.x + x * cs + z * sn; povAim.z = povPos.z - x * sn + z * cs; }
     if (!povInit) { povLook.copy(povAim); povInit = true; } else povLook.lerp(povAim, reduced ? 1 : 1 - Math.exp(-dt * 3));
     camPos.lerp(povPos, m); camTgt.lerp(povLook, m);           // always the visitor's own eyes: only the head turns
     // human eyes see wide: a phone's narrow screen gets a wider lens in this view
@@ -1618,15 +1667,16 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     rider.visible = rider.visible && m < 0.5;                   // you are the rider now
     // the cards sit on the left on wide screens: nudge the picture right so the stop is not hidden behind them
     // cards cover the left on wide screens and the bottom on phones: nudge the picture right / up so the stop stays in view
-    const ox = tall ? 0 : -Math.round(window.innerWidth * 0.17 * m), oy = tall ? Math.round(window.innerHeight * 0.2 * m) : 0, key = ox * 10000 + oy;
+    cardMix += ((openCard ? 1 : 0) - cardMix) * (1 - Math.exp(-dt * 4));      // only while a card is open
+    const ox = tall ? 0 : -Math.round(window.innerWidth * 0.17 * m * cardMix), oy = tall ? Math.round(window.innerHeight * 0.2 * m * cardMix) : 0, key = ox * 10000 + oy;
     if (key !== offX) { offX = key; if (key) camera.setViewOffset(window.innerWidth, window.innerHeight, ox, oy, window.innerWidth, window.innerHeight); else camera.clearViewOffset(); }
   }
 
-  let running = true, prevS = 0;
+  let running = true;
   // while my photo fills the screen the village is hidden: rest, so Pip on the neck stays smooth
   const rv = document.getElementById("reveal"); let coveredAt = 0;
   const covered = () => {
-    const on = rv?.isConnected && rv.classList.contains("s2") && !rv.classList.contains("pip-down") && !rv.classList.contains("leave");
+    const on = rv?.isConnected && rv.classList.contains("s2") && !rv.classList.contains("pip-down") && !rv.classList.contains("travel") && !rv.classList.contains("leave");
     if (!on) { coveredAt = 0; return false; }
     coveredAt ||= performance.now(); return performance.now() - coveredAt > 300;
   };
@@ -1649,17 +1699,18 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
       camPos.add(new THREE.Vector3(0, 45 * (1 - ek), 60 * (1 - ek)));
       if (k >= 1) enterAt = null;
     }
+    pip.shoot(dt, camPos, camTgt);                            // while Pip travels from my neck to the gate, the camera goes with him
     camera.position.copy(camPos); camera.lookAt(camTgt);
     sunBall.position.set(camPos.x + 70, 70, camPos.z - 160);
     // Pip slithers on the road between stops
     const s = THREE.MathUtils.lerp(stopS[i], stopS[i + 1], e) + 0.012;   // Pip leads, a few steps ahead
-    const speed = Math.abs(s - prevS) / Math.max(dt, 0.001) / 60; prevS = s;
-    pip.update(curve, s, t, speed, camera);
     rideCycle(s, t, cur);
     cycleView(s, t, dt);
-    sunBall.position.set(camPos.x + 70, 70, camPos.z - 160);
     const hop = THREE.MathUtils.clamp((t - hopAt) / 0.6, 0, 1);                // tap → Pip jumps
-    if (hop < 1) pip.head.position.y += Math.sin(hop * Math.PI) * 1.1;
+    pip.hop = hop < 1 ? Math.sin(hop * Math.PI) * 1.1 : 0;
+    pip.update(povMix > 0 ? s + (THREE.MathUtils.lerp(guideAt[i], guideAt[i + 1], e) * povMix) / roadLen : s, t, dt, camera);
+    guidePops(t, dt);
+    sunBall.position.set(camPos.x + 70, 70, camPos.z - 160);
     const walking = Math.abs(target - cur) > 0.03 && enterAt === null;
     if (walking && t > nextCodeAt) { showCode(randomCode(), t); nextCodeAt = t + 3.2; }
     codeBubble.position.copy(pip.head.position).add(tmpB.set(0, 1.35, 0));
@@ -1711,7 +1762,7 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
       flock.position.set(camPos.x + fx, 24 + Math.sin(t * 0.5) * 2, camPos.z - 70);
       flock.children.forEach((b) => { const f = Math.sin(t * 9 + b.userData.k) * 0.6; b.userData.L.rotation.z = f; b.userData.R.rotation.z = -f; });
     }
-    letter.position.y = 5.6 + Math.sin(t * 2) * 0.25;
+    letter.position.y = 6.5 + Math.sin(t * 2) * 0.25;
     clouds.children.forEach((c, k) => { c.position.x += 0.01 + k * 0.001; if (c.position.x > 90) c.position.x = -90; });
     if (fireflies.visible) fireflies.material.opacity = 0.6 + Math.sin(t * 3) * 0.35;
     for (const f of tick) f(t, dt, cur);
@@ -1719,17 +1770,48 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
     sun.target.position.copy(camTgt); sun.position.copy(camTgt).add(tmpB.set(40, 70, 30));
     renderer.render(scene, camera);
   }
-  frame();
+  // the graphics card gets everything ready in the background first, so the page never freezes; then the village starts moving
+  let started = false, isReady;
+  const whenReady = new Promise((ok) => { isReady = ok; });
+  { const cam0 = view(); camera.position.copy(ROAD[0]).add(cam0.cam); camera.lookAt(tmpA.copy(ROAD[0]).add(cam0.look)); pip.update(stopS[0], 0, 0, camera); }
+  // came by a link straight to a stop? the page has changed its length since then: stand at that stop again (unless the visitor already moved)
+  let touched = false; for (const n of ["wheel", "touchmove", "keydown", "pointerdown"]) window.addEventListener(n, () => { touched = true; }, { once: true, passive: true });
+  const backToStop = () => {
+    const i = STOPS.indexOf(location.hash.slice(1)); if (i < 1 || touched) return; measure();
+    if (mode === "cycle") window.scrollTo({ top: centers[i] - window.innerHeight / 2 + 4, behavior: "instant" }); else document.getElementById(STOPS[i]).scrollIntoView({ behavior: "instant" });
+  };
+  const begin = () => { if (started) return; started = true; backToStop(); clock.getDelta(); frame(); setTimeout(isReady, 60); };
+  // pictures and shapes go to the graphics card a handful at a time, with a breath in between
+  const warm = async () => {
+    const rest = () => new Promise((ok) => setTimeout(ok, 0)), pics = new Set();
+    canvas.style.visibility = "hidden";
+    await renderer.compileAsync(scene, camera);
+    scene.traverse((o) => { for (const m of [].concat(o.material || [])) for (const k of ["map", "bumpMap"]) if (m[k]?.image) pics.add(m[k]); });
+    let at = performance.now(); for (const p of pics) { renderer.initTexture(p); if (performance.now() - at > 24) { await rest(); at = performance.now(); } }
+    const all = scene.children.filter((o) => !o.isLight && o.visible); all.forEach((o) => (o.visible = false));
+    try { for (let i = 0; i < all.length; i += 6) { const some = all.slice(i, i + 6); some.forEach((o) => (o.visible = true)); renderer.render(scene, camera); some.forEach((o) => (o.visible = false)); await rest(); } }
+    finally { all.forEach((o) => (o.visible = true)); }
+  };
+  warm().catch(() => {}).then(() => { canvas.style.visibility = ""; begin(); });
   document.addEventListener("visibilitychange", () => {
     const was = running; running = !document.hidden;
-    if (running && !was) { clock.getDelta(); frame(); }
+    if (running && !was && started) { clock.getDelta(); frame(); }
   });
   say(0);
 
   return {
     setNight,
-    enter() { enterAt = clock.elapsedTime; say(Math.max(0, lastStop)); },   // scrolled ahead already? greet with that stop's line
-    resay() { say(Math.max(0, lastStop)); },
+    /* Pip leaves my neck and travels to the gate. st: his pose there; ready: the village is on screen; done: he has arrived */
+    travel(st, ready, done) {
+      if (pip.noMe || !pip.me.children.length || cur > 0.3) return false;
+      const v = view(); clearInterval(typing);
+      pip.travel(st, v === VIEW.tall, v.fov, clock.elapsedTime, done); requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(ready)));
+      return true;
+    },
+    skip() { pip.skip(); },
+    whenReady, get ready() { return started; },
+    enter(swoop = true) { if (swoop) enterAt = clock.elapsedTime; say(Math.max(0, lastStop)); },   // scrolled ahead already? greet with that stop's line
+    resay() { hidePop(); stillFor = 0; say(Math.max(0, lastStop)); },
     setCrops(projects) {                       // keep the 3D field in step with data/projects.json
       const rows = ["1", "4", "2", "3"].map((r) => projects.filter((p) => String(p.row) === r).map((p) => [p.id, p.emoji]));
       plantCrops(rows.filter((r) => r.length));
@@ -1753,9 +1835,7 @@ export function startVillage({ canvas, bubble, night, reduced, lines }) {
       return ray.intersectObjects(mailables, true).length > 0;
     },
     pickPip(x, y) {                            // is Pip under this screen point?
-      ndc.set((x / window.innerWidth) * 2 - 1, -(y / window.innerHeight) * 2 + 1);
-      ray.setFromCamera(ndc, camera);
-      return ray.intersectObject(pip.group, true).length > 0;
+      return pip.hit(x, y, camera) > 0;
     },
     poke() {                                   // tap on Pip: he hops and says a line of code
       const t = clock.elapsedTime, line = randomCode();

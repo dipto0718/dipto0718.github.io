@@ -548,6 +548,30 @@ main{overflow-x:clip}
   font:700 .85rem/1 inherit;font-family:inherit;color:#fff;background:rgba(10,20,48,.82);border:2px solid #e8b53e;box-shadow:0 6px 18px rgba(10,20,48,.3)}
 .view-toggle:hover,.view-toggle:focus-visible{background:#1b2a52}
 .intro-on .view-pick,.intro-on .view-toggle{display:none}
+/* on the cycle you see the village itself: the big cards fold away, Pip says one short line at each stop, and a card opens only when asked for */
+.cycle-on.three-on .stop:not(.card-open){visibility:hidden;max-height:46vh;overflow:hidden;pointer-events:none;scroll-margin-top:54vh}
+.cycle-on.three-on .stop.card-open{animation:arrive .5s ease both}
+.cycle-on .card-open .reveal{opacity:1;transform:none}
+.card-on .view-toggle{display:none}
+.cycle-on.three-on .foot{margin-top:100vh}
+.cycle-on .stop-flash{top:88px}
+.cycle-on .stop-flash b{font-size:clamp(1.5rem,2.6vw,2.1rem)}
+.cycle-on .stop-flash span{font-size:1rem}
+.cycle-on .pip-guide{transition:opacity .4s}
+.cycle-on .pip-guide:not(.at-gate){opacity:0;visibility:hidden;pointer-events:none}
+.pip-pop{position:fixed;left:0;top:0;z-index:46;width:max-content;max-width:min(300px,calc(100vw - 24px));padding:10px 14px 11px;border-radius:18px;color:#1b2a52;background:#fffdf5;border:2.5px solid #e8b53e;
+  box-shadow:0 10px 30px rgba(10,20,48,.28);font:600 .95rem/1.4 var(--f-body),'Noto Sans Bengali','Nirmala UI',sans-serif}
+.pip-pop[hidden],.card-shut[hidden]{display:none}
+.pip-pop.in{animation:popIn .38s cubic-bezier(.2,.9,.3,1.5)}
+@keyframes popIn{from{opacity:0;scale:.6}}
+.pip-pop p{margin:0}
+.pip-pop button{margin-top:7px;padding:7px 13px;border:0;border-radius:999px;background:#2458d8;color:#fff;font:700 .82rem var(--f-body),'Noto Sans Bengali',sans-serif;cursor:pointer}
+.pip-pop button:hover,.pip-pop button:focus-visible{background:#1b2a52}
+.pip-pop::after{content:"";position:absolute;left:var(--tail,50%);bottom:-10px;width:16px;height:16px;margin-left:-8px;background:#fffdf5;border:solid #e8b53e;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.pip-pop.under::after{bottom:auto;top:-10px;border-width:2.5px 0 0 2.5px}
+.pip-pop.no-tail::after{display:none}
+.card-shut{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:47;padding:10px 18px;border-radius:999px;border:2px solid #e8b53e;background:#1b2a52;color:#fff;font:700 .9rem var(--f-body),'Noto Sans Bengali',sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(10,20,48,.35)}
+@media (prefers-reduced-motion:reduce){.pip-pop.in{animation:none}}
 /* "I know you're scared of snakes" flash after choosing the drone view */
 .snake-joke{position:fixed;left:50%;top:34%;z-index:46;max-width:min(560px,calc(100vw - 32px));padding:16px 24px;border-radius:22px;pointer-events:none;
   font:800 clamp(1.3rem,3.4vw,2.1rem)/1.2 var(--f-head);text-align:center;color:#1b2a52;background:#ffe066;border:3px solid #1b2a52;
@@ -682,6 +706,11 @@ html[lang="bn"] body{font-family:var(--f-body),'Noto Sans Bengali','Nirmala UI',
 /* last tap: Pip slides down off my neck, a flash, and he is waiting at the gate */
 .pip-fall{transition:transform .6s cubic-bezier(.5,0,.75,0),opacity .6s ease .15s}
 #reveal.pip-down .pip-fall{transform:translateY(560px);opacity:0}
+/* or, with the 3D village ready: the room melts into the village and Pip travels to the gate */
+#reveal.melt{opacity:0;transition:opacity .45s ease;pointer-events:none}
+.traveling body > *:not(#world):not(#reveal){opacity:0!important;pointer-events:none!important}
+.arrived body > header,.arrived main,.arrived .pip-guide{animation:arrive 1s ease both}
+@keyframes arrive{from{opacity:0}}
 #reveal::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;
   background:radial-gradient(circle at 50% 60%,#fff 0,#fff8e2 45%,#ffd27a 100%)}
 #reveal.flash::after{animation:rvFlash .7s ease forwards}

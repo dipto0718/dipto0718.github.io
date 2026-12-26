@@ -353,7 +353,7 @@ async function start3D() {
     };
     $(".pip-face", bubble).addEventListener("click", pokePip);
     new MutationObserver(() => village.setNight(isNight())).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    addEventListener("village:enter", () => village.enter());
+    addEventListener("village:enter", (e) => village.enter(e.detail?.swoop !== false));
     if (PROJECTS.length) village.setCrops(PROJECTS);
     // tap a sapling in the 3D field to open that project
     const crop3D = (e) => {
@@ -469,7 +469,7 @@ function pipOnNeck() {
     }
     if (gone) live?.stop(); else if (talking) live?.speak(true);
   })();
-  return { begin, stop() { gone = true; begin(); live?.stop(); }, speak(on) { talking = on; live?.speak(on); } };
+  return { begin, stop() { gone = true; begin(); live?.stop(); }, speak(on) { talking = on; live?.speak(on); }, handoff() { return live?.handoff?.() || null; } };
 }
 
 /* ---------------- reveal: my photo, two words, then the village ---------------- */
@@ -479,16 +479,31 @@ function reveal(root) {
   const leave = () => {
     if (stage === 3) return;
     const fromPip = stage === 2; stage = 3; stopIntro();
+    if (rv && fromPip && !reduced && travel()) return;
     if (rv && fromPip && !reduced) {                 // Pip slides down off my neck, then a flash
       rv.classList.add("pip-down");
       setTimeout(() => rv.classList.add("flash"), 520);
       setTimeout(open, 760);
     } else open();
   };
-  const open = () => {
-    dispatchEvent(new Event("village:enter"));   // the 3D camera swoops in; Pip is waiting at the gate
+  // the whole way in one go: the room fades into the village, and Pip goes from my neck to the gate before your eyes
+  const travel = () => {
+    if (!village?.travel) return false;
+    if (!village.ready) { rv.classList.add("wait"); village.whenReady.then(() => { rv.classList.remove("wait"); if (rv.isConnected && !travel()) { stage = 2; coil?.handoff(); open(); } }); return true; }      // a slow phone: he stays on my neck until the village is there
+    const st = coil?.handoff(); if (!st) return false;
+    root.classList.add("traveling"); rv.classList.add("travel");
+    const skip = (e) => { if (e.type !== "keydown" || ["Enter", " ", "Escape", "ArrowDown"].includes(e.key)) { e.preventDefault?.(); village.skip(); } };
+    const listen = (f) => ["pointerup", "keydown"].forEach((n) => f(n, skip));
+    const ok = village.travel(st, () => { rv.classList.add("melt"); setTimeout(() => { coil.stop(); rv.remove(); listen(addEventListener); }, 520); }, () => {
+      listen(removeEventListener); root.classList.remove("traveling"); root.classList.add("arrived"); setTimeout(() => root.classList.remove("arrived"), 1200); open(false);
+    });
+    if (!ok) { root.classList.remove("traveling"); rv.classList.remove("travel"); }
+    return ok;
+  };
+  const open = (swoop = true) => {
+    dispatchEvent(new CustomEvent("village:enter", { detail: { swoop } }));   // the 3D camera swoops in; Pip is waiting at the gate
     root.classList.remove("intro-on"); onScroll();
-    if (rv) { rv.classList.add("leave"); setTimeout(() => { coil?.stop(); rv.remove(); }, 650); }   // the photo fades, the gate says স্বাগতম
+    if (rv?.isConnected) { rv.classList.add("leave"); setTimeout(() => { coil?.stop(); rv.remove(); }, 650); }   // the photo fades, the gate says স্বাগতম
     const guide = $("#scroll-guide");               // then a 1.5 s "scroll this way" hint
     if (!guide) return;
     setTimeout(() => {
