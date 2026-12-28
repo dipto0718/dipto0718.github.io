@@ -1,8 +1,9 @@
-// Sample site: SUV sales manager (English + বাংলা), scroll-as-a-film. Original procedural 3D (no video, no brand assets).
+// Sample site: SUV sales consultant (English + বাংলা), scroll-as-a-film. Original procedural 3D (no video, no brand assets).
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { STR, CHAPTERS, MODEL_TEXT, num } from "./i18n.js";
+import { STR, CHAPTERS, MODEL_TEXT, DELIVERY_TEXT, num } from "./i18n.js";
+import { buildAnirban, buildPerson, buildProps } from "./avatar.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -20,6 +21,15 @@ const MODELS = [
   { id: "xev9e", name: "XEV 9e", seats: 5, ev: true, color: "#e4e2dc", use: { highway: 3, city: 2, offroad: 0 } },
 ];
 let chosen = MODELS[1];
+
+/* real deliveries from Anirban's public Facebook posts; customers are drawn as generic cartoon people */
+const DELIVERIES = [
+  { id: "classic", name: "Scorpio Classic", paint: "#101114", prop: "fob", jacket: true, balloons: ["#24b45a", "#f0a02c", "#e2464f"], who: { shirt: 0xf1eee6, trousers: 0x1f3350, seed: 5 }, post: "4816500621958640" },
+  { id: "xuv3xo", name: "XUV 3XO", paint: "#eceae4", prop: "bag", jacket: true, balloons: ["#f2d23a", "#2f7fe0", "#1f9f5c", "#f6f4ef"], who: { shirt: 0x5f6f4c, trousers: 0x17181b, seed: 9 }, post: "4816486785293357" },
+  { id: "thar", name: "Thar", paint: "#15171a", prop: "key", jacket: false, balloons: [], who: { shirt: 0x8fc4ea, trousers: 0x4f83ad, seed: 13 }, post: "122136262502757889" },
+  { id: "scorpio", name: "Scorpio-N", paint: "#eceae4", prop: "bag", jacket: false, balloons: ["#ef3f86", "#f29ac6", "#2f86d8"], who: { shirt: 0xf6f5f1, trousers: 0x1d2536, seed: 17 }, post: "122118676604757889" },
+];
+let day = 0, stagePlay = null;
 
 /* ---------- language ---------- */
 const qsLang = new URLSearchParams(location.search).get("lang");
@@ -142,6 +152,34 @@ $("#book").addEventListener("submit", (e) => {
 });
 $("#wa-close").addEventListener("click", () => $("#wa-preview").close());
 
+/* ---------- delivery diary: polaroids that replay each handover ---------- */
+function renderDiary() {
+  $("#diary").innerHTML = DELIVERIES.map((x, i) => {
+    const [when, spec] = DELIVERY_TEXT[lang][x.id];
+    return `<button type="button" class="snap" data-day="${i}" aria-pressed="${i === day}" style="--r:${[-3, 2, -1.6, 3][i]}deg">
+    <img src="img/delivery-${x.id}.jpg" width="360" height="360" loading="lazy" alt="" /><span class="stamp">${t("stamp")}</span>
+    <b>${esc(x.name)}</b><small>${esc(when)} · ${esc(spec)}</small></button>`;
+  }).join("");
+  renderNote();
+}
+function renderNote() {
+  const x = DELIVERIES[day], [when, , line] = DELIVERY_TEXT[lang][x.id];
+  $("#diary-note").innerHTML = `<p><b>${esc(x.name)}</b> · ${esc(when)}<br />${esc(line)}</p><div class="row">
+    <button type="button" class="btn gold" id="replay">${t("replay")}</button>
+    <a class="btn ghost" href="https://www.facebook.com/photo/?fbid=${x.post}" target="_blank" rel="noopener">${t("seePost")}</a></div>`;
+}
+$("#diary").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-day]"); if (!b) return;
+  day = +b.dataset.day; $$("#diary .snap").forEach((s, i) => s.setAttribute("aria-pressed", i === day));
+  renderNote(); stagePlay?.(); showStage();
+});
+$("#diary-note").addEventListener("click", (e) => { if (e.target.closest("#replay")) { stagePlay?.(); showStage(); } });
+function showStage() { // on phones, keep the 3D scene in view above the photo strip
+  if (innerWidth > 700) return;
+  const strip = $("#diary"), card = strip.children[day]; strip.scrollTo({ left: card.offsetLeft - (strip.clientWidth - card.offsetWidth) / 2, behavior: reduced ? "auto" : "smooth" });
+  scrollTo({ top: $("#diary").getBoundingClientRect().top + scrollY - innerHeight * 0.52, behavior: reduced ? "auto" : "smooth" });
+}
+
 /* ---------- apply a language to everything ---------- */
 function applyLang(next) {
   lang = next;
@@ -156,7 +194,7 @@ function applyLang(next) {
   $("#chap-list").innerHTML = CHAPTERS[lang].map((c, i) => `<li><a href="#${sections[i].id}"><small>${num(lang, i + 1, 2)}</small>${esc(c[0])}</a></li>`).join("");
   $("#chapters").setAttribute("aria-label", t("chapters"));
   setMenu(!menu.hidden);
-  renderModels(); renderSlots(); answer(false);
+  renderModels(); renderSlots(); renderDiary(); answer(false);
   if (chapter >= 0) setChapter(chapter, true);
   requestAnimationFrame(measure); // Bengali text wraps differently, so section heights change
 }
@@ -165,12 +203,12 @@ applyLang(lang);
 
 /* ---------- 3D: the road film ---------- */
 const STAGES = [ // one per chapter
-  { top: "#1d2b52", bot: "#f2884a", sun: "#ffb27a", sunI: 1.6, hemi: 0.7, night: 0.45, speed: 6,  cam: [7.6, 1.9, -9.6], look: [0, 1.0, 0] },
+  { top: "#1d2b52", bot: "#f2884a", sun: "#ffb27a", sunI: 1.6, hemi: 0.7, night: 0.45, speed: 0,  cam: [5.0, 1.6, -8.0], look: [0.1, 1.0, -0.6] },
   { top: "#04060e", bot: "#1b2247", sun: "#8fa6ff", sunI: 0.5, hemi: 0.35, night: 1,  speed: 0,  cam: [-8.8, 2.9, 4.6], look: [0, 0.9, 0] },
   { top: "#06081a", bot: "#2c2050", sun: "#b49cff", sunI: 0.5, hemi: 0.35, night: 1,  speed: 12, cam: [1.0, 11.5, 10.5],  look: [0, 0.6, -1] },
   { top: "#4677b8", bot: "#ffc98c", sun: "#ffd2a0", sunI: 2.4, hemi: 1.0, night: 0.12, speed: 18, cam: [9.6, 1.3, 2.2],  look: [0, 1.0, 0] },
-  { top: "#6aa6de", bot: "#eef4f8", sun: "#ffffff", sunI: 2.8, hemi: 1.2, night: 0,   speed: 0,  cam: [4.8, 3.3, -8.4], look: [0, 1.1, 0] },
-  { top: "#2b1c42", bot: "#ff9a58", sun: "#ffa86b", sunI: 1.4, hemi: 0.6, night: 0.5, speed: 7,  cam: [-6.4, 1.8, -8.0], look: [0, 1.0, 0] },
+  { top: "#6aa6de", bot: "#eef4f8", sun: "#ffffff", sunI: 2.8, hemi: 1.2, night: 0,   speed: 0,  cam: [1.7, 1.75, -8.3], look: [0, 1.0, -1.2] },
+  { top: "#2b1c42", bot: "#ff9a58", sun: "#ffa86b", sunI: 1.4, hemi: 0.6, night: 0.5, speed: 0,  cam: [-5.2, 1.7, -7.0], look: [0, 1.0, 0] },
   { top: "#03040b", bot: "#141a34", sun: "#8fa6ff", sunI: 0.4, hemi: 0.3, night: 1,  speed: 24, cam: [0, 3.4, 14.5],  look: [0, 1.2, -6] },
 ];
 
@@ -242,6 +280,7 @@ function start3D() {
   }
 
   car = buildCar(); scene.add(car.group);
+  const cast = buildCast(scene);
 
   // state
   const S = { top: new THREE.Color(), bot: new THREE.Color(), sun: new THREE.Color(), sunI: 1, hemi: 1, night: 0, speed: 0,
@@ -291,6 +330,7 @@ function start3D() {
       if (o.userData.lamp) o.visible = Math.hypot(o.position.x - camera.position.x, o.position.z - camera.position.z) > 6.5; // never block the lens
     }
     car.update(now / 1000, dt, S.speed, S.night, p);
+    cast.update(now / 1000, dt, p, camera);
 
     // put the car beside the text on wide screens, above it on phones; centre it for the finale
     const w = innerWidth, h = innerHeight, centre = THREE.MathUtils.clamp(p - 5, 0, 1);
@@ -312,6 +352,82 @@ function wire(go) {
   setChapter(0);
   choose(chosen.id);
   go();
+}
+
+/* ---------- Anirban and his customers ---------- */
+function buildCast(scene) {
+  const me = buildAnirban(), props = buildProps(); scene.add(me.group);
+  const spots = { // chapter: where he stands, what he does
+    0: { at: [0.55, 0, -3.75], pose: "wave" }, 1: { at: [-1.7, 0, 2.7], pose: "present" }, 4: { at: [0.66, 0, -3.55], pose: "hold" }, 5: { at: [-1.75, 0, -2.0], pose: "offer" },
+  };
+  me.arms[0].hand.add(props.small); props.small.position.set(0, -0.06, 0.03);
+  const scenes = DELIVERIES.map((x) => { const c = buildPerson({ width: 0.8, skin: 0x8a5a3c, longSleeves: true, ...x.who }); c.group.visible = false; c.group.position.set(-0.66, 0, -3.55); scene.add(c.group); return c; });
+  const gift = new THREE.Group(); scene.add(gift); gift.add(props.key, props.fob, props.bag);
+  props.balloons.position.set(0, 0.92, -2.62); scene.add(props.balloons);
+
+  // confetti
+  const N = 130, bits = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.05, 0.03), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), N), o = new THREE.Object3D();
+  const cols = ["#f2b632", "#d7263d", "#2f86d8", "#24b45a", "#f6f4ef", "#ef3f86"].map((c) => new THREE.Color(c));
+  const seeds = Array.from({ length: N }, (_, i) => { bits.setColorAt(i, cols[i % 6]); return [(Math.random() - 0.5) * 4.2, 2.6 + Math.random() * 1.6, -3.4 + (Math.random() - 0.5) * 1.8, 0.55 + Math.random() * 0.6, Math.random() * 6.28]; });
+  bits.frustumCulled = false; bits.visible = false; scene.add(bits);
+
+  let since = 99, shown = -1, was = false, grow = 0;
+  const UP = new THREE.Vector3(0, 1, 0); // full-size local point, so the pop-in scale never throws the hands off
+  const local = (g, x, y, z) => new THREE.Vector3(x, y, z).sub(g.position).applyAxisAngle(UP, -g.rotation.y).divideScalar(g === me.group ? 1.03 : 1);
+  stagePlay = () => { since = 0; };
+  const back = (x) => 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2;
+  const face = (g, tx, tz) => Math.atan2(tx - g.position.x, tz - g.position.z);
+
+  return {
+    update(t, dt, p, camera) {
+      const k = Math.round(p), spot = spots[k], near = spot ? THREE.MathUtils.clamp((0.36 - Math.abs(p - k)) * 6, 0, 1) : 0;
+      grow += (near - grow) * (1 - Math.exp(-dt * 10));
+      me.group.visible = grow > 0.02 && !!spot;
+      const gifting = k === 4;
+      props.small.visible = k === 5;
+      if (gifting && !was) since = 0;
+      was = gifting;
+      since += dt;
+      const x = DELIVERIES[day];
+      if (gifting && shown !== day) { shown = day; props.tint(x.balloons); props.key.visible = x.prop === "key"; props.fob.visible = x.prop === "fob"; props.bag.visible = x.prop === "bag"; car.paint(x.paint); }
+      if (!gifting && shown >= 0) { shown = -1; car.paint(chosen.color); }
+      scenes.forEach((c, i) => (c.group.visible = gifting && i === day && grow > 0.02));
+      gift.visible = gifting && grow > 0.3; props.balloons.visible = gifting; props.balloons.scale.setScalar(Math.max(0.001, grow)); props.balloons.rotation.z = Math.sin(t * 1.3) * 0.05;
+      if (!spot) { bits.visible = false; return; }
+
+      me.group.scale.setScalar(1.03 * Math.max(0.001, back(grow))); me.group.position.fromArray(spot.at);
+      me.jacket(gifting && x.jacket).pose(spot.pose);
+      const cx = camera.position.x, cz = camera.position.z;
+      if (!gifting) { me.group.rotation.y = face(me.group, cx, cz) + (k === 1 ? 0.35 : 0); me.look(k === 1 ? -0.3 : 0); }
+      else {
+        const c = scenes[day], pass = reduced ? 1 : THREE.MathUtils.smootherstep(since, 0.25, 1.3); // the gift moves from him to the middle
+        c.group.scale.setScalar(Math.max(0.001, back(grow)));
+        const apart = x.prop === "bag" ? 0.54 : 0.66; me.group.position.x = apart; c.group.position.x = -apart;
+        me.group.rotation.y = face(me.group, -0.5, -5.4); c.group.rotation.y = face(c.group, 0.5, -5.4);
+        me.look(face(me.group, cx, cz) - me.group.rotation.y); c.look(face(c.group, cx, cz) - c.group.rotation.y);
+        const isBag = x.prop === "bag", gx = 0.42 * (1 - pass), gy = (isBag ? 1.2 : 1.1) + Math.sin(t * 2.2) * 0.008, gz = -3.86;
+        gift.position.set(gx, gy, gz); gift.rotation.set(0, Math.PI, isBag ? 0.03 : -0.02);
+        const restA = local(c.group, -1.0, 0.92, -3.62), restB = local(c.group, -1.05, 0.88, -3.62);
+        if (isBag) { // he holds the handles and the side, the customer takes the other side
+          me.hold(local(me.group, gx + 0.17, gy - 0.28, gz + 0.03), local(me.group, gx + 0.02, gy + 0.03, gz + 0.02));
+          c.hold(local(c.group, gx - 0.17, gy - 0.14, gz + 0.03).lerp(restA, 1 - pass), local(c.group, gx - 0.17, gy - 0.3, gz + 0.03).lerp(restB, 1 - pass));
+        } else {
+          const half = x.prop === "fob" ? 0.42 : 0.47, low = x.prop === "fob" ? -0.12 : -0.02;
+          me.hold(local(me.group, gx + half, gy + low, gz + 0.05), local(me.group, gx + half * 0.66, gy + low - 0.08, gz + 0.05));
+          c.hold(local(c.group, gx - half * 0.66, gy + low - 0.08, gz + 0.05).lerp(restA, 1 - pass), local(c.group, gx - half, gy + low, gz + 0.05).lerp(restB, 1 - pass));
+        }
+        c.update(t, dt);
+      }
+      me.update(t, dt);
+
+      const on = gifting && since > 0.9 && since < 5.5 && !reduced; bits.visible = on;
+      if (on) {
+        const a = since - 0.9;
+        seeds.forEach(([sx, sy, sz, v, r], i) => { const y = sy - a * v; o.position.set(sx + Math.sin(a * 2 + r) * 0.12, y, sz); o.rotation.set(a * 4 + r, a * 3, r); o.scale.setScalar(y < 0.03 ? 0.0001 : 1); o.updateMatrix(); bits.setMatrixAt(i, o.matrix); });
+        bits.instanceMatrix.needsUpdate = true;
+      }
+    },
+  };
 }
 
 /* ---------- the SUV (built from boxes; generic shape, no badges) ---------- */
@@ -383,7 +499,7 @@ function buildCar() {
   const target = new THREE.Color(chosen.color);
   return {
     group,
-    paint(hex) { target.set(hex); },
+    paint(hex) { target.set(hex); const dark = target.r + target.g + target.b < 0.08; paintMat.metalness = dark ? 0 : 0.55; paintMat.clearcoat = dark ? 0.22 : 1; paintMat.specularIntensity = dark ? 0.35 : 1; },
     update(t, dt, speed, night, p) {
       paintMat.color.lerp(target, 1 - Math.exp(-dt * 4));
       for (const w of wheels) w.rotation.x -= speed * dt / 0.47;

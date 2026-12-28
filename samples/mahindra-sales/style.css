@@ -77,10 +77,6 @@ h1 em,h2 em{text-transform:none;display:inline-block}
 .perks li{padding:14px 16px;border-radius:16px;background:var(--glass);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12)}
 .perks b{display:block;margin-bottom:2px}
 .perks span{font-size:.88rem;color:#ddd5c8}
-.quotes{display:grid;gap:12px}
-.quotes figure{margin:0;padding:16px 18px;border-left:3px solid var(--gold);background:var(--glass);backdrop-filter:blur(8px);border-radius:0 16px 16px 0}
-.quotes blockquote{margin:0;font:italic 1.15rem/1.4 var(--f-cap)}
-.quotes figcaption{margin-top:6px;font:600 .75rem var(--f-mono);color:var(--muted)}
 
 .book{width:min(680px,100%);max-width:none;padding:clamp(20px,3vw,32px);border-radius:24px;background:rgba(14,14,18,.72);backdrop-filter:blur(12px);
   border:1px solid rgba(242,182,50,.35);display:grid;gap:12px;
@@ -140,3 +136,40 @@ html[lang="bn"] .lead{font-size:1.08rem;line-height:1.7}
   html[lang="bn"] h1{font-size:2.05rem}
   html[lang="bn"] .lead{font-size:1rem;line-height:1.6}
 }
+
+/* avatar badge in the header */
+.who{display:flex;align-items:center;gap:12px}
+.who img{width:52px;height:52px;border-radius:50%;border:2px solid var(--gold);background:#2a2f45;object-fit:cover;flex:none}
+.facts{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px;padding:0}
+.facts li{font-size:.86rem;font-weight:600;padding:7px 13px;border-radius:999px;background:rgba(10,10,14,.5);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.16)}
+
+@media (min-width:701px){.hero{padding-top:19vh}.hero h1{font-size:clamp(2.6rem,5.6vw,4.8rem)}}
+
+/* delivery diary: polaroids pegged on a string */
+.diary{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 16px;width:min(460px,100%);max-width:none;margin:12px 0 14px}
+.diary::before{content:"";position:absolute;left:-14px;right:-14px;top:-4px;height:20px;border-bottom:2px solid rgba(244,239,230,.55);border-radius:0 0 50% 50%}
+.snap{position:relative;display:block;text-align:left;padding:9px 9px 12px;border:0;border-radius:4px;background:#fbf7ee;color:#1d1a16;cursor:pointer;
+  font:inherit;transform:rotate(var(--r));transform-origin:50% 0;box-shadow:0 14px 30px rgba(0,0,0,.42);transition:transform .35s,box-shadow .35s}
+.snap::before{content:"";position:absolute;left:50%;top:-11px;width:11px;height:24px;margin-left:-5px;border-radius:3px;background:linear-gradient(90deg,#c98f4e,#e3b377 50%,#b87c3c);z-index:2}
+.snap:hover,.snap:focus-visible,.snap[aria-pressed="true"]{transform:rotate(0) translateY(-3px) scale(1.03)}
+.snap[aria-pressed="true"]{box-shadow:0 0 0 3px var(--gold),0 18px 36px rgba(0,0,0,.5)}
+.snap img{display:block;width:100%;height:auto;aspect-ratio:5/4;object-fit:cover;border-radius:2px;background:#b9c4cf}
+.snap b{display:block;margin-top:9px;font:700 1.12rem/1.1 var(--f-title);text-transform:uppercase}
+.snap small{display:block;margin-top:4px;font-size:.78rem;line-height:1.35;color:#4c453c}
+.snap .stamp{position:absolute;right:14px;top:16px;padding:3px 8px;border:2px solid #b3202c;border-radius:5px;color:#b3202c;background:rgba(251,247,238,.82);font:700 .72rem var(--f-mono);letter-spacing:.08em;transform:rotate(7deg)}
+.diary-note{width:min(460px,100%);padding:14px 16px;border-radius:16px;background:rgba(14,14,18,.72);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14)}
+.diary-note p{margin:0}
+.diary-note .btn{padding:10px 16px;font-size:.88rem}
+#keys .fine{max-width:460px;padding:8px 12px;border-radius:12px;background:rgba(14,14,18,.6);color:#ddd5c8}
+@media (max-width:700px){
+  .who img{width:44px;height:44px}
+  .hero .lead{text-shadow:0 1px 3px #000,0 0 14px rgba(0,0,0,.85)}
+  .facts{gap:6px}.facts li{font-size:.78rem;padding:6px 11px}
+  #keys>*{order:1}#keys .lead{order:2;margin:14px 0 0}#keys .fine{order:3}
+  .diary{display:flex;gap:14px;width:calc(100% + 32px);margin:4px -16px 10px;padding:16px 16px 14px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}
+  .diary::-webkit-scrollbar,.diary::before{display:none}
+  .snap{flex:0 0 164px;scroll-snap-align:center}
+  .snap b{font-size:1rem}
+  .snap .stamp{font-size:.62rem;right:12px}
+}
+@media (min-width:701px){html[lang="bn"] .hero h1{font-size:clamp(2.1rem,4vw,3.4rem);line-height:1.22}html[lang="bn"] .hero{padding-top:17vh}}
