@@ -116,7 +116,7 @@ export function createInside({ scene, renderer, world, bend, country, reduced })
 
   let sound = null;
   const swap = (car, inn) => { // clear glass and live mirrors only while someone sits inside
-    const c = car.cabin; car.glass.visible = car.wind.visible = !inn; c.group.renderOrder = inn ? -2 : 0; car.paint.envMapIntensity = inn ? 0.32 : 0.62; car.paint.clearcoat = inn ? 0.25 : 1; car.paint.specularIntensity = inn ? 0.25 : 0.7;
+    const c = car.cabin; car.look?.(inn); car.glass.visible = car.wind.visible = !inn; c.group.renderOrder = inn ? -2 : 0; car.paint.envMapIntensity = inn ? 0.32 : 0.62; car.paint.clearcoat = inn ? 0.25 : 1; car.paint.specularIntensity = inn ? 0.25 : 0.7;
     for (const m of [c.mirror, ...c.sideMirrors]) { m.userData.old ||= m.material; m.material = inn ? mirrorMat : m.userData.old; }
     uvMap(c.mirror, (u, v) => [0.78 - u * 0.56, 0.12 + v * 0.8]); uvMap(c.sideMirrors[0], (u, v) => [1 - u * 0.36, 0.05 + v * 0.9]); uvMap(c.sideMirrors[1], (u, v) => [0.36 - u * 0.36, 0.05 + v * 0.9]);
     car.wipers.forEach((w) => (w.rotation.z = 0)); if (!inn) { car.bodyG.rotation.set(0, 0, 0); car.bodyG.position.set(0, 0, 0); c.steer.rotation.z = 0; }

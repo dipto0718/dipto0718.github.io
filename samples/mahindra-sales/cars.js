@@ -5,6 +5,7 @@ import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometr
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { SPECS } from "./models.js";
 import { buildCabin } from "./cabin.js";
+import { dress } from "./real.js";
 
 const { clamp, lerp } = THREE.MathUtils;
 export const smooth = (x, a, b) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -118,7 +119,7 @@ export function makeKit(spec) {
     const sg = a0 < 0 ? -1 : 1, a = Math.abs(a0), o = O.at(a), T = shoulder(o.s), yn = (y - 0.3) / (T - 0.3);
     let off = prof(yn) + d; const t = T - y; if (t < c.rr) off -= c.rr - Math.sqrt(Math.max(0, c.rr ** 2 - (c.rr - Math.max(0, t)) ** 2));
     if (c.flare) for (const z of ax) off += c.flare * Math.exp(-(((o.s - z) / 0.46) ** 2)) * smooth(yn, 1.02, 0.6) * Math.max(0, o.nx);
-    if (c.crease) for (const [y0, amt, sl = 0, w = 0.035] of c.crease) { const q = (y - y0 - sl * (o.s - L / 2)) / w; off += amt * Math.exp(-q * q) * Math.max(0, o.nx) * smooth(o.s, 0.5, 1.1) * smooth(o.s, L - 0.1, L - 0.7); }
+    if (c.crease) for (const [y0, amt, sl = 0, w = 0.035] of c.crease) { const q = (y - y0 - sl * (o.s - L / 2)) / w; off += 1.5 * amt * Math.exp(-q * q) * Math.max(0, o.nx) * smooth(o.s, 0.5, 1.1) * smooth(o.s, L - 0.1, L - 0.7); }
     const wf = clamp(1 - o.s / 0.9, 0, 1) ** 2, wr = clamp(1 - (L - o.s) / 0.8, 0, 1) ** 2;
     return V(sg * (o.x + o.nx * off), y, o.s + o.ns * off + F(y) * wf - Rr(y) * wr - L / 2);
   };
@@ -226,12 +227,12 @@ function shadowTexture() {
 }
 
 /* ---------- one finished car ---------- */
-export function buildVehicle(id, color) {
+export function buildVehicle(id, color, real = null) {
   const K = makeKit(SPECS[id]), c = K.spec, { bag, B, G, O, L, hw, ax } = K, group = new THREE.Group(), bodyG = new THREE.Group(); group.add(bodyG);
   const paint = new THREE.MeshPhysicalMaterial({ color, metalness: 0.35, roughness: 0.36, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 0.62, specularIntensity: 0.7, side: THREE.DoubleSide });
   const roofMat = c.roofColor ? new THREE.MeshPhysicalMaterial({ color: c.roofColor, metalness: 0.1, roughness: c.roofRough ?? 0.25, clearcoat: c.roofRough ? 0 : 1, side: THREE.DoubleSide }) : paint;
-  const glass = new THREE.MeshPhysicalMaterial({ color: 0x0b1013, roughness: 0.03, metalness: 0, clearcoat: 1, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false });
-  const wind = glass.clone(); wind.opacity = 0.46;
+  const glass = new THREE.MeshPhysicalMaterial({ color: 0x07090c, roughness: 0.03, metalness: 0, clearcoat: 1, side: THREE.DoubleSide }); // seen only from outside: dark tint, inside view hides it
+  const wind = glass.clone(); wind.color.set(0x0c1014);
   K.paint = paint; K.roofMat = roofMat; K.trim = std(c.cab.pillar, 0.9, 0, { envMapIntensity: 0.4, emissive: c.cab.pillar, emissiveIntensity: 0.2 });
 
   // lower body: one continuous skin from the grille round to the tailgate, with real wheel openings
@@ -256,10 +257,10 @@ export function buildVehicle(id, color) {
   const q0 = [K.qB(c.g0[0]), K.qT(c.g0[1])];
   K.gquad(0.94, 0.94, q0[0], q0[1], 0, 1, wm[c.aPillar || "paint"], { wall: 0.055, nu: 10 });
   let prev = q0;
-  pil.forEach(([b0, t0, b1, t1, m]) => {
+  pil.forEach(([b0, t0, b1, t1, m, tf]) => {
     const p0 = [K.qB(b0), K.qT(t0)], end = b1 === undefined, p1 = end ? [qe, qe] : [K.qB(b1), K.qT(t1)];
     K.gquad(prev[0], prev[1], p0[0], p0[1], 0.015, fr, glass, { d: -0.008, nu: 6 });
-    K.gquad(prev[0], prev[1], p0[0], p0[1], fr, 1, wm[c.topFrame || "gloss"], { wall: 0.03, nv: 5 });
+    K.gquad(prev[0], prev[1], p0[0], p0[1], fr, 1, wm[tf || c.topFrame || "gloss"], { wall: 0.03, nv: 5 });
     K.gquad(p0[0], p0[1], p1[0], p1[1], 0, 1, wm[m || "gloss"], { wall: 0.05, nu: end ? 14 : 4 });
     prev = p1;
   });
@@ -291,6 +292,11 @@ export function buildVehicle(id, color) {
   bag.box(hw * 2 - 0.16, 0.1, c.wb - c.arch * 2 - 0.02, MAT.under, 0, c.under[1] + 0.04, (ax[0] + ax[1]) / 2 - L / 2);
   if (c.sill) { const [h, d, m] = c.sill, a0 = ax[0] + c.arch, a1 = ax[1] - c.arch; bag.grid(30, 4, (u, v, i, j) => { const y0 = K.base(1.5) - 0.012, y = y0 + [0, 0.02, h - 0.015, h, h][j]; return B(O.aOfS(lerp(a0 - 0.004, a1 + 0.004, u)), y, [-0.03, d, d, d - 0.006, -0.004][j]); }, MAT[m || "plastic"], true); }
 
+  // black lower cladding, bonnet shut line, side step
+  for (const [poly, m = "plastic", d = 0.014] of c.clad || []) K.patch(round(poly, 0.03), "s", MAT[m], { d, depth: 0.03 });
+  { const k = c.hoodCut ?? 0.9, p = []; for (let i = 0; i <= 14; i++) { const s = lerp(c.front.bow + 0.16, c.cowl + 0.02, i / 14); p.push([K.rim(O.aOfS(Math.max(s, c.front.bow + 0.06))).x * k, s]); } K.strip(p, 0.008, "h", MAT.gap, { d: 0.007 }); }
+  if (c.step) { const [y, out, len, m] = c.step, z = (ax[0] + ax[1]) / 2 - L / 2; bag.box(0.17, 0.045, len, MAT.plastic, hw - 0.09 + out, y, z, { r: 0.018, both: true }); bag.box(0.05, 0.012, len - 0.12, MAT[m], hw - 0.05 + out, y + 0.024, z, { r: 0.005, both: true }); }
+
   // doors: shut lines and handles
   for (const l of c.lines || []) K.strip(l, 0.007, "s", MAT.gap, { d: 0.0015 });
   for (const [s, y, m = "paint", len = 0.17] of c.handles || []) { const p = B(O.aOfS(s), y, 0.022); bag.box(0.022, 0.028, len, m === "paint" ? paint : MAT[m], p.x, p.y, p.z, { r: 0.01, both: true }); K.patch(circle(s, y - 0.004, 0.045, 18, 0.5), "s", MAT.gap, { d: 0.001, depth: 0 }); }
@@ -314,6 +320,9 @@ export function buildVehicle(id, color) {
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(c.W * 1.75, L * 1.24), new THREE.MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false })); shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.024; group.add(shadow);
 
   const car = { id, group, bodyG, paint, glass, wind, wheels, wipers, spec: c, K, cabin: null, front: -L / 2, top: roofAt(0, 0.4).y,
-    furnish() { if (!car.cabin) { car.cabin = buildCabin(K); bodyG.add(car.cabin.group); } return car; } }; // the inside is added one step later, so the page never freezes for long
+    furnish() { if (!car.cabin) { car.cabin = buildCabin(K); bodyG.add(car.cabin.group); car.look(false); } return car; } };
+  car.look = (inn) => { if (car.cabin) car.cabin.group.visible = inn; }; // the cabin is only drawn while someone sits in it // the inside is added one step later, so the page never freezes for long
+  if (real) dress(car, real, MAT, { roofMat, wheel: wg, plate: plateTex, mirrors(out, mm) { // the artist left the door mirrors out
+    const b = new Bag(), x = 0.99, y = 1.2, z = -0.42; b.box(0.2, 0.17, 0.1, mm.dark, x, y, z, { r: 0.04, both: true }); b.box(0.13, 0.035, 0.05, mm.plastic, x - 0.13, y - 0.07, z, { both: true }); b.into(out); } });
   return car;
 }

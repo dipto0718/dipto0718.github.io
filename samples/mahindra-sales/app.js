@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { STR, CHAPTERS, MODEL_TEXT, DELIVERY_TEXT, num } from "./i18n.js";
 import { buildAnirban, buildPerson, buildProps } from "./avatar.js";
 import { buildVehicle, MAT } from "./cars.js";
+import { loadReal } from "./real.js";
 import { studioScene } from "./studio.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { makeScatter } from "./scatter.js";
@@ -455,14 +456,14 @@ function buildGarage(scene, ready) {
   }
   function make(id) { // body first, inside one step later, so nothing freezes
     if (made.has(id)) return Promise.resolve(made.get(id)); if (waiting.has(id)) return waiting.get(id);
-    const job = new Promise((ok) => later(() => { const v = buildVehicle(id, target.getStyle()); ribbon(v); ready(v.group).then(() => { made.set(id, v); waiting.delete(id); ok(v); }); })); waiting.set(id, job); return job;
+    const job = loadReal(id).then((real) => new Promise((ok) => later(() => { const v = buildVehicle(id, target.getStyle(), real); ribbon(v); ready(v.group).then(() => { made.set(id, v); waiting.delete(id); ok(v); }); }))); waiting.set(id, job); return job;
   }
   function trim() { for (const [id, v] of made) { if (made.size <= MAX_KEPT) return; if (v === now || id === wantId) continue; v.group.removeFromParent(); v.group.traverse((o) => { o.geometry?.dispose(); if (o.material?.map) { o.material.map.dispose(); o.material.dispose(); } }); made.delete(id); } }
   const G = {
     root, get now() { return now; },
     async show(id, hex) {
       target.set(hex); if (id === wantId) return G.ready; wantId = id;
-      return (G.ready = make(id).then((v) => { if (wantId !== id) return v; if (now) now.group.removeFromParent(); else pop = 0.999; if (now) pop = 0; v.paint.color.copy(target); now = v; made.delete(id); made.set(id, v); root.add(v.group); trim(); return new Promise((ok) => later(() => { if (v.cabin) return ok(v); v.furnish(); v.cabin.group.visible = false; ready(v.cabin.group).then(() => { v.cabin.group.visible = true; ok(v); }); })); }));
+      return (G.ready = make(id).then((v) => { if (wantId !== id) return v; if (now) now.group.removeFromParent(); else pop = 0.999; if (now) pop = 0; v.paint.color.copy(target); now = v; made.delete(id); made.set(id, v); root.add(v.group); trim(); return new Promise((ok) => later(() => { if (v.cabin) return ok(v); v.furnish(); v.cabin.group.visible = false; ready(v.cabin.group).then(() => { ok(v); }); })); }));
     },
     warm(id) { if (!made.has(id) && !waiting.has(id) && made.size < MAX_KEPT) make(id); },
     update(t, dt, speed, night, p, inside) {
