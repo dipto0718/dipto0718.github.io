@@ -322,7 +322,7 @@ export function buildVehicle(id, color, real = null) {
   const car = { id, group, bodyG, paint, glass, wind, wheels, wipers, spec: c, K, cabin: null, front: -L / 2, top: roofAt(0, 0.4).y,
     furnish() { if (!car.cabin) { car.cabin = buildCabin(K); bodyG.add(car.cabin.group); car.look(false); } return car; } };
   car.look = (inn) => { if (car.cabin) car.cabin.group.visible = inn; }; // the cabin is only drawn while someone sits in it // the inside is added one step later, so the page never freezes for long
-  if (real) dress(car, real, MAT, { roofMat, wheel: wg, plate: plateTex, mirrors(out, mm) { // the artist left the door mirrors out
-    const b = new Bag(), x = 0.99, y = 1.2, z = -0.42; b.box(0.2, 0.17, 0.1, mm.dark, x, y, z, { r: 0.04, both: true }); b.box(0.13, 0.035, 0.05, mm.plastic, x - 0.13, y - 0.07, z, { both: true }); b.into(out); } });
+  if (real) dress(car, real, MAT, { roofMat, wheel: wg, plate: plateTex, mirrors(out, mm, [x, y, z, col]) { // the artist left the door mirrors out
+    const b = new Bag(); b.box(0.2, 0.17, 0.1, mm[col], x, y, z, { r: 0.04, both: true }); b.box(0.13, 0.035, 0.05, mm.plastic, x - 0.13, y - 0.07, z, { both: true }); b.into(out); } });
   return car;
 }
