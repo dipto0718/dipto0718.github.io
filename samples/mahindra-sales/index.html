@@ -39,6 +39,7 @@
       <p class="lead" data-i18n="heroLead"></p>
       <div class="row">
         <a class="btn gold" href="#drive" data-i18n="bookBtn">Book a test drive →</a>
+        <button class="btn ghost" type="button" data-sit="" data-i18n="sitBtn">Sit inside</button>
         <a class="btn ghost" href="#finder" data-i18n="findBtn">Find my SUV</a>
       </div>
       <ul class="facts"><li data-i18n="fact1"></li><li data-i18n="fact2"></li><li data-i18n="fact3"></li></ul>
@@ -49,6 +50,7 @@
       <p class="eyebrow" data-i18n="lineEye">02 · THE LINEUP</p>
       <h2 data-i18n="lineH">Pick a key.</h2>
       <div class="cards" id="cards"></div>
+      <div class="row"><button class="btn gold" type="button" id="sit-btn" data-sit="">Sit inside</button></div>
       <p class="fine" data-i18n="lineFine"></p>
     </section>
 
@@ -109,6 +111,29 @@
       <p class="disclaimer" data-i18n="disclaimer"></p>
     </section>
   </main>
+
+  <!-- the driver's seat -->
+  <div class="inside" id="inside" role="dialog" aria-modal="true" data-i18n-aria="insLabel" aria-label="Inside the car" hidden>
+    <div class="ins-look" id="ins-look"></div>
+    <div class="ins-top">
+      <button type="button" class="ins-btn" id="ins-exit" data-i18n="insExit">✕ Get out</button>
+      <label class="ins-pick"><span class="sr" data-i18n="insPick">Choose a car</span><select id="ins-model"></select></label>
+      <button type="button" class="ins-btn gold" id="ins-book" data-i18n="insBook">Book a test drive</button>
+    </div>
+    <div class="ins-row">
+      <div class="ins-seg" id="ins-seats" role="group" data-i18n-aria="insSeats" aria-label="Seat"><button type="button" data-v="driver" data-i18n="insDriver">Driver</button><button type="button" data-v="passenger" data-i18n="insPass">Passenger</button><button type="button" data-v="back" data-i18n="insBack">Back seat</button></div>
+      <div class="ins-seg"><button type="button" id="ins-sky">Day</button><button type="button" id="ins-rain" aria-pressed="false" data-i18n="insRain">Rain</button><button type="button" id="ins-sound" aria-pressed="true">Sound on</button></div>
+    </div>
+    <p class="ins-hint" id="ins-hint" data-i18n="insHint"></p>
+    <div class="ins-bottom">
+      <button type="button" class="ins-pedal" id="ins-brake" data-i18n="insBrake">Brake</button>
+      <div class="ins-mid"><p class="ins-speed"><b id="ins-kmh">0</b> <span data-i18n="insUnit">km/h</span></p>
+        <div><button type="button" class="ins-btn start" id="ins-start">Start engine</button><button type="button" class="ins-btn" id="ins-horn" data-i18n="insHorn">Horn</button></div></div>
+      <button type="button" class="ins-pedal" id="ins-gas" data-i18n="insGas">Accelerate</button>
+    </div>
+    <p class="ins-fine" data-i18n="insFine"></p>
+    <p class="ins-load" data-i18n="insLoad" aria-live="polite">Opening the door…</p>
+  </div>
 
   <dialog id="wa-preview">
     <p class="eyebrow" data-i18n="waEye">WHATSAPP PREVIEW</p>
