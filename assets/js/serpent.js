@@ -127,13 +127,14 @@ export function makeHead() {
 }
 
 
+export const SLIM = 0.76;                            // how thick he is, body and head together (1 = the first, bigger Pip)
 /* his thickness, s = distance from the tail tip, BL = body length (both in photo pixels) */
-export const girth = (s, BL) => mix(3, 24.5, Math.pow(clamp(s / 620), 0.72)) * (1 - 0.30 * smooth((330 - (BL - s)) / 260));
+export const girth = (s, BL) => SLIM * mix(3, 24.5, Math.pow(clamp(s / 620), 0.72)) * (1 - 0.30 * smooth((330 - (BL - s)) / 260));
 
 /* one body: fill cx (centre line), ups (which way his back faces) and rr (radius) for every ring, then call shape() */
 export class Serpent {
   constructor({ BL, rings, seg, unit = 1, big = false, head = 1.3 }) {
-    Object.assign(this, { BL, rings, seg, unit, headScale: head });
+    Object.assign(this, { BL, rings, seg, unit, headScale: head * SLIM });
     const nv = (rings + 1) * (seg + 1), uv = new Float32Array(nv * 2), index = [];
     this.pos = new Float32Array(nv * 3); this.nor = new Float32Array(nv * 3);
     this.cx = new Float32Array((rings + 1) * 3); this.ups = new Float32Array((rings + 1) * 3); this.rr = new Float32Array(rings + 1);
@@ -145,7 +146,7 @@ export class Serpent {
     this.tex = skin(BL, big);
     this.mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: this.tex.map, bumpMap: this.tex.bump, bumpScale: 1.5, roughness: 0.36 }));
     this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.frustumCulled = false;
-    this.head = makeHead(); this.head.g.scale.setScalar(head * unit); this.head.g.traverse((o) => { o.frustumCulled = false; });
+    this.head = makeHead(); this.head.g.scale.setScalar(this.headScale * unit); this.head.g.traverse((o) => { o.frustumCulled = false; });
     this.group = new THREE.Group(); this.group.add(this.mesh, this.head.g);
     this.v = Array.from({ length: 4 }, () => new THREE.Vector3()); this.m = new THREE.Matrix4(); this.q1 = new THREE.Quaternion(); this.q2 = new THREE.Quaternion();
   }
@@ -161,7 +162,7 @@ export class Serpent {
       const slope = (rr[b] - rr[a]) / ((b - a) * step * k || 1);
       for (let j = 0; j <= G; j++) {
         const th = (j / G) * Math.PI * 2, c = -Math.cos(th), sn = Math.sin(th), v = (i * (G + 1) + j) * 3;    // j = 0 is the belly, half way round is the back
-        const du = c * thick - hood * 11 * k * sn * sn, ds = sn * wide;
+        const du = c * thick - hood * 11 * SLIM * k * sn * sn, ds = sn * wide;
         pos[v] = cx[i * 3] + U.x * du + S.x * ds; pos[v + 1] = cx[i * 3 + 1] + U.y * du + S.y * ds; pos[v + 2] = cx[i * 3 + 2] + U.z * du + S.z * ds;
         let nu = c / thick, ns = sn / wide; const l = Math.hypot(nu, ns) || 1; nu /= l; ns /= l;
         ns += hood * 0.35 * sn * Math.sign(-c) * -0.6;
@@ -176,7 +177,7 @@ export class Serpent {
     m.makeBasis(S.crossVectors(U, T).normalize(), A.copy(U), T); q1.setFromRotationMatrix(m);
     q2.setFromEuler(turn); if (face) q2.premultiply(face);
     g.quaternion.copy(q1).slerp(q2, settled);
-    A.set(0, mix(0, 4, settled) * k, mix(26, 21, settled) * k).applyQuaternion(g.quaternion);
+    A.set(0, mix(0, 4, settled) * SLIM * k, mix(26, 21, settled) * SLIM * k).applyQuaternion(g.quaternion);
     g.position.set(cx[e] + A.x, cx[e + 1] + A.y, cx[e + 2] + A.z);
   }
   dispose() { this.group.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); }); this.tex.map.dispose(); this.tex.bump.dispose(); }

@@ -4,11 +4,11 @@
    then the colours run down him to the tail. After that he leads the tour along the road; whenever he stops he rises like a cobra and watches you.
    His whole way is one long path. Distances on it (p) are in "photo pixels", like his body; k says how big one is there. */
 import * as THREE from "three";
-import { clamp, smooth, mix, wob, girth, Serpent, Gaze } from "./serpent.js";
+import { clamp, smooth, mix, wob, girth, Serpent, Gaze, SLIM } from "./serpent.js";
 import { W, H, buildPath, bodyPoint, neckSway, headTurn, tuckFor } from "./pipneck.js";
 
-const K1 = 0.0125, STEP = 3, RISE = 235;            // his size in the village; table step; how much of him stands up
-const PILLAR = new THREE.Vector3(4.2, 0, -10), COIL = 1.04;
+const K1 = 0.0092, STEP = 3, RISE = 290;            // his size in the village; table step; how much of him stands up
+const PILLAR = new THREE.Vector3(4.2, 0, -10), COIL = 0.94;
 const CUTE0 = 560, CUTE1 = 420;                     // he turns cute this far after leaving my shoulder, over this length
 const SHOT = {                                      // the camera while he travels: from, a few steps on, then close to the gate
   wide: { a: [[-9, 5.5, 13], [-9.2, 2.4, -4]], b: [[-6.6, 5.2, 9.4], [-6, 2.6, -8]], c: [[0.4, 4.4, 3.6], [1.6, 4, -10]] },
@@ -94,12 +94,13 @@ export class VillagePip {
     this.frame(rect, fov);
     const cam = new THREE.PerspectiveCamera(); cam.position.copy(v3(shot.a[0])); cam.lookAt(v3(shot.a[1])); cam.updateMatrixWorld();
     const P = [], U = [], add = (p, u) => { P.push(p); U.push(u.clone().normalize()); }, Y = new THREE.Vector3(0, 1, 0), back = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
-    const px = (a, b, c) => this.local(a, -b, c, new THREE.Vector3()).applyMatrix4(cam.matrixWorld), r = 24.5 * K1;
+    const px = (a, b, c) => this.local(a, -b, c, new THREE.Vector3()).applyMatrix4(cam.matrixWorld), r = 24.5 * SLIM * 1.24 * K1;
     const n = this.path.n, tip = [0, 1, 2].map((c) => this.path.pos[(n - 1) * 3 + c]), pre = [0, 1, 2].map((c) => this.path.pos[(n - 24) * 3 + c]);
     add(px(pre[0], -pre[1], pre[2]), back); add(px(tip[0], -tip[1], tip[2]), back);
     this.tip0 = P[1].clone(); this.tip = tip;
-    add(px(714 - x, 258, 16), back); add(px(724 - x, 226, -34), back.clone().add(Y)); add(px(738 - x, 222, -110), Y);
-    const A = px(752 - x, 246, -230); add(A, Y);
+    const inn = tall ? 1 : 0;      // on a phone he goes up and inwards, so his head never leaves the screen
+    add(px(714 - x - 14 * inn, 258, 16), back); add(px(724 - x - 48 * inn, 226, -34), back.clone().add(Y)); add(px(738 - x - 96 * inn, 222, -110), Y);
+    const A = px(752 - x - 150 * inn, 246, -230); add(A, Y);
     const B = PILLAR.clone().add(new THREE.Vector3(-COIL, r, 0)), on = (k, side, y) => new THREE.Vector3(mix(A.x, B.x, k) + side, y, mix(A.z, B.z, k));
     add(on(0.2, 0.15, mix(A.y, r, 0.45)), Y); add(on(0.4, 0.25, r + 0.45), Y); add(on(0.54, -0.35, r), Y); add(on(0.68, 0.5, r), Y); add(on(0.82, -0.3, r), Y); add(new THREE.Vector3(B.x + 0.02, r, B.z + 1.1), Y);
     // round the pillar, as many turns as his body needs
@@ -163,7 +164,8 @@ export class VillagePip {
       j.e += dt * j.rate; const x = clamp(j.e - 0.45, 0, j.T), v = j.D / (j.T - 1.05), up = 0.9, dn = 1.2;      // wait for the photo to melt into the village, then go
       this.off = j.off0 + (x < up ? (v * x * x) / (2 * up) : x < j.T - dn ? v * (x - up / 2) : j.D - (v * (j.T - x) ** 2) / (2 * dn));
       if (this.off > L + 30) j.out += dt * j.rate;
-      const fade = smooth(j.out / 0.7); this.me.children.forEach((m) => { m.material.opacity = 1 - fade; }); if (fade >= 1) this.me.visible = false;
+      const fade = smooth((j.e - 0.12) / 0.6);      // I step out of the picture the moment he sets off, so all of him can be seen
+       this.me.children.forEach((m) => { m.material.opacity = 1 - fade; }); if (fade >= 1) this.me.visible = false;
       if (x >= j.T && j.out > 2.4 && j.e > j.T + 1.9) { this.trip = null; j.done?.(); }
     } else this.off = this.headAt(s) - BL;
     const speed = was === null ? 0 : Math.abs(this.off - was) / Math.max(dt, 0.004), still = j ? (j.e < 0.45 || j.e > j.T + 0.1 ? 1 : 0) : speed < 110 ? 1 : 0;
@@ -208,8 +210,8 @@ export class VillagePip {
     serp.shape(this.open); serp.placeHead(set, headTurn(this.E, t, 1, gaze.look), cq); gaze.face(t, serp.head);
     // the real head tucks in as the cartoon one pops out, with a little bounce
     const pop = clamp((pH - this.edge) / CUTE1), boing = pop <= 0 ? 0 : pop >= 1 ? 1 : 1 + 2.4 * (pop - 1) ** 3 + 1.4 * (pop - 1) ** 2, c = this.cute, hs = serp.unit;
-    this.head.scale.setScalar(hs * 1.35 * Math.max(0.001, 1 - smooth(pop / 0.45))); this.head.visible = pop < 0.45; c.g.visible = pop > 0.02;
-    c.g.position.copy(this.head.position); c.g.quaternion.copy(this.head.quaternion); c.g.scale.setScalar(hs * 1.12 * Math.max(0.001, boing));
+    this.head.scale.setScalar(hs * 1.35 * SLIM * Math.max(0.001, 1 - smooth(pop / 0.45))); this.head.visible = pop < 0.45; c.g.visible = pop > 0.02;
+    c.g.position.copy(this.head.position); c.g.quaternion.copy(this.head.quaternion); c.g.scale.setScalar(hs * 1.12 * SLIM * Math.max(0.001, boing));
     c.eyes.forEach(({ e: y, p }) => { p.rotation.y = clamp((gaze.target.x - gaze.look.x) * 0.55 + gaze.look.x * 0.3, -0.5, 0.5); p.rotation.x = -clamp((gaze.target.y - gaze.look.y) * 0.5 + gaze.look.y * 0.3, -0.4, 0.4); y.scale.y = Math.max(0.08, 1 - (serp.head.lids[0].rotation.x + 0.62) / 1.9); });
     c.tongue.visible = serp.head.tongue.visible; c.tongue.scale.copy(serp.head.tongue.scale); c.tongue.rotation.copy(serp.head.tongue.rotation);
     // sparkles where he crosses into the village
